@@ -10,6 +10,13 @@ the ones workers kept repeating because a brief omitted them.
 
 - What to do, in one paragraph. The exact outcome, not the method.
 - Which repo, which branch, which files. Where results go.
+- User entry point: how a normal user enters this task (for example,
+  web search + click, homepage + UI navigation, Super+Z/menu). Fill in
+  the actual path for this task.
+- Forbidden shortcuts: task-specific paths workers must not use (for
+  example, deep links, direct commands, internal setters, test-only
+  endpoints). Fill in the actual shortcuts for this task. A brief
+  missing either field is incomplete.
 
 ## 2. Source workflow (research first, A1)
 
@@ -81,6 +88,11 @@ the ones workers kept repeating because a brief omitted them.
   confirm fixtures are in-window and answer keys match the live
   versions they grade against (a stale key version once graded a
   correct live answer wrong). Record the check in the brief.
+- PHASE 0 FAST-REJECT: evidence for a user-facing claim that shows only
+  the final screen is returned unread. Evidence must show the entry,
+  path, action, and resulting state.
+- Test evidence includes the system state it ran under: browser
+  version/profile, cold/warm/hot start, and relevant preferences/flags.
 
 ## 7. Browser rules (Zen)
 
@@ -144,6 +156,9 @@ the ones workers kept repeating because a brief omitted them.
 ## 9. Ban list (in EVERY brief, no exceptions)
 
 - NEVER use ydotool.
+- NEVER prove a click with `element.click()` or `dispatchEvent`.
+- NEVER prove a Super keybind with `hyprctl dispatch exec`.
+- NEVER use `wtype` for Super chords.
 - NEVER use OpenRouter.
 - NEVER route to gpt-reserve. Use the designated executor model for
   everything.

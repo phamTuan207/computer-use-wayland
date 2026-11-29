@@ -20,10 +20,17 @@ from pathlib import Path
 
 ALWAYS_REQUIRED = (
     ("ydotool ban", "never use ydotool"),
+    ("user entry point", "user entry point:"),
+    ("forbidden shortcuts", "forbidden shortcuts:"),
     ("OpenRouter ban", "never use openrouter"),
     ("gpt-reserve ban", "never route to gpt-reserve"),
     ("no password asks", "never ask the user to enter an account or password"),
     ("no personal info on GitHub", "never put personal information"),
+    ("Phase 0 fast-reject", "phase 0 fast-reject"),
+    ("system-state evidence", "test evidence includes the system state"),
+    ("no synthetic click proof", "never prove a click with `element.click()` or `dispatchevent`"),
+    ("no hyprctl exec keybind proof", "never prove a super keybind with `hyprctl dispatch exec`"),
+    ("no wtype Super chords", "never use `wtype` for super chords"),
     ("research first", "research: re-read the whole workflow"),
     ("3.5-minute blocker rule", "3.5 minutes"),
     ("15-minute stall rule", "15 minutes"),
