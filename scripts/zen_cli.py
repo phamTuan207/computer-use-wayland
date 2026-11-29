@@ -910,10 +910,25 @@ def cmd_open(args):
             restore_error = str(exc)
         flash_window_ms = int(round(
             (time.monotonic() - open_started) * 1000))
+        new_context = new_entry.get("context", "")
+        new_url = new_entry.get("url", "")
+        url_deadline = time.monotonic() + 2
+        while (not new_url or new_url == "about:blank") \
+                and time.monotonic() < url_deadline:
+            time.sleep(0.5)
+            if time.monotonic() >= url_deadline:
+                break
+            for index, entry in enumerate(list_contexts(session)):
+                if entry.get("context") == new_context:
+                    new_index, new_entry = index, entry
+                    new_url = entry.get("url", "")
+                    break
+        url_pending = not new_url or new_url == "about:blank"
         new_tab = {"index": new_index,
-                   "url": new_entry.get("url", ""),
+                   "url": new_url,
+                   "url_pending": url_pending,
                    "title": tab_title(
-                       session, new_entry.get("context", ""))}
+                       session, new_context)}
         # Tracked stays the new tab (addressing is index/context
         # based); only visible selection returns to the opener, so
         # visible != tracked immediately after open.

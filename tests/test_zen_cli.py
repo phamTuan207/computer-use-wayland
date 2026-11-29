@@ -56,12 +56,15 @@ class FakeBidiServer:
     """A canned WebDriver BiDi server on an ephemeral loopback port."""
 
     def __init__(self, contexts, title="Fake Title",
-                 fail_activate=False):
+                 fail_activate=False, delay_open_url=False):
         self.contexts = list(contexts)
         self.title = title
         self.fail_activate = fail_activate
+        self.delay_open_url = delay_open_url
         self.call_details = []
         self._opened_count = 0
+        self._get_tree_count = 0
+        self._opened_url = ""
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.sock.bind(("127.0.0.1", 0))
@@ -177,6 +180,13 @@ class FakeBidiServer:
                 elif method == "session.end":
                     self._reply(conn, call_id, {})
                 elif method == "browsingContext.getTree":
+                    self._get_tree_count += 1
+                    if (self.delay_open_url and self._opened_count
+                            and self._get_tree_count >= 3):
+                        opened_context = "ctx-opened-%d" % self._opened_count
+                        for context in self.contexts:
+                            if context.get("context") == opened_context:
+                                context["url"] = self._opened_url
                     self._reply(conn, call_id, {
                         "contexts": self.contexts})
                 elif method == "script.evaluate":
@@ -192,11 +202,13 @@ class FakeBidiServer:
                                 opened_url = json.loads(match.group(1))
                             except json.JSONDecodeError:
                                 pass
+                        self._opened_url = opened_url
                         target = params.get("target", {})
                         self.contexts.append({
                             "context": "ctx-opened-%d"
                                        % self._opened_count,
-                            "url": opened_url,
+                            "url": ("about:blank" if self.delay_open_url
+                                    else opened_url),
                             "originalOpener": target.get("context"),
                             "parent": None})
                         result = {"type": "string", "value": "opened"}
@@ -524,6 +536,20 @@ class ZenCliTest(unittest.TestCase):
             / "zen-cli-state.json").read_text())
         self.assertEqual(state["tab_index"], 2,
                          "tracked tab stays the new tab")
+        self.assertEqual(state["tab_url"], url)
+
+    def test_open_waits_for_new_tab_url_to_commit(self):
+        url = "https://example.com/opened?rep=url-freshness"
+        with FakeBidiServer(two_contexts(), delay_open_url=True) as server:
+            code, _, parsed = self.run_wrapper(
+                "--port", str(server.port), "open", url, "--tab", "0")
+            self.assertGreaterEqual(server._get_tree_count, 3)
+        self.assertEqual(code, 0)
+        self.assertEqual(parsed["tab"]["url"], url)
+        self.assertIs(parsed["tab"]["url_pending"], False)
+        state = json.loads((
+            self.home / ".local" / "share" / "agent-computer-use"
+            / "zen-cli-state.json").read_text())
         self.assertEqual(state["tab_url"], url)
 
     def test_open_activate_failure_disclosed_not_silent(self):
