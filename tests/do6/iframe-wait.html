@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DO-6 Iframe Wait</title>
+<style>body{font:18px sans-serif;padding:24px}iframe{display:block;width:600px;height:240px;margin-top:24px;border:1px solid #888}</style>
+<h1>DO-6 same-origin iframe wait fixture</h1>
+<iframe id="do6-frame" title="DO-6 fixture"></iframe>
+<script>
+const delay = new URLSearchParams(location.search).get('delay') ?? '0';
+document.querySelector('#do6-frame').src = `iframe-inner.html?delay=${encodeURIComponent(delay)}`;
+</script>

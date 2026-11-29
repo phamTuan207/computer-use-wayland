@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DO-6 heldout-11</title>
+<style>
+body{margin:0;font:14px sans-serif;background:#f7f8fa;color:#18202a}
+button{position:absolute;box-sizing:border-box;margin:0;padding:0;overflow:hidden;font:8px sans-serif}
+h1{position:absolute;top:110px;left:12px;font-size:18px}
+</style>
+<button type="button" id="target-4" aria-label="Approve request" style="left:28px;top:23px;width:17px;height:14px">Approve request</button>
+<button type="button" id="target-5" aria-label="Archive note" style="left:53px;top:43px;width:13px;height:13px">Archive note</button>
+<button type="button" id="target-1" aria-label="Add note" style="left:3px;top:24px;width:14px;height:9px">Add note</button>
+<button type="button" id="target-3" aria-label="Open draft" style="left:76px;top:3px;width:12px;height:15px">Open draft</button>
+<button type="button" id="target-2" aria-label="Review item" style="left:27px;top:83px;width:13px;height:9px">Review item</button>
+<h1>inbox held-out controls</h1>
+<script>
+window.__do6 = {last: null};
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) window.__do6.last = button.id;
+});
+</script>
