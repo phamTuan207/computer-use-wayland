@@ -809,7 +809,7 @@ class TestDomHelpers(unittest.TestCase):
                                              before=''))
 
     @unittest.skipUnless(shutil.which('node'),
-                         'node is required to run production JS')
+                         'Node is required to run production JS')
     def test_typed_flag_not_forgeable_via_window_property(self):
         # R10 (AMEND4 item 7): the production arm/typed_flag JS runs
         # under node against the redteam top-document shim. A page
@@ -841,7 +841,7 @@ console.log(JSON.stringify({armed: __armed, flag: __flag}));
         self.assertFalse(out['flag'])
 
     @unittest.skipUnless(shutil.which('node'),
-                         'node is required to run production JS')
+                         'Node is required to run production JS')
     def test_typed_flag_not_forgeable_via_prelocked_getter(self):
         # TESTREPAIR item 7 (round 3, RT proof): a page that
         # pre-locks the property name with a live-value getter
@@ -997,7 +997,7 @@ class TestFaithfulShadowShim(unittest.TestCase):
     returns null, focus_check False); passes with find().
     """
 
-    @unittest.skipUnless(NODE, 'node is required to run production JS')
+    @unittest.skipUnless(NODE, 'Node is required to run production JS')
     def test_focus_check_faithful_shadow_shim(self):
         from test_click3_redteam2 import _wrap_bare_return
         script = _capture_js('focus_check', '#msg-input')
@@ -1020,7 +1020,7 @@ class TestFaithfulShadowShim(unittest.TestCase):
                          'focus_check failed a focused shadow input '
                          'under a faithful shim: %s' % (out,))
 
-    @unittest.skipUnless(NODE, 'node is required to run production JS')
+    @unittest.skipUnless(NODE, 'Node is required to run production JS')
     def test_hit_check_faithful_shadow_shim(self):
         from test_click3_redteam2 import _wrap_bare_return
         script = _capture_js('hit_check', '#msg-input')

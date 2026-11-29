@@ -9,9 +9,11 @@ import io
 import json
 import subprocess
 import sys
+import time
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rdp_client as rc
@@ -110,6 +112,42 @@ class CliEnvelopeTests(unittest.TestCase):
             rc._emit("tabs", {"tabs": []}, legacy=True)
         self.assertEqual(json.loads(out.getvalue()), {"tabs": []})
 
+    def test_post_action_tab_destroyed_wait_is_failed(self):
+        argv = [CLI, "--port", "1", "--scope-tab-id", "tabDescriptor1",
+                "--allow-unmarked-test-attach", "eval", "true",
+                "--wait-for", "true", "--wait-timeout", "1"]
+        for message, status, code in (
+                ("tab destroyed while waiting", "failed", "tab_destroyed"),
+                ("wait_for timeout after 1s", "timeout", "wait_timeout")):
+            class WaitErrorClient:
+                def __init__(self, *args, **kwargs):
+                    pass
+
+                def attach(self, *args):
+                    pass
+
+                def evaluate(self, expr, replay=False):
+                    return True
+
+                def wait_for(self, *args, **kwargs):
+                    raise rc.RDPError(message)
+
+                def close(self):
+                    pass
+
+            with self.subTest(code=code):
+                out = io.StringIO()
+                with mock.patch.object(rc, "RDPClient", WaitErrorClient), \
+                        mock.patch.object(sys, "argv", argv), \
+                        redirect_stdout(out), \
+                        redirect_stderr(io.StringIO()):
+                    self.assertEqual(rc.main(), 1)
+                env = json.loads(out.getvalue())
+                self.assertFalse(env["ok"])
+                self.assertEqual(env["error"]["code"], code)
+                self.assertEqual(env["result"]["wait"]["status"], status)
+                self.assertEqual(env["result"]["wait"]["code"], code)
+
 
 class WaitForTests(unittest.TestCase):
     def make_client(self, values):
@@ -141,6 +179,19 @@ class WaitForTests(unittest.TestCase):
         client.evaluate = flaky
         self.assertTrue(client.wait_for("x", timeout=5,
                                         poll_interval=0.01))
+
+    def test_wait_for_fails_fast_on_evaluate_exception(self):
+        client = rc.RDPClient.__new__(rc.RDPClient)
+
+        def invalid_expression(expr, timeout=5):
+            raise rc.RDPError(
+                "evaluate exception: SyntaxError: unexpected token")
+
+        client.evaluate = invalid_expression
+        started = time.monotonic()
+        with self.assertRaisesRegex(rc.RDPError, "evaluate exception"):
+            client.wait_for("invalid(", timeout=10, poll_interval=0.01)
+        self.assertLess(time.monotonic() - started, 1.0)
 
     def test_cli_wait_for_requires_timeout(self):
         proc = run_cli("--port", "1", "eval", "1", "--wait-for", "true")
