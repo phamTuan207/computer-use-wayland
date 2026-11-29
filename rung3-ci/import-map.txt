@@ -34,6 +34,7 @@ cursor_session: cancel_hotkey, cursor_theme, indicator
 cursor_theme: 
 det_finish: 
 dom-rect-debug: 
+do6_runner: zen_dom
 dom_act: action_result, dom_asserts, element_ref, fastpath, zen_dom
 dom_asserts: 
 drive_log: jsonlutil

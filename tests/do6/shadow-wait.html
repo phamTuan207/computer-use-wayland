@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DO-6 Shadow Wait</title>
+<style>body{font:18px sans-serif;padding:24px}#host{display:block;margin-top:24px}</style>
+<h1>DO-6 shadow-root wait fixture</h1>
+<div id="host"></div>
+<script>
+const requested = Number.parseInt(new URLSearchParams(location.search).get('delay') ?? '0', 10);
+const delay = Number.isFinite(requested) ? Math.max(0, requested) : 0;
+const host = document.querySelector('#host');
+const root = host.attachShadow({mode: 'open'});
+window.__do6 = {count: 0, last: null};
+setTimeout(() => {
+  const button = document.createElement('button');
+  button.id = 'do6-target';
+  button.textContent = 'DO6 Target';
+  button.addEventListener('click', () => {
+    document.title = 'DO6 Clicked';
+    window.__do6.count += 1;
+    window.__do6.last = button.id;
+  });
+  root.append(button);
+}, delay);
+</script>

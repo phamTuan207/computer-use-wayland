@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DO-6 Iframe Inner</title>
+<style>body{font:16px sans-serif;padding:16px}</style>
+<h2>DO-6 iframe inner fixture</h2>
+<script>
+const requested = Number.parseInt(new URLSearchParams(location.search).get('delay') ?? '0', 10);
+const delay = Number.isFinite(requested) ? Math.max(0, requested) : 0;
+window.__do6 = {count: 0, last: null};
+setTimeout(() => {
+  const button = document.createElement('button');
+  button.id = 'do6-target';
+  button.textContent = 'DO6 Target';
+  button.addEventListener('click', () => {
+    document.title = 'DO6 Clicked';
+    window.__do6.count += 1;
+    window.__do6.last = button.id;
+  });
+  document.body.append(button);
+}, delay);
+</script>

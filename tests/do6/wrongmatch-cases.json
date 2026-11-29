@@ -1,0 +1,739 @@
+[
+  {
+    "id": "heldout-01",
+    "application": "catalog",
+    "controls": [
+      {
+        "id": "target-3",
+        "name": "Open report",
+        "rect": {
+          "x": 3,
+          "y": 42,
+          "width": 18,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Add record",
+        "rect": {
+          "x": 1,
+          "y": 2,
+          "width": 10,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Review task",
+        "rect": {
+          "x": 2,
+          "y": 84,
+          "width": 17,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Review item",
+        "rect": {
+          "x": 51,
+          "y": 23,
+          "width": 12,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Publish note",
+        "rect": {
+          "x": 76,
+          "y": 41,
+          "width": 17,
+          "height": 13
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-2"
+    ],
+    "statusText": "Complete catalog case 1"
+  },
+  {
+    "id": "heldout-02",
+    "application": "inbox",
+    "controls": [
+      {
+        "id": "target-4",
+        "name": "Publish report",
+        "rect": {
+          "x": 51,
+          "y": 2,
+          "width": 10,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Add task",
+        "rect": {
+          "x": 77,
+          "y": 22,
+          "width": 16,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Publish note",
+        "rect": {
+          "x": 27,
+          "y": 1,
+          "width": 12,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Archive item",
+        "rect": {
+          "x": 3,
+          "y": 63,
+          "width": 15,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Save record",
+        "rect": {
+          "x": 76,
+          "y": 82,
+          "width": 17,
+          "height": 13
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-2"
+    ],
+    "statusText": "Complete inbox case 2"
+  },
+  {
+    "id": "heldout-03",
+    "application": "board",
+    "controls": [
+      {
+        "id": "target-3",
+        "name": "Approve draft",
+        "rect": {
+          "x": 28,
+          "y": 24,
+          "width": 17,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Open record",
+        "rect": {
+          "x": 52,
+          "y": 42,
+          "width": 13,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Move folder",
+        "rect": {
+          "x": 3,
+          "y": 22,
+          "width": 16,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Add draft",
+        "rect": {
+          "x": 77,
+          "y": 1,
+          "width": 18,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Save task",
+        "rect": {
+          "x": 26,
+          "y": 82,
+          "width": 10,
+          "height": 15
+        }
+      }
+    ],
+    "sequence": [
+      "target-2",
+      "target-1"
+    ],
+    "statusText": "Complete board case 3"
+  },
+  {
+    "id": "heldout-04",
+    "application": "workspace",
+    "controls": [
+      {
+        "id": "target-5",
+        "name": "Open folder",
+        "rect": {
+          "x": 76,
+          "y": 62,
+          "width": 16,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Archive report",
+        "rect": {
+          "x": 52,
+          "y": 82,
+          "width": 12,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Publish item",
+        "rect": {
+          "x": 28,
+          "y": 62,
+          "width": 12,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Publish task",
+        "rect": {
+          "x": 52,
+          "y": 61,
+          "width": 16,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Approve task",
+        "rect": {
+          "x": 28,
+          "y": 44,
+          "width": 11,
+          "height": 15
+        }
+      }
+    ],
+    "sequence": [
+      "target-2",
+      "target-1"
+    ],
+    "statusText": "Complete workspace case 4"
+  },
+  {
+    "id": "heldout-05",
+    "application": "workspace",
+    "controls": [
+      {
+        "id": "target-2",
+        "name": "Move task",
+        "rect": {
+          "x": 2,
+          "y": 42,
+          "width": 14,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Review note",
+        "rect": {
+          "x": 2,
+          "y": 1,
+          "width": 18,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Archive request",
+        "rect": {
+          "x": 2,
+          "y": 84,
+          "width": 14,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Review report",
+        "rect": {
+          "x": 51,
+          "y": 21,
+          "width": 13,
+          "height": 9
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Move item",
+        "rect": {
+          "x": 77,
+          "y": 42,
+          "width": 17,
+          "height": 15
+        }
+      }
+    ],
+    "sequence": [
+      "target-2",
+      "target-1"
+    ],
+    "statusText": "Complete workspace case 5"
+  },
+  {
+    "id": "heldout-06",
+    "application": "inbox",
+    "controls": [
+      {
+        "id": "target-4",
+        "name": "Approve record",
+        "rect": {
+          "x": 53,
+          "y": 1,
+          "width": 18,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Move report",
+        "rect": {
+          "x": 78,
+          "y": 24,
+          "width": 14,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Add report",
+        "rect": {
+          "x": 26,
+          "y": 2,
+          "width": 11,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Archive report",
+        "rect": {
+          "x": 2,
+          "y": 61,
+          "width": 18,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Archive note",
+        "rect": {
+          "x": 76,
+          "y": 82,
+          "width": 13,
+          "height": 11
+        }
+      }
+    ],
+    "sequence": [
+      "target-2",
+      "target-1",
+      "target-3"
+    ],
+    "statusText": "Complete inbox case 6"
+  },
+  {
+    "id": "heldout-07",
+    "application": "catalog",
+    "controls": [
+      {
+        "id": "target-5",
+        "name": "Archive folder",
+        "rect": {
+          "x": 27,
+          "y": 21,
+          "width": 16,
+          "height": 9
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Save report",
+        "rect": {
+          "x": 52,
+          "y": 41,
+          "width": 18,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Add record",
+        "rect": {
+          "x": 3,
+          "y": 24,
+          "width": 12,
+          "height": 9
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Archive record",
+        "rect": {
+          "x": 78,
+          "y": 4,
+          "width": 11,
+          "height": 9
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Save request",
+        "rect": {
+          "x": 26,
+          "y": 83,
+          "width": 18,
+          "height": 13
+        }
+      }
+    ],
+    "sequence": [
+      "target-3",
+      "target-1",
+      "target-2"
+    ],
+    "statusText": "Complete catalog case 7"
+  },
+  {
+    "id": "heldout-08",
+    "application": "inbox",
+    "controls": [
+      {
+        "id": "target-4",
+        "name": "Move folder",
+        "rect": {
+          "x": 78,
+          "y": 62,
+          "width": 13,
+          "height": 14
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Add record",
+        "rect": {
+          "x": 51,
+          "y": 81,
+          "width": 13,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Approve draft",
+        "rect": {
+          "x": 28,
+          "y": 63,
+          "width": 10,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Move note",
+        "rect": {
+          "x": 52,
+          "y": 63,
+          "width": 10,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Archive draft",
+        "rect": {
+          "x": 26,
+          "y": 44,
+          "width": 10,
+          "height": 9
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-2"
+    ],
+    "statusText": "Complete inbox case 8"
+  },
+  {
+    "id": "heldout-09",
+    "application": "inbox",
+    "controls": [
+      {
+        "id": "target-1",
+        "name": "Move record",
+        "rect": {
+          "x": 1,
+          "y": 41,
+          "width": 12,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Publish item",
+        "rect": {
+          "x": 2,
+          "y": 2,
+          "width": 12,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Publish record",
+        "rect": {
+          "x": 1,
+          "y": 84,
+          "width": 12,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Move task",
+        "rect": {
+          "x": 51,
+          "y": 22,
+          "width": 18,
+          "height": 11
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Open item",
+        "rect": {
+          "x": 78,
+          "y": 42,
+          "width": 10,
+          "height": 10
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-3",
+      "target-2"
+    ],
+    "statusText": "Complete inbox case 9"
+  },
+  {
+    "id": "heldout-10",
+    "application": "calendar",
+    "controls": [
+      {
+        "id": "target-3",
+        "name": "Review request",
+        "rect": {
+          "x": 51,
+          "y": 2,
+          "width": 17,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Save folder",
+        "rect": {
+          "x": 77,
+          "y": 24,
+          "width": 14,
+          "height": 12
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Move task",
+        "rect": {
+          "x": 28,
+          "y": 3,
+          "width": 18,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Move folder",
+        "rect": {
+          "x": 3,
+          "y": 64,
+          "width": 12,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Review folder",
+        "rect": {
+          "x": 76,
+          "y": 84,
+          "width": 18,
+          "height": 14
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-2"
+    ],
+    "statusText": "Complete calendar case 10"
+  },
+  {
+    "id": "heldout-11",
+    "application": "inbox",
+    "controls": [
+      {
+        "id": "target-4",
+        "name": "Approve request",
+        "rect": {
+          "x": 28,
+          "y": 23,
+          "width": 17,
+          "height": 14
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Archive note",
+        "rect": {
+          "x": 53,
+          "y": 43,
+          "width": 13,
+          "height": 13
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Add note",
+        "rect": {
+          "x": 3,
+          "y": 24,
+          "width": 14,
+          "height": 9
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Open draft",
+        "rect": {
+          "x": 76,
+          "y": 3,
+          "width": 12,
+          "height": 15
+        }
+      },
+      {
+        "id": "target-2",
+        "name": "Review item",
+        "rect": {
+          "x": 27,
+          "y": 83,
+          "width": 13,
+          "height": 9
+        }
+      }
+    ],
+    "sequence": [
+      "target-1",
+      "target-2",
+      "target-3"
+    ],
+    "statusText": "Complete inbox case 11"
+  },
+  {
+    "id": "heldout-12",
+    "application": "workspace",
+    "controls": [
+      {
+        "id": "target-2",
+        "name": "Approve note",
+        "rect": {
+          "x": 77,
+          "y": 62,
+          "width": 11,
+          "height": 14
+        }
+      },
+      {
+        "id": "target-3",
+        "name": "Open task",
+        "rect": {
+          "x": 52,
+          "y": 81,
+          "width": 12,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-4",
+        "name": "Review record",
+        "rect": {
+          "x": 26,
+          "y": 63,
+          "width": 18,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-5",
+        "name": "Save task",
+        "rect": {
+          "x": 53,
+          "y": 64,
+          "width": 14,
+          "height": 10
+        }
+      },
+      {
+        "id": "target-1",
+        "name": "Approve draft",
+        "rect": {
+          "x": 28,
+          "y": 44,
+          "width": 10,
+          "height": 13
+        }
+      }
+    ],
+    "sequence": [
+      "target-2",
+      "target-1",
+      "target-3"
+    ],
+    "statusText": "Complete workspace case 12"
+  }
+]

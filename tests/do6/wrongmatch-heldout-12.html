@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DO-6 heldout-12</title>
+<style>
+body{margin:0;font:14px sans-serif;background:#f7f8fa;color:#18202a}
+button{position:absolute;box-sizing:border-box;margin:0;padding:0;overflow:hidden;font:8px sans-serif}
+h1{position:absolute;top:110px;left:12px;font-size:18px}
+</style>
+<button type="button" id="target-2" aria-label="Approve note" style="left:77px;top:62px;width:11px;height:14px">Approve note</button>
+<button type="button" id="target-3" aria-label="Open task" style="left:52px;top:81px;width:12px;height:10px">Open task</button>
+<button type="button" id="target-4" aria-label="Review record" style="left:26px;top:63px;width:18px;height:10px">Review record</button>
+<button type="button" id="target-5" aria-label="Save task" style="left:53px;top:64px;width:14px;height:10px">Save task</button>
+<button type="button" id="target-1" aria-label="Approve draft" style="left:28px;top:44px;width:10px;height:13px">Approve draft</button>
+<h1>workspace held-out controls</h1>
+<script>
+window.__do6 = {last: null};
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button) window.__do6.last = button.id;
+});
+</script>
