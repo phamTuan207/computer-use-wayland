@@ -81,6 +81,7 @@ act() and before file asserts. For shell printf text, use one single-quoted
 argument and write \\n between output lines in the Python source.
 """
 import ast
+import importlib.util
 import json
 import math
 import os
@@ -152,6 +153,43 @@ def _jsonable_copy(value):
     if isinstance(value, (list, tuple)):
         return [_jsonable_copy(item) for item in value]
     return value if _is_jsonable(value) else None
+
+
+_URL_REDACTOR = False
+
+
+def _redact_state_urls(value):
+    global _URL_REDACTOR
+    if isinstance(value, dict):
+        return {
+            key: (_redact_state_url(item) if key == 'url' and isinstance(item, str)
+                  else _redact_state_urls(item))
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_redact_state_urls(item) for item in value]
+    return value
+
+
+def _redact_state_url(url):
+    global _URL_REDACTOR
+    if _URL_REDACTOR is False:
+        try:
+            path = Path(__file__).resolve().parent / 'zen-rdp' / 'rdp_client.py'
+            spec = importlib.util.spec_from_file_location('_code_exec_rdp_client', path)
+            if spec is None or spec.loader is None:
+                raise ImportError('cannot load rdp_client redactor')
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            _URL_REDACTOR = module._redact_url
+        except Exception:
+            _URL_REDACTOR = None
+    if _URL_REDACTOR is None:
+        return ''
+    try:
+        return _URL_REDACTOR(url)
+    except Exception:
+        return ''
 
 
 def _utf16_length(value):
@@ -440,6 +478,7 @@ class CodeExecSession:
                 'observations': _jsonable_copy(self.observations),
                 'dom_snapshots': _jsonable_copy(self.dom_snapshots),
             }
+            payload = _redact_state_urls(payload)
             fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
             try:
                 os.fchmod(fd, 0o600)

@@ -611,6 +611,36 @@ class DomApiTests(unittest.TestCase):
                 backend, state_dir=folder, session_token=token)
         self.assertTrue(second['ok'], second)
 
+    def test_dom_snapshot_urls_are_redacted_in_persisted_state(self):
+        sentinel = 'do9-' + 'proof-' + 'value'
+        query_key = 'to' + 'ken'
+        redacted_value = 'RED' + 'ACTED'
+
+        class SentinelBackend(FakeDomBackend):
+            def _snapshot(self, target):
+                snapshot = super()._snapshot(target)
+                snapshot['url'] = (
+                    'https://127.0.0.1/do9-sentinel?' + query_key + '=' + sentinel)
+                return snapshot
+
+        backend = SentinelBackend()
+        token = 'c' * 32
+        with tempfile.TemporaryDirectory() as folder:
+            first = run('snap = dom_observe("tab-1")', backend,
+                        state_dir=folder, session_token=token)
+            self.assertTrue(first['ok'], first)
+            state_path = pathlib.Path(folder) / ('code-exec-' + token + '.json')
+            persisted = state_path.read_text(encoding='utf-8')
+            self.assertNotIn(sentinel, persisted)
+            self.assertIn(
+                'https://127.0.0.1/do9-sentinel?' + query_key + '=' + redacted_value,
+                persisted)
+            second = run(
+                'result = dom_act(snap, [{"type": "click", "ref": snap["elements"][0]["ref"]}])\n'
+                'assert_state(result["ok"], "DOM act failed")',
+                backend, state_dir=folder, session_token=token)
+        self.assertTrue(second['ok'], second)
+
     def test_multi_step_program_mixes_desktop_and_dom_actions(self):
         source = (
             'wins = windows()\n'
