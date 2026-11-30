@@ -41,6 +41,16 @@ class PersonFramingTests(unittest.TestCase):
             "finally block.\n")
         self.assertFalse(any(r == "person-framing" for _l, r, _m in hits))
 
+    def test_user_verb_flagged(self):
+        hits = scan_text("The user asked for a rerun of the suite.\n")
+        self.assertTrue(any(r == "person-framing" for _l, r, _m in hits))
+
+    def test_user_technical_not_flagged(self):
+        hits = scan_text(
+            "The user session starts the service; user interface text "
+            "stays unchanged.\n")
+        self.assertFalse(any(r == "person-framing" for _l, r, _m in hits))
+
     def test_scanner_skips_itself(self):
         self.assertEqual(ps.scan_file(os.path.join(HERE, "pii-scan.py")), [])
 

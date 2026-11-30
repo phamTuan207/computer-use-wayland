@@ -55,6 +55,10 @@ FRAMING_RE = re.compile(
     r"|\bowner'?s?\s+(order|orders|decision|decisions|instruction|instructions|approval|request|requests)\b"
     r"|\bchu may\s+(muon|bao|ra lenh|quyet dinh|yeu cau)\b"
     r"|\bchủ máy\s+(muốn|bảo|ra lệnh|quyết định|yêu cầu)\b"
+    r"|\bthe user\s+(wants?|wanted|orders?|ordered|asks?|asked|decides?|decided|"
+    r"tells?|told|instructs?|instructed|approves?|approved|declines?|declined|"
+    r"requires?|required)\b"
+    r"|\buser'?s\s+(order|orders|decision|decisions|instruction|instructions|approval)\b"
 )
 # The scanner and its unit test contain the pattern text itself.
 SELF_SKIP = {"pii-scan.py", "test-pii-scan.py"}
