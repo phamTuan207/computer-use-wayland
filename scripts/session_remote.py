@@ -296,7 +296,7 @@ def native_readiness(env=None):
     if glass is None:
         raise BrokerError('native_unavailable', 'accepted glass plugin is missing',
                           stage='glass', diagnostic='glass_plugin_missing')
-    if glass['author'] != 'Hyprnux' or glass['version'] != indicator.LIQUID_VERSION:
+    if glass['author'].casefold() != 'Hyprnux'.casefold() or glass['version'] != indicator.LIQUID_VERSION:
         raise BrokerError('native_unavailable', 'accepted glass plugin identity is unsupported',
                           stage='glass', diagnostic='glass_plugin_identity_mismatch')
     guard = by_name.get('computer-use-cursor')
