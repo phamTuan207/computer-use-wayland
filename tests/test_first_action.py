@@ -69,6 +69,13 @@ class FakeCu:
         self.STATE = self.state
         self.desktop_calls = []
         self.observe_calls = []
+        self.active_window = {'address': '0xabc', 'class': 'Editor',
+                              'title': 'Document'}
+
+    def hypr(self, env, what):
+        if what != 'activewindow':
+            raise AssertionError('unexpected Hyprland query')
+        return self.active_window
 
     def environment(self):
         return {'WAYLAND_DISPLAY': 'wayland-1',
@@ -235,13 +242,14 @@ class TestRun(unittest.TestCase):
             sys.modules['overlay'] = self._ov_mod
         self.tmp.cleanup()
 
-    def _run(self, actions, session_result):
+    def _run(self, actions, session_result, expected_window='0xABC'):
         path = _write_actions(self.tmp.name, actions)
         with mock.patch.object(first_action, 'attempt_session',
                                return_value=session_result):
             buf = io.StringIO()
             with contextlib.redirect_stdout(buf):
-                code = first_action.run(_args(path))
+                code = first_action.run(_args(path,
+                                              expected_window=expected_window))
         return code, json.loads(buf.getvalue()), path
 
     def test_session_path(self):
@@ -252,12 +260,38 @@ class TestRun(unittest.TestCase):
         self.assertTrue(env['ok'])
         self.assertEqual(env['path'], 'session')
         self.assertEqual(env['completed'], 1)
+        self.assertEqual(env['focused_window'], {
+            'address': '0xabc', 'class': 'Editor', 'title': 'Document'})
+        self.assertEqual(env['expected_window'], '0xABC')
+        self.assertIsNone(env['focus_mismatch'])
         self.assertIsNotNone(env['order_to_overlay_ms'])
         self.assertLess(env['order_to_overlay_ms'], 30000)
         self.assertEqual(self.fake_cu.desktop_calls, [])
         self.assertEqual(self.fake_overlay.holders, {})
         log = list(self.fake_cu.state.glob('first-action-*.jsonl'))
         self.assertEqual(len(log), 1)
+
+    def test_focus_mismatch_warns_without_refusing(self):
+        code, env, _ = self._run(
+            [{'type': 'click', 'x': 100, 'y': 100}],
+            (0, '', '', False, 0.5), expected_window='0xdef')
+        self.assertEqual(code, 0)
+        self.assertTrue(env['ok'])
+        self.assertIn('0xdef', env['focus_mismatch'])
+        self.assertIn('0xabc', env['focus_mismatch'])
+
+    def test_session_diagnostics_fill_missing_focus(self):
+        self.fake_cu.hypr = mock.Mock(side_effect=RuntimeError('probe failed'))
+        code, env, _ = self._run(
+            [{'type': 'click', 'x': 100, 'y': 100}],
+            (0, json.dumps({'ok': True,
+                            'diagnostics': {'focus_before': '0xdef'}}),
+             '', False, 0.5))
+        self.assertEqual(code, 0)
+        self.assertEqual(env['focused_window'], {
+            'address': '0xdef', 'class': None, 'title': None})
+        self.assertIn('0xABC', env['focus_mismatch'])
+        self.assertIn('0xdef', env['focus_mismatch'])
 
     def test_fallback_path_on_guardian_failure(self):
         code, env, _ = self._run(
@@ -316,6 +350,29 @@ class TestFreshObservation(unittest.TestCase):
             fake_cu, {}, 'eDP-2', str(path))
         self.assertEqual(source, 'captured')
         self.assertEqual(fake_cu.observe_calls, ['eDP-2'])
+
+
+class TestFocusHelpers(unittest.TestCase):
+    def test_focus_mismatch(self):
+        self.assertIsNone(first_action.focus_mismatch({'address': '0xabc'}, None))
+        self.assertIsNone(first_action.focus_mismatch(
+            {'address': '0xAbC'}, '0xaBc'))
+        warning = first_action.focus_mismatch({'address': '0xdef'}, '0xabc')
+        self.assertIn('0xabc', warning)
+        self.assertIn('0xdef', warning)
+        self.assertIn('could not be determined',
+                      first_action.focus_mismatch(None, '0xabc'))
+
+    def test_focused_window(self):
+        fake_cu = mock.Mock()
+        fake_cu.hypr.return_value = {
+            'address': '0xabc', 'class': 'Editor', 'title': 'T' * 250}
+        result = first_action.focused_window(fake_cu, {})
+        self.assertEqual(result['address'], '0xabc')
+        self.assertEqual(result['class'], 'Editor')
+        self.assertEqual(len(result['title']), 200)
+        fake_cu.hypr.side_effect = RuntimeError('probe failed')
+        self.assertIsNone(first_action.focused_window(fake_cu, {}))
 
 
 if __name__ == '__main__':
