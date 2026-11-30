@@ -211,7 +211,8 @@ def main():
                 "dual-protocol instance")
 
         client = RDPClient(args.rdp_port, unscoped_test=True,
-                           warn_unscoped=False, allow_parent=True)
+                           warn_unscoped=False, allow_parent=True,
+                           port_owner_verified=True)
         client.attach()
         results["attach_desc"] = client.desc_actor
 

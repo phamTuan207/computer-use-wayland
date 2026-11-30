@@ -85,7 +85,7 @@ def main():
         results["port_owner_pid"] = pid
 
         waiter = RDPClient(args.port, unscoped_test=True,
-                           warn_unscoped=False)
+                           warn_unscoped=False, port_owner_verified=True)
         waiter.attach()
         results["waiter_desc"] = waiter.desc_actor
 
@@ -101,7 +101,8 @@ def main():
         results["wait_load_median_ms"] = sorted(reps)[len(reps) // 2]
 
         closer = RDPClient(args.port, unscoped_test=True,
-                           warn_unscoped=False, allow_parent=True)
+                           warn_unscoped=False, allow_parent=True,
+                           port_owner_verified=True)
 
         # Storm: open/close OTHER tabs while the waiter interleaves
         # requests; pairing must hold and the flag must stay unset.

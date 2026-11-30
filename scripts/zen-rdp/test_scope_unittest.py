@@ -16,9 +16,13 @@ Example URLs use the generic localhost host (no machine-specific port).
 """
 import io
 import json
+import os
 import subprocess
+import socket
 import sys
+import threading
 import unittest
+from unittest.mock import patch
 from contextlib import redirect_stderr
 from pathlib import Path
 
@@ -161,6 +165,52 @@ def make_client(**kw):
 
 
 class TestScope(unittest.TestCase):
+    def test_real_socket_requires_verified_owner(self):
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        listener.settimeout(1)
+        ss = (f"LISTEN 0 5 127.0.0.1:{port} 0.0.0.0:* "
+              f"users:((\"synthetic\",pid={os.getpid()},fd=1))")
+        with patch("rdp_client.subprocess.run",
+                   return_value=subprocess.CompletedProcess(
+                       ["ss"], 0, stdout=ss, stderr="")), \
+                patch("builtins.open", return_value=io.BytesIO(b"unrelated")):
+            with self.assertRaisesRegex(RDPError, "does not contain"):
+                RDPClient(port, profile_marker="expected",
+                          unscoped_test=True, warn_unscoped=False)
+            with self.assertRaises(socket.timeout):
+                listener.accept()
+
+        accepted = []
+        def serve_greeting():
+            conn, _ = listener.accept()
+            accepted.append(conn)
+            packet = _packet({"from": "root", "applicationType": "browser",
+                              "traits": {}})
+            conn.sendall(packet)
+        thread = threading.Thread(target=serve_greeting, daemon=True)
+        thread.start()
+        with patch("rdp_client.subprocess.run",
+                   return_value=subprocess.CompletedProcess(
+                       ["ss"], 0, stdout=ss, stderr="")), \
+                patch("builtins.open",
+                      return_value=io.BytesIO(b"synthetic expected-profile")):
+            client = RDPClient(port, profile_marker="expected",
+                               unscoped_test=True, warn_unscoped=False)
+            client.close()
+        thread.join(timeout=1)
+        for conn in accepted:
+            conn.close()
+        listener.close()
+
+    def test_fake_transport_does_not_run_owner_guard(self):
+        with patch("rdp_client.check_port_owner") as owner:
+            c = make_client(scope=Scope(tab_ids=[TAB_A]))
+            owner.assert_not_called()
+            c.close()
+
     def test_in_scope_evaluate_ok(self):
         c = make_client(scope=Scope(tab_ids=[TAB_A]))
         c.attach()

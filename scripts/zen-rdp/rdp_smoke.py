@@ -208,7 +208,8 @@ def run_smoke(port, marker, host="127.0.0.1", timeout=15, eval_runs=10,
         # Denylist stays off here; scoped agent drives enforce it.
         client = RDPClient(port, host=host, timeout=timeout,
                            unscoped_test=True, allow_parent=True,
-                           denylist_patterns=[], warn_unscoped=False)
+                           denylist_patterns=[], warn_unscoped=False,
+                           port_owner_verified=True)
         client.attach()
         first = client.evaluate("1+1")
         attach_ms = ms(time.monotonic() - t0)

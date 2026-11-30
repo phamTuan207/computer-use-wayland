@@ -912,7 +912,7 @@ def _is_sensitive_param(name):
 def _redact_pair(pair):
     """Redact one k=v pair (query, fragment, path param). Nested pair
     values whose decoded form carries a sensitive pair
-    (next=/cb?token=SECRET) are redacted too; otherwise the pair is
+    (next=/cb?credential-value) are redacted too; otherwise the pair is
     preserved verbatim."""
     name, eq, val = pair.partition("=")
     if not eq:
@@ -1100,7 +1100,9 @@ class RDPClient:
                  denylist_patterns=None, credential_approvals=None,
                  drive_report_path=None, transport=None, warn_unscoped=True,
                  unscoped_test=False, allow_parent=False, lock_file=None,
-                 denylist_disabled=False):
+                 denylist_disabled=False, profile_marker=None,
+                 port_owner_verified=False,
+                 allow_unmarked_test_attach=False):
         self.port = port
         self.scope = scope if scope is not None else Scope()
         self.denylist_patterns = list(denylist_patterns or [])
@@ -1129,6 +1131,8 @@ class RDPClient:
             if transport is not None:
                 self.sock = transport
             else:
+                if not port_owner_verified and not allow_unmarked_test_attach:
+                    check_port_owner(port, profile_marker)
                 self.sock = socket.create_connection((host, port),
                                                      timeout=timeout)
             self.buf = b""
@@ -2274,7 +2278,9 @@ def bench(port, marker, local_url, real_url, runs, scope=None,
             "verified before attach")
     kw = {"scope": scope, "denylist_patterns": denylist_patterns,
           "credential_approvals": credential_approvals,
-          "unscoped_test": True}
+          "unscoped_test": True,
+          "port_owner_verified": bool(marker),
+          "allow_unmarked_test_attach": allow_unmarked_test_attach}
     out = {"port": port, "runs": runs,
            "scoped": bool(scope and scope.scoped)}
     # attach-to-first-evaluate: fresh connection each run
@@ -2559,6 +2565,9 @@ def main():
         if args.profile_marker:
             pid, _ = check_port_owner(args.port, args.profile_marker)
             print(json.dumps({"port_owner_pid": pid}), file=sys.stderr)
+            kw["port_owner_verified"] = True
+        else:
+            kw["allow_unmarked_test_attach"] = args.allow_unmarked_test_attach
         c = RDPClient(args.port, **kw)
         try:
             if args.cmd == "tabs":
