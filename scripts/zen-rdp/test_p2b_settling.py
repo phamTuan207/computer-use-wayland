@@ -342,18 +342,16 @@ def _live_session_or_skip(testcase):
         except RDPError as e:
             testcase.skipTest(f"dedicated session not available: {e}")
     else:
-        # No marker: probe the socket; a closed port means no session.
-        try:
-            s = socket.create_connection(("127.0.0.1", port), timeout=2)
-            s.close()
-        except OSError as e:
-            testcase.skipTest(f"no listener on RDP_TEST_PORT: {e}")
+        testcase.skipTest(
+            "RDP_TEST_PROFILE_MARKER is required to verify the dedicated "
+            "session owner; P2b live settling test skipped")
     return port, marker
 
 
 def _make_live_client(port):
     return RDPClient(port, unscoped_test=True, denylist_patterns=[],
-                     warn_unscoped=False, timeout=10)
+                     warn_unscoped=False, timeout=10,
+                     port_owner_verified=True)
 
 
 # ---------------------------------------------------------------------------
@@ -467,7 +465,7 @@ class FaultInjectionDeliveryTests(unittest.TestCase):
             proxy_port = proxy.start()
             victim = RDPClient(proxy_port, unscoped_test=True,
                                denylist_patterns=[], warn_unscoped=False,
-                               timeout=5)
+                               timeout=5, port_owner_verified=True)
             victim.attach()
             with self.assertRaises((RDPError, TimeoutError, OSError)) as cm:
                 victim.act({"role": "button", "name": "Submit"},
@@ -514,7 +512,7 @@ class FaultInjectionDeliveryTests(unittest.TestCase):
             proxy_port = proxy.start()
             victim = RDPClient(proxy_port, unscoped_test=True,
                                denylist_patterns=[], warn_unscoped=False,
-                               timeout=5)
+                               timeout=5, port_owner_verified=True)
             victim.attach()
             with self.assertRaises(RDPError) as cm:
                 victim.act({"role": "button", "name": "Submit"},

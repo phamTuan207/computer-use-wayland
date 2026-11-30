@@ -49,7 +49,8 @@ def main():
         checks.append(f"port-owner pid={pid} marker ok")
         # Throwaway self-test: explicit unscoped opt-in (gate tool).
         c = RDPClient(args.port, unscoped_test=True,
-                      denylist_patterns=[], warn_unscoped=False)
+                      denylist_patterns=[], warn_unscoped=False,
+                      port_owner_verified=True)
         c.attach()
         checks.append(f"attach ok desc={c.desc_actor} console={c.console_actor}")
         v = c.evaluate("1+1")
