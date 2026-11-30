@@ -22,6 +22,24 @@ class Focus(unittest.TestCase):
 
     def sleep(self,seconds):self.now+=seconds
 
+    def test_dispatch_validation_accepts_object_forms_and_rejects_strings(self):
+        for lua in (
+                'hl.dsp.focus({ window = "address:0x..." })',
+                'hl.dsp.focus({ workspace = N })',
+                'hl.dsp.window.close({ window = "address:0x..." })'):
+            with self.subTest(lua=lua):
+                cu.validate_dispatch(lua)
+        for lua in ('focuswindow address:0xdeadbeef', 'workspace 2',
+                    'closewindow address:0xdeadbeef', 'hl.dispatch(...)'):
+            with self.subTest(lua=lua):
+                with self.assertRaises(ValueError) as raised:
+                    cu.dispatch({}, lua)
+                for example in ('hl.dsp.focus({ window = "address:0x..." })',
+                                'hl.dsp.focus({ workspace = N })',
+                                'hl.dsp.window.close({ window = "address:0x..." })'):
+                    self.assertIn(example, str(raised.exception))
+        self.dispatch.assert_not_called()
+
     def test_focus_can_settle_after_old_200ms_limit(self):
         with patch.object(cu,'hypr',side_effect=lambda *args:{'address':'0x1' if self.now>=.6 else '0x2'}):
             cu.focus({},'0x1')

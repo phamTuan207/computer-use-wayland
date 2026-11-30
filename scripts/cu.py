@@ -566,12 +566,23 @@ def window(env, address):
 def same_window_address(left, right):
     return isinstance(left,str) and isinstance(right,str) and left.casefold()==right.casefold()
 
+def validate_dispatch(lua):
+    if not isinstance(lua, str) or not lua.strip().startswith('hl.dsp.') or '(' not in lua:
+        raise ValueError('Hyprland dispatch must use an hl.dsp object form, e.g. '
+                         'hl.dsp.focus({ window = "address:0x..." }), '
+                         'hl.dsp.focus({ workspace = N }), or '
+                         'hl.dsp.window.close({ window = "address:0x..." })')
+
+def dispatch(env, lua):
+    validate_dispatch(lua)
+    return run(['hyprctl','dispatch',lua],env).strip()
+
 def focus(env, address):
     if not re.fullmatch(r'0x[0-9a-fA-F]+',address or ''):raise ValueError('exact window address required')
     check_cancel()
     if same_window_address(hypr(env,'activewindow').get('address'),address):return
     window(env,address)  # Reject a stale target before changing the desktop.
-    reply=run(['hyprctl','dispatch',f'hl.dsp.focus({{ window = "address:{address}" }})'],env).strip()
+    reply=dispatch(env,f'hl.dsp.focus({{ window = "address:{address}" }})')
     if reply!='ok':raise RuntimeError('focus dispatch rejected: '+reply[:400])
     # Acknowledgment is not focus completion; allow workspace animations to settle.
     deadline=time.monotonic()+1.5
