@@ -24,6 +24,7 @@ jobs:
           python3 rung3-ci/test-test-discover.py
           python3 rung3-ci/test-stall-detector.py
           python3 rung3-ci/test-check-commit-identity.py
+          python3 rung3-ci/test-pii-scan.py
       # Phase 0 (2026-11-28): new PR commits must carry noreply
       # author/committer emails so personal mailbox forms stop
       # entering history metadata. PR range only; merge-commit
@@ -32,6 +33,14 @@ jobs:
       - name: Commit identity (noreply emails on PR commits)
         if: github.event_name == 'pull_request'
         run: python3 rung3-ci/check-commit-identity.py ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+      # Content gate on the PR diff only: credentials, emails, phones,
+      # account URLs, tokens, and person-framing text. Historical files
+      # are not rescanned; new content must pass.
+      - name: PII scan (files changed in PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }} \
+            | xargs -d '\n' -r python3 rung3-ci/pii-scan.py
       - name: zen-rdp unit tests (pure stdlib, no browser)
         working-directory: scripts/zen-rdp
         run: |

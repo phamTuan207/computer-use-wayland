@@ -18,6 +18,11 @@ Checks, on every text-decodable file under each dir:
 - phone numbers (VN +84 / 0xxxxxxxxx shapes and international +cc shapes)
 - owner tab URLs: http(s) URLs whose host is a mail/calendar/drive/docs
   service, or whose path contains account segments
+- person framing: text that frames repo content as one person's orders or
+  wishes ("the owner wants/ordered/...", "per owner", "owner decision",
+  Vietnamese equivalents). Repo text is written as teammates making
+  engineering decisions. Technical uses ("session owner", "ownership")
+  are not flagged.
 """
 import math
 import os
@@ -42,6 +47,17 @@ IDENT_RE = re.compile(r"^[A-Za-z]+([-_]+[A-Za-z0-9]+)+[-_]*$")
 KNOWN_PREFIX_RE = re.compile(
     r"\b(ghp_|gho_|ghu_|ghs_|ghr_|github_pat_|sk-ant-|sk-proj-|sk-|AKIA|xox[bpras]-|AIza|ya29\.|glpat-)[A-Za-z0-9_\-]{8,}"
 )
+FRAMING_RE = re.compile(
+    r"(?i)\bthe owner\s+(wants?|wanted|orders?|ordered|asks?|asked|decides?|decided|"
+    r"says?|said|tells?|told|instructs?|instructed|approves?|approved|declines?|declined|"
+    r"requires?|required)\b"
+    r"|\bper owner\b"
+    r"|\bowner'?s?\s+(order|orders|decision|decisions|instruction|instructions|approval|request|requests)\b"
+    r"|\bchu may\s+(muon|bao|ra lenh|quyet dinh|yeu cau)\b"
+    r"|\bchủ máy\s+(muốn|bảo|ra lệnh|quyết định|yêu cầu)\b"
+)
+# The scanner and its unit test contain the pattern text itself.
+SELF_SKIP = {"pii-scan.py", "test-pii-scan.py"}
 
 
 def entropy(s):
@@ -56,6 +72,8 @@ def entropy(s):
 
 def scan_file(path):
     hits = []
+    if os.path.basename(path) in SELF_SKIP:
+        return hits
     try:
         with open(path, "r", encoding="utf-8", errors="strict") as f:
             lines = f.readlines()
@@ -76,6 +94,8 @@ def scan_file(path):
                 hits.append((i, "owner-url", m.group(0)[:80]))
         for m in KNOWN_PREFIX_RE.finditer(line):
             hits.append((i, "known-token-prefix", m.group(0)[:40]))
+        for m in FRAMING_RE.finditer(line):
+            hits.append((i, "person-framing", m.group(0)[:60]))
         for m in TOKEN_RE.finditer(line):
             tok = m.group(0)
             if "/" in tok:  # file paths and URL fragments are not secrets
