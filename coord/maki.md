@@ -1,3 +1,5 @@
+> Renamed 2026-11-30: this file was coord/mochi.md. The agent formerly named Mochi is now Maki. Entries below use the old name. New briefs for Maki go here.
+
 # mochi - san sang
 
 - Thoi gian: 2026-11-22 17:43 gio Viet Nam

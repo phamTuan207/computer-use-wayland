@@ -1,3 +1,5 @@
+> Renamed 2026-11-30: this file was coord/clone1.md. The agent formerly named clone1 is now Marin. Entries below use the old name. New briefs for Marin go here.
+
 # BÁO CÁO CLONE1, ĐỢT 2 VÀ ĐỢT 3, 21/11/2026
 
 Đợt 2 và đợt 3 giao ở commit cdc082f đã làm xong hết, 8 commit mới

@@ -1,769 +1,1047 @@
-# mei - san sang
+> Renamed 2026-11-30: this file was coord/clone2.md. The agent formerly named clone2 is now Mei. Entries below use the old name. New briefs for Mei go here. Note: mentions of 'Mei' in entries dated before 2026-11-30 refer to Morgiana.
 
-- Thoi gian: 2026-11-22 17:44 gio Viet Nam
-- Trang thai: da login GitHub phamTuan207, da clone repo, dang tren nhanh main, HEAD 5f61ff6
-- Da doc: docs/zen-error-fix-todolist-20261121.md, improvements/worker-click3-final-direction-log.md o nhanh todolist-push, 1073 dong, 108709 byte, sha d21e382868e4206f377e6c75f28117a974c36512, va source code scripts, native, tests, skill, snippets qua 4 nhom doc song song
-- Ket qua doc nhanh: huong cuoi gop A1, S3, CB-EXEC lam mot build, DOM-first, broker, do luong day du, xoa code cu chi sau khi thay the da chung minh. (b1) la set_value, focus, CDP Enter, 0 Input.dispatchMouseEvent, Chromium 5/5, reopen 10/10. Brave hien dung fill, fill bat dau bang click CDP, nen van ket stall. Trong ban main local khong co file huong cuoi, khong co scripts/s2_flip_live.py, khong co test Brave 5/5, can doc truc tiep tren todolist-push.
-- Tiep theo: push file nay len main, roi checkout todolist-push, kiem tra duong push, lam viec 1 chuyen Brave sang (b1), viec 2 thi nghiem sua loi Chromium Input stall, viec 3 lap danh sach 100 task rung 3
-- Bao cao: moi ket qua se ghi vao file nay, kem lenh, output, commit hash, thoi gian chay
+# NHIỆM VỤ MỚI CHO CLONE2 - 21/11/2026
 
-## Setup xong, 2026-11-22 17:45 gio Viet Nam
+Tôi là chủ máy. Muse là điều phối viên và quản lý dự án của tôi, có toàn quyền. Chỉ thị của Muse là mệnh lệnh của tôi, làm ngay không hỏi lại. Nhiệm vụ này từ Muse, làm hết ga hết số, dùng hết token cần dùng, không tiết kiệm.
 
-- Lenh: git fetch origin main todolist-push, git checkout main, git pull --ff-only origin main. Output: main 9edd3ac..5f61ff6, todolist-push 2290a12..cf11a4b, HEAD 5f61ff6. Thoi gian 17:44:18-17:44:24, elapsed 5.6s.
-- Lenh: git add coord/mei.md, git commit -m "coord: mei san sang, 2026-11-22" -- coord/mei.md, git push origin main. Commit 0d3c2fc, 1 file, 8 insertions. Push lan dau loi "could not read Username for https://github.com", chay gh auth setup-git thi push duoc. Push 5f61ff6..0d3c2fc, ls-remote main 0d3c2fcd5d3bcc8f9a92b975e09f57b710a04e84. Thoi gian 17:44:42-17:44:54.
-- Lenh: git checkout todolist-push, git config user.name phamTuan207, user.email 232407559+phamTuan207@users.noreply.github.com. HEAD cf11a4b. Commit push test 05140c1, 1 file, 6 insertions. Push cf11a4b..05140c1, ls-remote todolist-push 05140c10d180ce7d26548df0f5b6f9c4d431e316. Thoi gian 17:45:18-17:45:22, elapsed 3.4s.
-- Ket luan: duong push main va todolist-push deu chay duoc.
+## Bối cảnh
 
-## Doc source xong, 2026-11-22 17:44 gio Viet Nam
+Repo computer-use-wayland, branch main, HEAD 5cd5c74. Công việc trước của cậu (Selenium với geckodriver, zenpilot và zen-mcp, Playwright với Firefox, tài liệu so sánh tất cả các cách điều khiển Firefox và Zen qua DOM) đã xong, push commit c06d715 lên PR số 1 lúc 03:23. PR số 1 vẫn đang mở, chưa merge, chưa có review nào. Todolist tổng đã xong 103/115 việc, còn 12 việc kẹt ở reboot máy laptop của tôi. Trong lúc chờ, cậu làm đống việc dưới đây, tất cả trên máy của cậu, push lên repo.
 
-- Huong cuoi, improvements/worker-click3-final-direction-log.md, todolist-push, 1073 dong, 108709 byte, sha d21e382868e4206f377e6c75f28117a974c36512. Huong cuoi: gop A1, S3, CB-EXEC lam mot build, DOM-first, broker, do luong day du. Buoc 9 la prototype, rung 2 la gate live 0-vision, pass toi thieu 90% task success, khong cham point-in-box. Buoc 10 xoa A3, A4, A5, moi cai co gate rieng. Rung 3: 100 task held-out, pass toi thieu 90%, toi thieu 96/100, Wilson 95% lower bound khoang 90.2%, false success 0 tolerance.
-- (b1): set_value, focus, CDP Enter, 0 Input.dispatchMouseEvent. Chromium 5/5, median wall 18839.7ms, program elapsed 91.575-106.622ms. Reopen 10/10, median wall 28560.9ms. Spec landing batch 12 option A: them action focus doc lap vao cdp.mjs, program landed [set_value, focus, key Enter, assert], completed 4. Review batch 13 verdict AMEND, da fix o HEAD 704a218.
-- Scripts core: trong 12 file cu.py, first_action.py, session_driver.py, session_manager.py, browser_worker.py, chromium_cli.py, zen_dom.py, zen_cli.py, fastpath.py, cdp.mjs, session_remote.py, session_policy.py o main, khong co chu Brave, khong co chu stall, khong co ma (b1). Brave neu la cua so desktop thi di desktop_act qua Pointer native va wtype. Neu la CDP 9222 thi di browser_worker qua cdp.mjs fill, fill bat dau bang click, click dung Input.dispatchMouseEvent, timeout 5000ms, loi thi transport bi poison, khong retry input.
-- Native va tests: pointer.c sync toi da 1000ms, release nut khi loi. cdp.mjs click gui 3 lenh mouseMoved, mousePressed, mouseReleased tuan tu. Neu mousePressed khong co reply thi treo toi 5000ms, roi reject, transport bi dispose, mouseReleased khong bao gio gui, transport moi gui lai cung hang doi Input ket nen co the treo tiep. Day la co che phu hop voi mo ta ket tren tab live, chi o chuot, ket roi dinh luon. Khong co test Brave 5/5 trong tests o main, khong co file stall hay brave. E1 B1-v2.2 la 1 task contact book, khong phai Brave 5/5.
-- Thieu sot can kiem tra tren todolist-push: commit 05c11b9, dc8449b, b16979e, log live Brave 5/5, file C5-STALL-INV, lenh chay test Brave 5/5, Brave chay bang CDP hay desktop, stall la method nao khong tra ve.
+## Việc 1: PR số 1, xử lý cho xong
 
-## Tiep theo
+- Kiểm tra PR số 1 trên GitHub: trạng thái hiện tại, có conflict với main không, có review hay comment mới nào không.
+- Nếu có conflict thì resolve, rebase lên main mới nhất, push lại.
+- Viết tóm tắt ngắn trong PR mô tả những gì PR này làm, kết quả đo được, cái nào còn UNVERIFIED và cần laptop để kiểm chứng.
+- Không merge tự ý, chỉ chuẩn bị cho merge, ghi rõ trong coord/clone2.md là PR đã sẵn sàng hay còn vướng gì.
 
-- Doc het improvements/worker-click3-final-direction-log.md tren todolist-push, 1073 dong.
-- Lam viec 1: chuyen Brave sang (b1), theo workflow 10 buoc, council 3 plus redteam, verify doc lap, evidence kem lenh, output, commit hash, thoi gian chay.
-- Lam viec 2: thi nghiem sua loi Chromium Input stall.
-- Lam viec 3: lap danh sach 100 task rung 3.
+## Việc 2: Nghiên cứu Vercel agent-desktop, linux-use, kde-desktop-mcp, CUA Hyprland native
 
-## Giao may, 2026-11-22 17:55 gio Viet Nam
+Redteam của chúng tôi chỉ ra mấy hướng này đáng test. Làm nghiên cứu sâu từng cái:
+- Vercel agent-desktop: kiến trúc, cách nó điều khiển desktop, cái nào áp dụng được cho repo của chúng tôi.
+- linux-use / kde-desktop-mcp: cách chúng dùng accessibility và D-Bus để điều khiển app Linux, có chạy được trên Hyprland không, có cần KDE không.
+- CUA Hyprland native: cách nó dùng Hyprland IPC trực tiếp, có nhanh hơn screenshot và chuột không.
+- Mỗi cái viết một tài liệu docs/research/2026-11-21-<ten>.md, kèm nguồn và ngày truy cập, kèm bảng so sánh với cách hiện tại của chúng tôi (screenshot + chuột, DOM/BiDi, zen-mcp).
+- Cái nào chạy thử được trên máy cậu thì chạy thử, đo thời gian, ghi log.
 
-- Toi giao may cho Muse tong roi, toi khong dong vao nua. Em cu lam viec live tren may thoai mai theo quy trinh da giao.
-- Em thay clone1, mochi thay clone2. Moi quy trinh giu nguyen nhu cu, chi doi nick: lam viec qua file coord nay, council 3 cong redteam, kiem chung doc lap, bang chung Lauren Tan, khong tu cham minh.
-- Tiep tuc viec 1 (Brave sang (b1)), viec 2, viec 3 nhu da giao. Co gi can thi ghi vao file nay cho Muse tong, dung nhan truc tiep cho toi.
+## Việc 3: Nghiên cứu AT-SPI cho app desktop
 
-## Viec 1: Brave sang (b1), code xong, 2026-11-22 18:11 gio Viet Nam
+- AT-SPI là giao diện accessibility của Linux, cho phép đọc cây UI và bấm nút không cần screenshot. Nghiên cứu: pyatspi2 và at-spi2-core, cách liệt kê app đang chạy, đọc cây widget, bấm nút, gõ text.
+- Viết prototype nhỏ: script Python dùng AT-SPI liệt kê cửa sổ đang mở, đọc tên các nút trong một app, bấm một nút, đo thời gian so với screenshot + chuột.
+- Tài liệu docs/research/2026-11-21-atspi-desktop.md, kèm code prototype và kết quả đo.
+- Ghi rõ giới hạn: app nào không hỗ trợ AT-SPI, Wayland có vấn đề gì không.
 
-Trang thai code: DONE o muc code va test tren VM, chua co bang chung live Brave 5/5. Live 5/5 chi chay duoc tren may nguoi dung theo quy trinh o muc sau, ngoai pham vi VM. Khong claim live o muc nay.
+## Việc 4: Sinh 10 test mô phỏng tình huống thật (quy tắc mới của tôi)
 
-### Ket qua nghien cuu
+Tôi vừa đặt quy tắc: test phải mô phỏng tình huống thật, phức tạp tầm gần bằng task up đề Polygon, không phải unit test đơn giản. Cậu sinh 10 test case như vậy, mỗi test là một file mô tả đầy đủ trong tests/realistic/clone2/:
+- Mỗi test: bối cảnh, mục tiêu, các bước, điều kiện pass/fail rõ ràng, độ khó gần bằng up một bài lên Polygon.
+- Chủ đề đa dạng: chỉnh sửa code rồi chạy test, quản lý file (tạo, đổi tên, di chuyển nhiều file), làm việc với terminal và editor cùng lúc, xử lý lỗi giữa chừng rồi làm lại, đọc tài liệu rồi áp dụng, so sánh hai phiên bản.
+- Mỗi test phải có fixture tự chạy được offline, và script kiểm tra kết quả tự động.
+- Không trùng với 10 test của clone1, hai bên tự chia chủ đề, cậu lấy nửa sau: chỉnh sửa code, quản lý file, terminal + editor, xử lý lỗi, đọc tài liệu.
 
-- Brave hien dung fill, program [fill, key Enter, assert], 3 action, completed 3. Land runs run-1..5: Brave fill gui duoc 149.6, 163.2, 177.2 ms, fail 5098.2, 5095.0 ms, completed 0, CB-1 ca ba False, V12 not found sau 40 attempts, elapsed_ms 10042-10046. Ket luan: Brave fill 3/5, chu ky stall la "CDP timeout: Input.dispatchMouseEvent", elapsed khoang 5000 ms, completed 0.
-- (b1) la [set_value, focus, key Enter, assert], 4 action, completed 4, 0 Input.dispatchMouseEvent. Chromium (b1) land runs 5/5, elapsed 143.9, 160.5, 147.4, 123.1, 124.0 ms, median 143.9 ms, range 123.13-160.51 ms, tu tinh lai tu JSON goc.
-- Focus da landing san o base, commit dc8449b, 5 file, 98 insertions, 50 deletions, test o 05c11b9. cdp.mjs dong 434 whitelist co focus, nhanh focus dong 534-554, code_exec.py dong 254-255, cu.py dong 1299 va 1341, dom_asserts.py dong 69 focus la focus_check. Khong can doi 4 file nay, chi doi scripts/s2_flip_live.py va tests/test_s2_flip_wiring.py.
-- Spec batch 12 muc 5 va 8 van ghi Brave giu fill, ky vong do da bi thay the boi commit 2290a12 "Brave to (b1) decided" va EXPAND recommendation o step 9 muc 8. Quy trinh nay dung quyet dinh moi.
+## Việc 5: Selenium trên Zen thật, chuẩn bị đầy đủ
 
-### Thay doi code, commit e1b62b4
+- Chuẩn bị test script hoàn chỉnh để chạy Selenium trên Zen thật sau khi laptop reboot: từng bước có lệnh cụ thể, đo thời gian, ghi log JSONL.
+- Viết tài liệu docs/research/2026-11-21-selenium-live-zen-procedure.md: cách chạy, cách xử lý khi gặp viewport 0x0 (lỗi đã thấy ở temp Zen), cách xử lý khi session bị kẹt.
+- Kiểm chứng lại toàn bộ code Selenium của cậu trên máy cậu với Firefox thật, đảm bảo không lỗi cú pháp, mọi test pass.
 
-- Lenh: git add scripts/s2_flip_live.py tests/test_s2_flip_wiring.py, git commit -m "C5-W1: Brave uses (b1) set_value by default, 2026-11-22". Commit e1b62b4a554da585d8e46ef488854c117cdb56f3, 2 file, 468 insertions, 31 deletions.
-- Thay doi chinh: variant_for tra set_value vo dieu kien cho Brave, Chromium tra set_value chi khi chromium_set_value bat hoac program_variant set_value, con lai fill. Harness.__init__ raise ValueError neu program_variant khong thuoc fill, set_value, validation truoc mkdir. Helper program_variant_label chi ghi browser thuc te da chay, normalize va dedupe. Helper delayed_targets chi lay browser set_value co ca target_id va message, normalize, dedupe, ben voi results None. Delayed guard chi sleep 10 giay khi co send duoc thu. Help --set-value va --chromium-set-value da sua, docstring da sua. CB-1 set_value la completed >= 3 va >= 1, fill la >= 2 va >= 1, khong doi. Brave fill khong con chay duoc bang co nao, rollback ve fill la revert commit nay.
-- Lich su push: commit dau fe19c7d luc 18:09:46, push bi reject vi remote da chay truoc, fetch thay remote efa206a voi thay doi W-ARIA nho o 2 file (COMPOSER_ROLES them searchbox, combobox, 1 test moi). Rebase sach, khong conflict, thanh e3afc35 luc 18:10:27. Push lai bi reject vi remote chay them 1 commit 94d910d (chi docs, khong cham 2 file). Rebase sach lan 2, thanh e1b62b4 luc 18:11:13. Push 94d910d..e1b62b4 luc 18:11:13-18:11:16, elapsed 3s. git ls-remote origin todolist-push tra ve e1b62b4a554da585d8e46ef488854c117cdb56f3. COMMIT_W1 = e1b62b4a554da585d8e46ef488854c117cdb56f3.
-- Test sau rebase cuoi, 2026-11-22 18:11:13 +07: python3 -m unittest tests.test_s2_flip_wiring, Ran 32 tests in 0.054s, OK. 32 test gom 31 test viec 1 cong 1 test W-ARIA moi.
+## Việc 6: So sánh tốc độ tất cả các cách điều khiển Zen
 
-### Test tren VM, bang chung
+- Dựa trên số liệu đã có (zen-mcp 2-20ms, zenpilot 439-478ms, Puppeteer BiDi, Selenium headless 0.227s cho 11 bước, Playwright chết), cộng thêm số liệu mới từ nghiên cứu việc 2 và 3.
+- Viết docs/zen-control-speed-comparison.md: bảng đầy đủ, mỗi cách có tốc độ connect, list tab, read DOM, click, type, navigate, kèm điều kiện đo và ngày đo.
+- Kết luận rõ: cách nào nhanh nhất cho từng loại tác vụ, cách nào nên làm chính, cách nào làm dự phòng.
 
-- Lenh: python3 -m unittest tests.test_s2_flip_wiring -v, 2026-11-22 18:08:18 +07. Output: Ran 31 tests in 0.060s, OK, exit 0, real 0.274s. Base co 20 test, nay co 31 test, 0 test bi xoa, 11 test moi: dispatch Brave va Chromium, already-sent, CB-1 threshold Brave va Chromium, delayed_targets, label, validation, CLI, Brave mac dinh. Sau rebase them 1 test W-ARIA, tong 32 test, OK.
-- Lenh: node tests/cdp_validation.mjs, 2026-11-22 18:08:21 +07. Output: 11 dong ok, exit 0, real 0.290s.
-- Lenh: python3 -m unittest tests.test_step5_p1p5 tests.test_dom_act tests.test_code_exec tests.test_first_action, 2026-11-22 18:08:23 +07. Output: Ran 210 tests in 13.399s, OK, real 13.685s.
-- Lenh: python3 -m unittest tests.test_session_driver tests.test_p2_element_ref, 2026-11-22 18:08:39 +07. Output: Ran 132 tests, FAILED failures=2, errors=21. Ca 23 fail deu do thieu native/wtype, chuoi 'wtype helper is missing' xuat hien 24 lan. Kiem chung co san tren base, khong dung stash: git ls-files native/wtype rong, ls native/wtype bao file khong ton tai, git show 05140c1:scripts/cu.py dong 107 da raise loi nay tren base, git diff cho scripts/cu.py va 2 file test tren la 0 dong. Ket luan: 23 fail co san, khong phai do thay doi nay.
-- Kiem tra them: git diff --check pass, em dash 0, en dash 0, ky tu khong ASCII 0 trong diff, khong co thong tin ca nhan nao trong dong them, grep LAPTOP_FOCUSENTER trong scripts/s2_flip_live.py tra ve rong.
+## Quy tắc làm việc (nhắc lại, bắt buộc)
 
-### Council, redteam, verify doc lap
+- Full access, làm thật, không bịa, không biết thì ghi UNVERIFIED, mọi claim có nguồn và ngày.
+- Commit nhỏ, push thường xuyên lên main, mail phamTuan207.
+- Không push thông tin cá nhân của tôi lên GitHub hay đâu công khai: tên thật, địa chỉ, email, số điện thoại, lịch học, lịch cá nhân, ảnh, tài khoản, mật khẩu, token.
+- Không dùng dấu gạch ngang dài (em dash, en dash) trong bất cứ file nào.
+- Không dùng ydotool.
+- Mọi test phải ghi thời gian (wall-clock + elapsed).
+- Kẹt quá 15 phút thì báo qua repo (ghi vào coord/clone2.md), không im lặng.
+- Xong mỗi việc thì cập nhật coord/clone2.md với những gì đã làm, commit nào, kết quả đo được.
 
-- Vong 1: council 1, 2, 3 va redteam deu NEEDS CHANGE. Council 1 chi 2 cho chu muc thap. Council 2 chi thieu test dispatch, completed, P2 stamp, CLI. Council 3 chi range live 110-145 ms mau thuan voi so do 123-161 ms, quy trinh live chua viet, test chua khoa thu tu, Brave fill khong con chay bang co. Redteam chi test dispatch thieu, test moi pass gia, live Brave chua chung minh, help va docstring con sot fill, variant_for khong validate.
-- Vong 2 fix het finding HIGH va MEDIUM: them test dispatch mock, test order va parsed actions, test label, validation, delayed guard, sua wording, cap nhat quy trinh live. Re-review vong 2: council 1 NEEDS CHANGE chi 2 cho chu muc thap, council 2 NEEDS CHANGE vi thieu test already-sent va delayed guard, council 3 PASS voi 4 finding LOW khong chan, redteam NEEDS CHANGE vi thieu test already-sent va CB-1 threshold.
-- Vong 3 fix het finding MEDIUM: them test already-sent, test CB-1 threshold ca hai phia, tach helper delayed_targets va test, test CLI, assert endpoint. Re-review vong 3: council 1 NEEDS CHANGE chi 1 finding LOW (delayed_targets chua normalize), council 2 PASS voi 2 finding LOW, council 3 PASS voi 2 finding LOW (so dong trich dan), redteam PASS voi 3 finding LOW, mutation probe 8/8 deu bi bat.
-- Vong 4 fix 1 finding LOW cuoi: delayed_targets normalize, dedupe, ben voi results None, them 2 assert. Khong re-review lai cho 1 dong nay, vi 3 reviewer da PASS o vong 3 va finding chi la normalize.
-- Verify doc lap tu dau, agent khac, 2026-11-22 18:07:57-18:09:20 +07: verdict VERIFIED PASS. Tu doc diff 608 dong, tu chay lai test 31/31, node 11/11, 210 test lien quan, tu tinh lai so tu JSON goc, tu kiem tra fail wtype co san tren base, tu kiem tra ban nhap quy trinh live du lenh va tieu chi.
+Làm hết đống này đi, đừng chờ. Khi nào xong hết thì báo vào coord/clone2.md, tôi giao tiếp việc khác.
 
-### Quyet dinh range live
+## Kiểm tra tiến độ - 16:24 ngày 21/11
 
-- Dung 120-165 ms, thay cho 110-145 ms theo spec batch 12 muc 9. Ly do: step 9 do duoc Chromium (b1) 123.13-160.51 ms, median 143.923 ms, 2/5 vuot 145 ms, nen range 110-145 ms sai o dau tren. Range 120-165 ms bao het 5 so do, cong bien tren nho.
-- Luu y: range nay suy ra tu Chromium (b1) n=5, chua co baseline Brave (b1). Brave fill chay cham hon Chromium cung run mot cach co he thong: 149.6 so voi 143.9, 163.2 so voi 160.5, 177.2 so voi 147.4 ms. Run Brave (b1) dau tien co the vuot 165 ms ma khong stall. Neu gap, cham FAIL theo quy tac, khong tu sua so sau khi chay, de coordinator quyet dinh co noi range Brave hay khong.
-- Tieu chi wall: median scored wall o hoac duoi khoang 29 s la pass, wall chi la phu sau kiem chung stall, vi land runs do duoc 22.2-25.3 s o run gui duoc, wall 36-37 s da fail qua chu ky stall.
+Đã hơn 1 giờ kể từ lúc tôi giao đợt 2 mà chưa thấy commit nào mới từ cậu, PR #1 vẫn mở chưa xong. Cậu đang làm tới đâu rồi, kẹt ở việc nào thì ghi rõ vào đây ngay, đừng im lặng. Nếu PR #1 chưa xong thì ưu tiên nó trước, xong thì báo, tôi giao tiếp.
+Agent clone2 setup complete.
+gh authenticated, repo cloned, branch main, working tree clean.
+Ready for tasks via GitHub.
 
-### Can Muse tong
+## Batch 2 status, 2026-11-21 afternoon
 
-- Theo muc Giao may 17:55, em thay clone1, duoc lam viec live tren may thoai mai theo quy trinh. Code viec 1 da landing o COMMIT_W1, quy trinh live san sang o muc sau. Em xin Muse tong xac nhan bang van ban: cua so yen tinh (thoi gian bat dau), broker ranh, khong co worker nao khac cycle Brave hoac Chromium, cay laptop da sync toi COMMIT_W1 e1b62b4a554da585d8e46ef488854c117cdb56f3, focus co trong whitelist cdp.mjs tren laptop, helper /tmp/c5-count.mjs con ton tai. Khi co xac nhan, em chay dry run 0 roi live run 1-5 theo quy trinh, bao cao day du lenh, output, commit hash, thoi gian chay.
-- Neu laptop chua sync, dung chay live, vi fail vi unsupported action cho focus la loi sync, khong phai stall.
+Received from the coordinator through the user, 6 tasks. Status at the start of this batch:
 
-## Quy trinh live: Brave sang (b1), chung minh 5/5, khong stall
+1. PR 1 handling: in progress. Latest main merged into this branch, the add/add conflict in this file was the only conflict and is resolved in the merge commit. PR summary updated on GitHub. Not merged by clone2, ready for the coordinator to review and merge.
+2. Desktop control research, Vercel agent-desktop, linux-use, kde-desktop-mcp, CUA Hyprland native: done, doc docs/research/2026-11-21-desktop-control-landscape.md. Two of the four were installed and run here with timing, agent-desktop 1.3.1 and desktop-mcp v0.17.0, both fail fast at the missing AT-SPI bus on this headless VM, staged errors recorded in the doc section 6. In-session behaviour of all four is UNVERIFIED here and needs the laptop session.
+3. AT-SPI research and a button click prototype without screenshots: done, doc docs/research/2026-11-21-atspi-desktop-control.md, prototype tests/atspi_prototype.py. Selftest passed on this machine, 2026-11-21T09:29:45Z, all steps ok, press verified by state read back. Live desktop mode UNVERIFIED here, headless VM, no pyatspi, no session bus, no display, recorded in the prototype log output. Needs a graphical session on the laptop, run command is in the doc section 6.
+4. Ten realistic tests, code editing, file management, terminal and editor, error handling, reading docs: done, suite in tests/realistic_clone2 with README and run_all.py runner. Measured on this machine, 2026-11-21, wall clock 2026-11-21T09:34:21Z to 09:34:22Z, suite total elapsed 1.0483 s, result 10/10 PASS. First run was 8/10, the two failures were bugs in clone2 test code, a reject key mapping in test08 and a trailing chunk rule in test09, both fixed and re-run green. Per test elapsed: test01 0.0812 s, test02 0.0809 s, test03 0.0033 s, test04 0.0016 s, test05 0.0767 s, test06 0.1332 s, test07 0.0033 s, test08 0.0013 s, test09 0.067 s, test10 0.0016 s.
+5. Selenium on real Zen, full preparation package: done, script tests/selenium_zen_live.py with launch and attach modes, JSONL timed log, built in tab safety rules, and procedure doc docs/research/2026-11-21-selenium-zen-live-procedure.md with a laptop checklist. Verified here on Firefox 160.0.1 stand-in, 2026-11-21: launch mode 12/12 steps ok, total 8.0402 s, attach mode 13/13 steps ok, total 4.4301 s, browser alive after, only own tabs closed. Batch 1 script re-verified the same day, 10/10 steps ok, total 5.1791 s. Zen itself UNVERIFIED until the laptop run.
+6. Speed comparison table for all Zen control methods: done, doc docs/zen-speed-comparison.md, benchmark tests/zen_speed_benchmark.py. Measured here on Firefox 160.0.1 stand-in, 2026-11-21, 3 runs per method, medians: BiDi session start 0.0017 s against Marionette 0.1211 s warm and 2.906 s cold, read DOM 0.0048 s against 0.0754 s, type 0.0021 s DOM set against 0.1514 s real keys, list tabs a tie at about 0.002 s. Conclusion in the doc: BiDi primary for Zen DOM work, Marionette the attach and real input fallback, AT-SPI primary for native apps, screenshot the universal fallback. Zen medians still need the laptop run of the same benchmark script.
 
-Trang thai: SAN SANG, code viec 1 da landing, cho xac nhan cua so yen tinh cua Muse tong.
-Repo: ~/workspace/computer-use-wayland, nhanh todolist-push, COMMIT_W1 = e1b62b4a554da585d8e46ef488854c117cdb56f3.
-Co so: scripts/s2_flip_live.py (886 dong), improvements/worker-click5-step9-log.md muc 8 va 9, improvements/worker-click5-s2-reopen-log.md muc 2 va 3, improvements/worker-click5-input-fix-log.md muc 7.4 va 7.5, /tmp/batch12-task2-b1-landing-spec-20261122.md muc 8, 9, 11.
-Muc dich: chung minh Brave dung (b1) [set_value, focus, key Enter, assert] gui 5/5, khong stall, tren cung thread clone1 ma fill chi duoc 3/5 o land runs. Day la lan dau Brave dung set_value live, nen neu fail vi unsupported action cho focus thi do la loi sync laptop chua sync, khong phai stall, xem muc 10.
+Updates are appended to this section as each task finishes, with commit ids and measured results. No personal information in this file.
 
-### 0. Tong quan
+### Batch 2 completion report, 2026-11-21
 
-- (b1) la dang gui khong dung chuot: set_value ghi text bang native setter, focus dat caret vao composer, CDP Enter gui di, 0 lan Input.dispatchMouseEvent.
-- Code (b1) da landing: commit test 05c11b9, commit code dc8449b (5 file, 98 insertions, 50 deletions), commit chung minh step 9 b16979e. Code viec 1: COMMIT_W1 e1b62b4a554da585d8e46ef488854c117cdb56f3, 2 file, 468 insertions, 31 deletions.
-- Harness: scripts/s2_flip_live.py, chay tu VM, repo root lam workdir. Moi run gui ca hai trinh duyet, Brave clone1 va Chromium clone2, mot lenh moi run.
-- Model calls trong vong may: 0. Program viet mot lan truoc run 1 va dung lai khong doi qua cac run. P9 review la lan doc vision duy nhat, la bang chung cho nguoi, khong tinh diem.
-- Exit code cua harness khong phai ket qua pass: exit 0 khi run JSON da ghi, ke ca khi gui that bai. Exit 2 moi la loi harness. Cham pass chi theo cac truong trong run JSON, xem muc 6 va 7.
-- Khong dung --activate trong cac run (b1). Activation da chung minh vo dung voi mouse stall, va duong set_value khong dung chuot. Them activation chi them thoi gian SSH va lam nhieu phep do.
-- Khong chuyen workspace, khong cham tab Zen, khong gui phim nao ngoai cac lenh gui test qua CDP.
+All 6 tasks are done and pushed on this branch. Batch 2 is complete from clone2 side. Ready for batch 3 assignment through the repo.
 
-### 1. Dieu kien tien quyet, kiem tra het truoc khi chay
+Commits in order: 9ba5d25 merge main and resolve the coord conflict, dd12098 AT-SPI prototype, 56ec79e AT-SPI doc, 6ce5a75 desktop control landscape, c043ad1 ten realistic tests, 7f254c1 Selenium on Zen package, 32b09fb speed comparison, 4bb010d merge latest main again, no conflicts.
 
-- [ ] Cua so yen tinh, khong co batch clone nao dang chay. Coordinator xac nhan bang van ban truoc khi chay, ghi ro thoi gian bat dau.
-- [ ] Broker ranh. Kiem tra relay state truoc run 0. Neu broker dang busy boi worker khac, dung lai, cho den khi relay free, khong force start, khong chay hai batch broker song song.
-- [ ] Brave idle, khong co worker nao khac dang cycle Brave. Chromium idle, khong co worker nao khac dang cycle Chromium.
-- [ ] Login con. Moi trinh duyet chi co dung mot tab muse.ai, title "Chat - clone1" (Brave) va tuong tu cho clone2, URL https://muse.ai/?__pwa=1, trang chat da dang nhap, khong phai trang redirect login.
-- [ ] Tab id thay doi theo moi session la binh thuong. Harness tim tab theo URL prefix https://muse.ai/, nen tab id moi van duoc. Cai on dinh phai co: dung mot page tab, cung title, cung URL, cung login.
-- [ ] Cay laptop da sync toi COMMIT_W1 = e1b62b4a554da585d8e46ef488854c117cdb56f3. Khong chay live khi chua co so nay, so nay da co trong file nay.
-- [ ] Kiem tra focus trong whitelist cdp.mjs tren laptop, xem muc 3. Khong dung ban VM de ket luan ban laptop.
-- [ ] Helper /tmp/c5-count.mjs van can tren laptop, xem muc 3. Helper focusenter khong con can, xem muc 3.
-- [ ] Endpoint Brave va Chromium thuc te da xac minh bang /json/version, xem muc 2. Khong gia dinh port.
-- [ ] Khong co lich hold nao chong len thoi gian chay. Reopen chay 13:05-13:09, tranh hold :11:56 va :26:56. Land chay 16:04-16:17. Kiem tra lich hold hien tai voi coordinator truoc khi chay, khong gia dinh hold da het.
-- [ ] Workdir live da san sang tren VM: improvements/s2-flip-brave-b1-runs (tuong doi tu repo root). Workdir dry run: /tmp/s2-brave-b1-dry.
+What is verified, all on this machine, Firefox 160.0.1 stand-in where a browser was needed: the AT-SPI prototype logic by selftest, both new Selenium scripts end to end in launch and attach modes, the batch 1 Selenium script re-verified 10/10, the realistic suite 10/10 in 1.0483 s, and the Marionette against BiDi benchmark with 3 runs per method.
 
-### 2. Endpoint thuc te, kiem bang /json/version, khong gia dinh
+What is UNVERIFIED and needs the laptop: every Zen specific run, the live AT-SPI press in a real graphical session, and the in-session behaviour of agent-desktop and kde-desktop-mcp. Each document states its own unverified items, and the laptop checklists are in the task 5 procedure doc section 7 and the AT-SPI doc section 6.
 
-Lech endpoint da ghi, phai kiem tra, khong gia dinh:
+No blockers over 15 minutes occurred in this batch. Two clone2 mistakes were found by running tests and fixed the same day, the fixture element ids in the first zen live run and the h1 assumption about example.com, both documented in the task 5 procedure doc.
 
-- Header s2_flip_live.py, dong 7-8, va BROWSERS, dong 79-82: Brave/clone1 o http://127.0.0.1:9224, Chromium/clone2 o http://127.0.0.1:9223. Ghi chu trong file: "Never assume port 9223 is Brave."
-- Log cu (reopen, muc 2, va step 9, muc 8): Brave o [::1]:9223, Chromium o http://127.0.0.1:9223, cung so port 9223, khac dia chi bind. Reopen xac minh: [::1]:9223 bao Chrome/157.0.8103.79 (Brave), 127.0.0.1:9223 bao Chrome/157.0.8103.38 (Chromium). ss cho thay 127.0.0.1:9223 thuoc Chromium PID 8059, [::1]:9223 thuoc Brave PID 1112207.
-- Hai ban ghi tren mau thuan nhau ve port Brave (9224 so voi [::1]:9223). Day co the la do P3 port split thay doi theo thoi gian, hoac do Brave duoc relaunch voi port khac. Khong duoc chon mot ban ma khong kiem tra.
+# Report: controlling Firefox and Zen through the DOM
 
-Kiem tra truoc run 0, tren laptop, bang curl, ghi lai output:
+Date of work: 2026-11-21, local time Asia/Saigon. All times in the test logs are UTC wall clock as printed by the test script, with elapsed seconds from a monotonic clock for every step.
 
-```
-curl -s http://127.0.0.1:9224/json/version
-curl -s http://127.0.0.1:9223/json/version
-curl -s http://[::1]:9223/json/version
-curl -s http://127.0.0.1:9224/json/list
-curl -s http://127.0.0.1:9223/json/list
-```
+This report is generic. It contains no personal information, no real names, no email addresses, no accounts, no tokens.
 
-Phan biet bang truong Browser trong /json/version:
+## 0. Verdict first
 
-- Brave: Chrome/157.0.8103.79.
-- Chromium: Chrome/157.0.8103.38.
+No method in this report can attach to a browser that was started normally, with no remote control flag. Every attach method needs the browser to have been launched with a flag that opens a remote protocol:
 
-Chi chay tiep khi ban do endpoint thuc te khop voi BROWSERS trong s2_flip_live.py dang chay tren laptop (Brave 127.0.0.1:9224, Chromium 127.0.0.1:9223). Neu khong khop, DUNG LAI, bao cao cho coordinator, khong sua endpoint tren tay trong luc chay. Neu Brave khong nghe o 9224, lam theo muc 9 (relaunch voi debug port) roi kiem tra lai tu dau.
+- Marionette, for Selenium plus geckodriver attach: launch with -marionette.
+- WebDriver BiDi, for zenpilot, zen-mcp and this repo's own Zen wrapper: launch with --remote-debugging-port.
+- Playwright: no attach to a user started Firefox or Zen at all, in any mode found. Launch only.
 
-Kiem tra them bang /json/list: moi trinh duyet phai co dung mot page tab muse.ai. Neu co 0 tab hoac hon 1 tab, dung lai, bao cao.
+Central finding, measured here: Selenium plus geckodriver with --connect-existing does attach to a running Firefox, does list tabs, read the DOM, type, click and verify a DOM change, open and close a second tab, and the browser stays alive after the session is deleted. Full timed log in section 3. Zen attach through the same path is reported working by third party projects and is not an official Zen guarantee. It was not measured here because no Zen binary exists on this machine, see section 1.
 
-### 3. Kiem tra code tren laptop
+## 1. Environment on this machine, measured
 
-Lam tren laptop, khong phai tren VM. Ban VM (todolist-push COMMIT_W1 e1b62b4) da co focus, nhung ban laptop co the lac hau. Chung minh bang grep tren laptop, ghi lai output.
+- Operating system: Linux x86_64, headless virtual machine, no Wayland display and no X display in this session.
+- Preinstalled at start: Python 3.12.3, Node v24.22.1, a Chromium build for the agent browser. No Firefox, no Zen, no geckodriver, no Selenium, no Playwright.
+- Downloaded for the test, into a tools folder outside the repo: official Firefox tarball, 86.7 MB, and geckodriver v0.37.1 linux64, 2.3 MB. Download wall clock 2026-11-20T20:19:35Z to 20:19:41Z, total elapsed 6.771 s, geckodriver 1.831 s, Firefox 4.926 s.
+- Versions measured after extraction: Mozilla Firefox 160.0.1, geckodriver 0.37.1, Selenium Python 4.53.0 in a local virtual environment. The Firefox binary has no missing shared libraries on this machine, ldd reported 0 not found entries.
+- Zen: not installed and not downloadable as a simple Linux tarball in this session, so no Zen binary was run here. Every Zen specific claim below is labelled documentary or reported, and the repo's own earlier Zen verification is summarised in section 7.
 
-- Focus da landing trong code, commit dc8449b:
-  - scripts/cdp.mjs, dong 434: whitelist action gom 'click', 'confirm_click', 'hover_click', 'fill', 'set_value', 'focus', 'key', 'scroll', 'wait', 'assert'. Nhanh focus o dong 534-554: mot Runtime.evaluate, kiem tra field unavailable, e.focus(), kiem tra document.activeElement === e, neu khong duoc thi loi 'field is not editable or did not gain focus', 0 Input method.
-  - scripts/code_exec.py, dong 254: allowed set gom 'click', 'confirm_click', 'hover_click', 'fill', 'set_value', 'focus', 'key', 'scroll', 'wait', 'assert'.
-  - scripts/cu.py, dong 1299: browser allowed set gom 'click', 'confirm_click', 'fill', 'set_value', 'focus', 'key', 'scroll', 'wait', 'assert'. Luu y: hover_click van thieu o cu.py, do la drift da ghi tu truoc, khong phai phan cua viec 1, khong sua trong lan chay nay.
-  - scripts/dom_asserts.py, dong 69: 'focus' co ASSERTS entry focus_check, mandatory True. Rule send-requires-focus o dong 238-255: key Enter gui ma khong co action focus-establishing truoc do trong cung batch thi raise DomAssertError. Focus-establishing gom click, double_click, confirm_click, hover_click, focus, cong fill la ngoai le ro rang vi fill focus qua click noi bo. Type khong phai focus-establishing.
-- Kiem tra tren laptop bang cac lenh tuong duong grep 'focus' trong 4 file tren. Ca 4 noi phai co focus. Neu mot noi thieu, DUNG LAI, sync lai cay laptop toi COMMIT_W1, kiem tra lai, bao cao.
-- Helper /tmp/c5-count.mjs VAN CAN tren laptop. Trong s2_flip_live.py, dong 77: LAPTOP_COUNT = '/tmp/c5-count.mjs'. Ham count_check, dong 564-581, dung no cho pre-send count va delayed count, bang mot Runtime.evaluate chi doc. File nay khong co trong repo (batch 12, muc 10, item 2). Neu mat, phai tao lai tu mo ta trong log truoc khi chay lai. Kiem tra file ton tai tren laptop truoc run 0.
-- Helper focusenter KHONG CON CAN. Trong s2_flip_live.py, grep LAPTOP_FOCUSENTER tra ve rong tren todolist-push. Ham build_program_set_value, dong 141-184, dung landed focus action, khong dung helper /tmp. File bang chung improvements/s2-flip-b1-runs/c5-focusenter.mjs (42 dong, 2478 byte, sha256 94ee467ed3067e044491ad19153c24b73d574a8106a5367db454c0e47e1a695f, commit 3ef8f55) chi la bang chung, khong phai duong gui. Khong can file /tmp/c5-focusenter.mjs tren laptop de chay (b1) da landing.
-- Quyet dinh F7 (step 9, muc 2): landed key() KHONG thay doi cho Enter. Helper gui code 'Enter' o ca keyDown va keyUp, text '\r' chi o keyDown. Landed key() khong bao gio gui truong code, chi gui key, modifiers, windowsVirtualKeyCode, nativeVirtualKeyCode, va gui cung params object (gom text '\r') cho ca keyDown va keyUp. Ca hai khac biet deu vo hai vi composer doc e.key, trinh duyet bo qua text o keyUp. Khong sua key() lang le trong lan chay nay.
-- Cac helper laptop khac van can: /tmp/s2-v12.mjs, /tmp/s2-p9.mjs, /tmp/s2-seed.mjs. Ghi lai chung ton tai truoc run 0.
-- Relay restart: worker code-exec duoc spawn moi session, nen du kien khong can restart relay khi doi cdp.mjs, nhung phai xac minh bang dry run, khong gia dinh. Ghi lai co restart hay khong.
+## 2. Comparison at a glance
 
-### 4. Dry run 0, ca hai trinh duyet, scratch tab
+| Method | Protocol to the browser | Attach to a running browser | List tabs | Read DOM | Click and type | Run own JavaScript | Speed evidence | Stability | Needs building |
+|---|---|---|---|---|---|---|---|---|---|
+| Selenium plus geckodriver, --connect-existing | WebDriver HTTP to geckodriver, then Marionette | Yes, if launched with -marionette | Yes, window_handles | Yes, page_source, find_element, execute_script | Yes | Yes | Measured here, section 3. Session create about 2.8 s, single DOM steps 0.03 to 0.27 s | Most mature stack here. One session only | No |
+| Selenium plus geckodriver, launch mode | Same as above | No, it launches its own | Yes | Yes | Yes | Yes | Not measured here | Mature, best for repeatable scripted tests | No |
+| zenpilot, beSaif/zenpilot | MCP over stdio to the agent, WebDriver BiDi to Zen | Yes, it opens Zen with remote control, or reopens it with the port | Yes, list_tabs | Partial, ref outline and readable text, no raw selector DOM, no own JavaScript | Yes, trusted BiDi input events | No, deliberately blocked | No published benchmark found | Alpha, mainly macOS tested, Linux tried on one NixOS Wayland setup | No |
+| zen-mcp, sh6drack/zen-mcp | MCP over stdio, WebDriver BiDi over WebSocket | Yes, if Zen was started with --remote-debugging-port 9222 | Yes, zen_list_pages | Yes, snapshot with selectors, page text, form fields | Yes, zen_click, zen_fill, zen_fill_form | Yes, zen_evaluate | No published benchmark found | Small project, quiet since mid 2026, BiDi limits documented | No |
+| zen-mcp, DoubleBobCat/zen-mcp | MCP to a Go bridge to a browser extension | Yes, through its extension and bridge | Yes, as part of 46 tools | Yes, through extension APIs | Yes | Yes, through extension | No published benchmark found | Very early, 4 commits at check time | No |
+| Playwright, classic Firefox | Patched Firefox build, Juggler protocol over a pipe | No | Yes, in its own browser | Yes | Yes | Yes | Not measured here | Mature for its own browser builds, not for Zen | No |
+| Playwright, moz-firefox BiDi channels | WebDriver BiDi, stock Firefox launched by Playwright | No, launch only in the evidence found | Yes, in its own launched browser | Yes | Yes | Yes | Experimental | Experimental support, test harness and MCP exposure | No |
+| This repo, scripts/zen_cli.py | WebDriver BiDi over loopback WebSocket, stdlib Python | Only to a dedicated session it started itself, never to a daily session with no port | Yes, by index | Title, URL and visible text only, full DOM goes through browser observe and act | Not in this wrapper | script.evaluate is used internally for titles and text | Verified on Zen 1.24.2b on 2026-11-18, see section 7 | Repo owned, narrow and predictable | Already built |
+| Chromium CDP, this repo scripts/cdp.mjs | Chrome DevTools Protocol | Only to Chromium, not relevant to Zen except as a contrast | Yes | Yes | Yes | Yes | Used by the repo Chromium harness | Mature for Chromium, Firefox removed CDP in version 141 | Already built |
 
-Chay tu VM, repo root lam workdir. Lenh:
+Reading of the table: for maximum DOM control of Zen today, the BiDi tools and Selenium attach are the real candidates. Playwright is not a candidate for attach. The repo wrapper is the only one already integrated here, and it deliberately does not do DOM interaction yet.
 
-```
-python3 scripts/s2_flip_live.py --run 0 --dry-run --set-value --message-prefix S2-BRAVE-B1-DRY --workdir /tmp/s2-brave-b1-dry
-```
+## 3. Selenium plus geckodriver, --connect-existing
 
-Giai thich flag, doc ky:
+### 3.1 How it works
 
-- --set-value: buoc ca hai trinh duyet dung program (b1) [set_value, focus, key Enter, assert]. Day la flag dung sau viec 1, de ca hai trinh duyet deu (b1).
-- --chromium-set-value: chi doi Chromium sang set_value, Brave von da set_value vo dieu kien trong variant_for, khong giu Brave o fill nua. Dung flag nay thay cho --set-value cung cho ket qua (b1) ca hai trinh duyet. Khong dung flag nao thi chay mac dinh: Brave (b1) 5/5 cong Chromium fill 5/5, khong phai 10/10 (b1).
-- Viec 1 da doi Brave sang set_value vo dieu kien, flag --set-value van giu lai cho ro rang, thua chu khong hai.
-- --dry-run: tao scratch tab cho moi trinh duyet, gui tren scratch tab, dong scratch tab sau khi chay. Khong gui vao thread live.
-- --message-prefix S2-BRAVE-B1-DRY: message co dang S2-BRAVE-B1-DRY-R0-BRAVE-IGNORE-TEST va S2-BRAVE-B1-DRY-R0-CHROMIUM-IGNORE-TEST.
-- --workdir /tmp/s2-brave-b1-dry: run JSON ghi vao /tmp/s2-brave-b1-dry/run-0.json, P9 PNG ghi canh do.
+Documented facts, sources in section 10.
 
-Ket qua ky vong, ca hai trinh duyet, cham theo tieu chi (b1), khong cham theo tieu chi fill cu completed 3:
+- --connect-existing tells geckodriver to connect to an existing Firefox instance and not start a new one. The existing instance must have Marionette enabled.
+- Marionette is the remote protocol that lets out of process programs control Gecko based browsers. Outside the Mozilla tree, Marionette is used by geckodriver to implement WebDriver. Geckodriver is a proxy and translator: WebDriver HTTP in, Marionette over a TCP socket out. A Selenium call therefore has two hops.
+- Enable Marionette at launch with the -marionette flag, single dash or double dash are equivalent. Do not rely on the old marionette.enabled preference as a startup trigger, Mozilla removed it as a trigger and the command line flag or the MOZ_MARIONETTE environment variable is the documented path. A Zen fork project still documents the preference, treat that as unverified for a given Zen build.
+- Default Marionette address is 127.0.0.1 port 2828. The marionette.port profile preference defaults to 2828. If a profile sets a different port, geckodriver will not guess it, pass --marionette-port with the correct value.
+- The WebDriver HTTP port is a different port. Geckodriver --port defaults to 4444. Do not confuse 4444 with 2828.
+- Profile flags are Firefox flags, separate from geckodriver: -profile PATH or -P NAME, plus -no-remote or --new-instance to stop the launch being handed to an already running instance with a different profile.
+- --remote-debugging-port is not needed for a pure WebDriver Classic plus Marionette attach. That flag opens the Remote Agent for WebDriver BiDi. Tools that use both Classic and BiDi, such as Mozilla firefox-devtools-mcp, need both flags. Selenium Classic alone needs only -marionette.
 
-- Brave: variant set_value, program ok True, completed 4, elapsed khoang 90-100 ms, CB-1 ca ba True, V12 found True, attempt 1, pre_count 0, delayed_count 1, P9 ok True.
-- Chromium: variant set_value, program ok True, completed 4, elapsed khoang 90-100 ms, CB-1 ca ba True, V12 found True, attempt 1, pre_count 0, delayed_count 1, P9 ok True.
-- Co so cho 90-100 ms (batch 12, muc 8): baseline reopen dry run 0, Chromium elapsed 85.8 ms, completed 2, cong focus evaluate khoang 2-3 ms, cong Enter tren scratch khoang 2 ms, cong assert polling khoang 0-10 ms, tru value assert da bo khoang 2-3 ms, duoc 86.8-98.8 ms, noi tron thanh khoang 90-100 ms. Luu y: so 17-25 ms la thoi gian Enter live, khong phai thoi gian focus, khong dung no de tinh dry run.
-- Wall cua dry run khong so sanh duoc (co seeding): land dry run 0 wall 19.0 s, reopen dry run 0 wall 30123.9 ms, (b1) dry run Chromium wall 21463.0 ms. Chi cham cac truong program, CB-1, V12, pre, delayed, P9 o tren.
-- Dieu kien PASS de di tiep: ca hai trinh duyet deu dat tat ca cac truong tren. Neu mot trinh duyet fail, DUNG LAI, khong chay live, bao cao log va run JSON.
+Minimal sequence:
 
-### 5. Live run 1-5, mot lenh moi run
+1. Start the browser with Marionette and a chosen profile: firefox -marionette -no-remote -profile /path/to/test-profile URL, or the same with the zen binary.
+2. Start geckodriver with --connect-existing --marionette-port 2828, plus --port for its WebDriver server.
+3. Create one WebDriver session against that geckodriver.
 
-Chay tu VM, repo root lam workdir. Moi run mot lenh, thay N bang 1, 2, 3, 4, 5, chay lan luot, khong chay song song:
+### 3.2 Selenium Python patterns
 
-```
-python3 scripts/s2_flip_live.py --run 1 --set-value --message-prefix S2-BRAVE-B1 --workdir improvements/s2-flip-brave-b1-runs
-python3 scripts/s2_flip_live.py --run 2 --set-value --message-prefix S2-BRAVE-B1 --workdir improvements/s2-flip-brave-b1-runs
-python3 scripts/s2_flip_live.py --run 3 --set-value --message-prefix S2-BRAVE-B1 --workdir improvements/s2-flip-brave-b1-runs
-python3 scripts/s2_flip_live.py --run 4 --set-value --message-prefix S2-BRAVE-B1 --workdir improvements/s2-flip-brave-b1-runs
-python3 scripts/s2_flip_live.py --run 5 --set-value --message-prefix S2-BRAVE-B1 --workdir improvements/s2-flip-brave-b1-runs
+Firefox attach is not the Chrome pattern. Chrome uses a debuggerAddress pointing at a DevTools port. Firefox Options moz:debuggerAddress is a boolean capability in Selenium source, not a Marionette host and port. Blog code that copies the Chrome recipe into moz:firefoxOptions is mixing two mechanisms.
+
+Pattern A, Selenium starts geckodriver, flags through a Service object:
+
+```python
+from selenium import webdriver
+from selenium.webdriver.firefox.service import Service
+from selenium.webdriver.firefox.options import Options
+
+service = Service(
+    executable_path="/path/to/geckodriver",
+    service_args=["--connect-existing", "--marionette-port", "2828"],
+    log_output="/tmp/geckodriver.log",
+)
+driver = webdriver.Firefox(service=service, options=Options())
 ```
 
-- Message moi run: S2-BRAVE-B1-R<N>-BRAVE-IGNORE-TEST va S2-BRAVE-B1-R<N>-CHROMIUM-IGNORE-TEST. Moi message duy nhat theo run, khong dung lai message cu.
-- Moi run khoang 40 giay (scored wall cong 10 giay delayed-count sleep cong P9 capture). Reopen wall trung vi 28560.9 ms. Land wall 22.2-25.3 s o run gui duoc, 36.1-37.0 s o run Brave fail vi cong 5 giay mouse timeout cong 10 giay V12 retry loop.
-- Run JSON: improvements/s2-flip-brave-b1-runs/run-N.json. P9 PNG: improvements/s2-flip-brave-b1-runs/p9-run<N>-brave.png va p9-run<N>-chromium.png.
-- Giua cac run, khong can doi neu run truoc PASS. Neu run truoc fail, xem muc 7 va 10 truoc khi quyet dinh chay tiep hay dung lai. Neu broker busy hoac Brave bi relaunch, xem muc 10, khong chay tiep mu.
-- Ghi lai routing gate moi run (strict hay relaxed), xem muc 6. Live thread vuot qua cap 80 element nen relaxed gate la binh thuong khi composer co trong snapshot.
-
-### 6. Ket qua ky vong moi run va tong 5 run
-
-Muc nay ap dung cho cac run voi --set-value, ca hai trinh duyet deu set_value. Chay mac dinh thi Chromium la fill, completed 3, khong co pre_count, xem muc 4.
-
-Moi run, moi trinh duyet, phai dat tat ca cac truong sau trong run-N.json:
-
-- outcome: sent.
-- program_variant: set_value.
-- program.ok: True.
-- program completed: 4. Day la program 4 action da landing, khong phai 2 action cua helper cu (completed 2 o (b1) Chromium-only va reopen Chromium), khong phai 3 action cua fill (completed 3).
-- program elapsed_ms: khoang 120-165 ms. Dom_act ms trong program log: khoang 30-55 ms.
-- CB-1: input_sent True, target_received True, verified True. Dinh nghia trong send_browser: input_sent la completed >= 3, target_received la completed >= 1, verified la V12 found.
-- v12.found: True, v12.attempts: 1.
-- pre_count.count: 0.
-- delayed_count.<browser>.count: 1. Dung 1 nghia la khong co ban sao gui muon nao toi sau. Neu key delayed_count vang trong run JSON, nghia la khong co send nao duoc thu, khong phai loi ghi log.
-- model_calls: 0.
-- P9: ok True, PNG ton tai, xem truoc khi cham, xem muc 8.
-
-Co so cho 120-165 ms (step 9, muc 8, kiem tra lai tu JSON goc):
-
-- Land runs Chromium (b1) 4-action: elapsed 143.9, 160.5, 147.4, 123.1, 124.0 ms, median 143.9 ms, dom_act 50, 52, 53, 31, 32 ms.
-- Quyet dinh range live: dung 120-165 ms, thay cho 110-145 ms theo spec. Ly do: step 9 do duoc Chromium (b1) 123-161 ms, median 143.9 ms, 2/5 vuot 145 ms (160.5, 147.4), nen range 110-145 ms sai o dau tren. Range 120-165 ms bao het 123-161 ms do duoc, cong bien tren nho.
-- Luu y ve range: 120-165 ms suy ra tu du lieu Chromium (b1) voi n=5, chua co baseline Brave (b1) nao. Du lieu Brave fill cho thay Brave chay cham hon Chromium cung run mot cach co he thong: run 1 la 149.6 so voi 143.9 ms, run 2 la 163.2 so voi 160.5 ms, run 3 la 177.2 so voi 147.4 ms. Mot run Brave (b1) dau tien co the vuot 165 ms ma khong co stall. Neu gap truong hop do, cham FAIL theo quy tac, khong tu sua so ky vong sau khi chay, de coordinator quyet dinh co noi range Brave bang du lieu moi hay khong.
-- Spec batch 12 muc 5 va 8 van ghi Brave giu fill. Ky vong do da bi thay the boi commit 2290a12 "Brave to (b1) decided" va EXPAND recommendation o step 9 muc 8. Quy trinh nay dung quyet dinh moi, khong dung ky vong cu cua spec.
-- Program 4-action dai hon program 2-action cua helper cu (reopen Chromium elapsed 99.4-113.0 ms, dom_act 8-12 ms) vi them mot focus cong mot assert CDP round trip, nen elapsed cao hon la du kien, khong phai regression.
-- Brave fill o land runs de doi chieu: elapsed 149.6, 163.2, 177.2 ms o run gui duoc, dom_act 60, 56, 72 ms. Brave (b1) du kien gan voi Chromium (b1), khong phai gan voi fill.
-
-Tong 5 run, khi chay voi --set-value hoac --chromium-set-value:
-
-- Brave 5/5 sends (b1), Chromium 5/5 sends (b1), tong 10/10 sends (b1).
-- Chay mac dinh, khong co flag nao: Brave (b1) 5/5 cong Chromium fill 5/5, tong 10/10 sends, nhung khong phai 10/10 (b1). Khong duoc ghi 10/10 (b1) cho chay mac dinh.
-- Median wall tuong duong reopen 28.6 s (28560.9 ms). Reopen wall cac run: 29020.4, 27799.1, 28112.6, 28898.1, 28560.9 ms. Ghi wall median theo tung trinh duyet tu truong browsers.<browser>.wall_ms trong run JSON, cong voi wall tong cua run. Tieu chi wall: median scored wall o hoac duoi khoang 29 s la pass. Wall chi la phu sau kiem chung stall o muc 7, vi land runs do duoc scored wall 22.2-25.3 s o run gui duoc, thap hon 28.6 s khoang 15-20 phan tram, va wall 36-37 s da fail qua chu ky stall o muc 7.
-- Pre-send count 0 va delayed count 1 o moi run, model calls 0 o moi run.
-- Routing gate: ghi lai strict hay relaxed moi run, theo tung trinh duyet. Land runs 1-5 ca hai trinh duyet deu relaxed (80 element, truncated, composer present). Reopen runs: Brave strict 72-79 element, Chromium relaxed 80 element. Relaxed duoc chap nhan khi composer co trong snapshot, vi program tu ground lai composer va assert no ton tai. Khong yeu cau strict.
-- Neu mot run khong dat mot truong nao o tren, run do FAIL. Khong tu sua so ky vong sau khi chay. Ghi dung so do duoc vao log.
-
-### 7. Cach kiem chung khong stall, phai thay ca ba
-
-Kiem tra trong run-N.json va program log moi run, phai thay ca ba dieu sau, thieu mot la chua chung minh duoc khong stall:
-
-1. Khong co chuoi "CDP timeout: Input.dispatchMouseEvent" trong program log hay program error. Day la chu ky stall cua fill o land run 4 va 5: "CDP timeout: Input.dispatchMouseEvent", completed 0, CB-1 ca ba False, V12 not found sau 40 attempts.
-2. Khong co program elapsed khoang 5000 ms voi completed 0. Land run 4 Brave: elapsed 5098.2 ms, dom_act 5002 ms, completed 0. Land run 5 Brave: elapsed 5095.0 ms, dom_act 5002 ms, completed 0. (b1) thanh cong co elapsed khoang 120-165 ms, dom_act khoang 30-55 ms.
-3. Khong co V12 40 attempts not found. Land run 4 va 5 Brave: v12 found False, attempts 40, elapsed_ms 10042-10046, wall_ms khoang 11185-11322. (b1) thanh cong co V12 found True, attempt 1.
-
-Them mot kiem tra ve duong gui:
-
-- Duong Brave dung 0 Input.dispatchMouseEvent. Bang chung la program variant set_value, program gom [set_value, focus, key Enter, assert], completed 4, khong co fill, khong co click trong program. Set_value chi dung Runtime.evaluate, focus chi dung Runtime.evaluate, key Enter chi dung Input.dispatchKeyEvent. Run JSON khong co bo dem rieng cho Input.dispatchMouseEvent, nen khong duoc claim "bo dem bang 0" tu mot truong khong ton tai. Chung minh 0 mouse bang dang program cong khong co timeout o tren.
-- Doi chieu am tinh: neu Brave van dung fill, stall se xuat hien lai voi dung chu ky o tren, nhu land run 4 va 5. Khong co chu ky do trong ca 5 run moi la bang chung bypass hoat dong tren Brave.
-
-### 8. P9, xem tung PNG truoc khi cham
-
-- P9 file moi run: improvements/s2-flip-brave-b1-runs/p9-run<N>-brave.png va p9-run<N>-chromium.png. P9 duoc capture SAU khi scored wall dung, bang direct CDP, khong chuyen workspace. Run chi duoc cham sau khi P9 review pass.
-- Xem tung PNG truoc khi cham, khong cham theo JSON rieng. Bat ky mismatch DOM so voi render nao cung FAIL run do, ke ca khi V12 found True. Day la dieu kien cung P9 (final direction, muc 2, item b).
-- Moi message test xuat hien dung mot lan trong thread dung. Composer trong. Khong co bubble ma (phantom bubble) o run fail. Land run 4 va 5 Brave P9 xac nhan khong co bubble ma: gui that bai thi khong gui gi, composer van trong.
-- Neu P9 ok False, khong co PNG, DUNG LAI, khong cham run do la pass. Ly do co the la tab id doi giua run (land run 1) hoac Brave bi relaunch khong co flag (land run 3). Send van duoc xac minh bang V12 cong delayed count, nhung P9 phai duoc capture lai muon (late P9) va review PASS truoc khi cham. Land run 1 va 3 da lam nhu vay: p9-run1-brave-late.png (184513 byte) va p9-run3-brave-late.png (187799 byte), ca hai review PASS.
-- 5 PNG goc cua flip Chromium khong co bubble test, khong duoc trich lam bang chung gui. Chi trich PNG cua run nay.
-
-### 9. Brave relaunch voi debug port neu can, theo P3, va rollback sau run 5
-
-Chi lam muc nay khi muc 2 cho thay Brave khong nghe o port ma harness can, hoac khi can mo lai Brave voi flag. Khong relaunch Brave giua cac run neu khong can thiet.
-
-#### 9.1 Truoc khi relaunch
-
-- Lay as-found flags tu /proc/<Brave PID>/cmdline TRUOC KHI SIGTERM, ghi lai nguyen van. Khong tu nghi ra flag. Log cu chi ghi "same as-found flags plus --remote-debugging-port", khong liet ke flag, nen buoc nay la bat buoc.
-- Lay donor env tu tien trinh donor dang chay, vi du zen-bin PID, kiem tra tu /proc/<donor PID>/environ: WAYLAND_DISPLAY=wayland-1, XDG_RUNTIME_DIR=/run/user/1000, DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus. Ghi lai PID donor va cac gia tri da kiem tra.
-- Ghi lai Brave main PID hien tai, Chromium PID hien tai, dia chi cua so Brave va Chromium, workspace cua chung. Chromium khong duoc cham toi trong buoc nay.
-
-#### 9.2 Relaunch co flag
-
-- SIGTERM toi Brave main PID. Cho thoat graceful trong 1 giay. Kiem tra khong con brave process nao. Chromium khong duoc cham toi.
-- Relaunch detached (setsid nohup), dung as-found flags da ghi o 9.1, cong --remote-debugging-port=<port>. Port dung o day la port ma harness can theo muc 2. Neu harness can 9224, dung 9224. Neu coordinator chi dinh dung ban cu 9223, dung 9223 va ghi ro ly do. Khong tu doi port.
-- Log relaunch vao /tmp/s2-brave-b1-brave-debug.log.
-- Kiem tra sau relaunch:
-  - Endpoint phuc vu dung mot page tab, title "Chat - clone1", URL https://muse.ai/?__pwa=1.
-  - Login con: trang chat da dang nhap, khong phai trang redirect login.
-  - Version split: Brave bao Chrome/157.0.8103.79, Chromium bao Chrome/157.0.8103.38, kiem bang /json/version o muc 2.
-  - ss cho thay port thuoc Brave PID moi.
-  - Cua so Brave tro lai cung dia chi va geometry nhu truoc, workspace nhu truoc.
-- Vi du lich su (reopen, muc 2): SIGTERM Brave main PID 1003210 luc 13:02:45, thoat graceful trong 1 giay, relaunch luc 13:03:06, PID moi 1112207, cmdline co flag, 13:03:14 [::1]:9223 phuc vu dung mot page tab FED133417A338D5B1596D60490746672, login con, 13:03:32 version split xac nhan, cua so Brave tro lai cung dia chi 0x55705383d420.
-- Tab id moi sau relaunch la binh thuong, harness tim theo URL prefix.
-
-#### 9.3 Rollback sau run 5
-
-- Sau run 5, va sau khi P9 cua run 5 da review xong, rollback Brave ve khong flag.
-- Muc nay la rollback port debug, khong phai rollback ve fill. Rollback ve Brave fill la revert commit viec 1, khong phai doi co, khong lam o muc nay.
-- SIGTERM toi Brave main PID dang chay co flag. Cho thoat graceful trong 1 giay. Kiem tra khong con brave process nao.
-- Relaunch KHONG co flag, dung as-found flags da ghi o 9.1, donor env nhu 9.1, log vao /tmp/s2-brave-b1-brave-rollback.log.
-- Kiem tra sau rollback:
-  - Cua so Brave tro lai cung dia chi va geometry nhu truoc.
-  - Port debug da dong: endpoint debug khong con tra loi. Kiem tra cmdline cua PID moi: 0 match cho remote-debugging-port.
-  - Chromium khong bi restart hay cham toi, tab clone2 van phuc vu tren port cua no, login con.
-- Vi du lich su (reopen, muc 7): SIGTERM PID 1112207 luc 13:10:36, thoat trong 1 giay, relaunch khong flag luc 13:10:52, PID moi 1119832, 13:11:00 cua so Brave tro lai cung dia chi 0x55705383d420, [::1]:9223 dong, Chromium PID 8059 khong cham toi, tab clone2 van phuc vu, 13:11:18 cmdline check 0 match cho remote-debugging-port. Step 9 rollback luc 16:34: relaunch khong flag, PID moi 1265855, cua so 0x55705383d420, [::1]:9223 dead, chi 127.0.0.1:9223 nghe.
-- Neu Brave von da khong co flag truoc khi chay (as-found khong flag) va khong can relaunch o 9.2, bo qua rollback, ghi ro "khong can rollback vi khong relaunch".
-- Neu Chromium chet giua cac run (step 9, 16:29-16:31, Chromium PID 8059 bien mat, khong con listener tren 127.0.0.1:9223): dung lai, relaunch Chromium voi standard flags cua may cong --remote-debugging-port=9223 va cung app-id, profile ~/.config/chromium/Default, kiem tra endpoint bao Chrome/157.0.8103.38, tab clone2 co mat, URL https://muse.ai/?__pwa=1, login con, cua so cung dia chi va geometry, PID moi ghi lai. Khong chay tiep khi chua xac minh xong.
-
-### 10. Rui ro da biet va cach tranh
+Pattern B, start geckodriver yourself, then use Remote. This is the pattern used by the test in this repo, because the two ports and the geckodriver start time stay visible and measurable:
+
+```bash
+geckodriver --connect-existing --marionette-host 127.0.0.1 --marionette-port 2828 --port 4444
+```
+
+```python
+from selenium import webdriver
+from selenium.webdriver.firefox.options import Options
+
+driver = webdriver.Remote(
+    command_executor="http://127.0.0.1:4444", options=Options())
+```
 
-- Broker busy. Dau hieu: broker start fail rc=1, {"ok": false, "error": "busy"}, owner la worker khac. Vi du step 9 run 2 luc 16:07:59, owner c5-rung2 giu broker. Harness tu choi nhanh truoc khi gui, nen khong co rui ro double-send. Cach tranh: doi den khi relay free, kiem tra relay state, chay lai cung run number, cung message (chua gui gi nen khong trung). Khong force start, khong chay hai batch broker song song.
-- Brave bi relaunch khong co flag boi worker khac. Dau hieu: tab id doi giua run, endpoint debug chet, P9 FAILED, PID Brave doi. Vi du step 9: Brave main PID 1234643 (relaunch co flag luc 16:02) thanh 1245658 luc khoang 16:10:31, relaunch KHONG co flag, khong co crash dump trong Crashpad/completed, settings.dat mtime 16:10, nen la relaunch, khong phai crash. Hau qua: hai P9 fail o run 1 va 3, khong phai do prototype. Cach tranh: cua so yen tinh, chi mot worker duoc phep cycle Brave, coordinator xac nhan khong co worker nao khac dang chay. Neu xay ra: dung lai, relaunch lai co flag theo muc 9, capture lai P9 muon, review, roi moi chay tiep.
-- Chromium process chet. Dau hieu: khong con process, khong con listener tren port Chromium, khong con cua so. Vi du step 9 luc 16:29, Chromium PID 8059 bien mat. Nguyen nhan khong xac dinh duoc trong log do (khong kiem tra crash). Cach tranh: kiem tra Chromium con song truoc moi run. Neu chet: lam theo muc 9.3, phan Chromium, khong chay tiep khi chua xac minh login va tab.
-- Thread vuot cap 80 element, routing aborted. Dau hieu: observe tra ve 80 element, truncated True, router fail-closed, outcome aborted-routing. Vi du (b1) Chromium-only, run 2-5 lan dau, aborted. Day khong phai loi gui: khong co program nao chay, khong co gi duoc gui, JSON aborted duoc giu lai. Cach tranh: gate relaxed da co trong code (route_browser): khi inventory truncated NHUNG composer co trong snapshot, send van chay duoi relaxed gate da ghi. Ghi lai gate moi run. Khong tang cap 80 trong lan chay nay, vi can doi cdp.mjs cong sync laptop cong restart relay.
-- Pre-send count > 0. Dau hieu: pre_count.count > 0, outcome already-sent, harness huy gui. Day la outcome hop le, khong phai loi. Khong chay lai cung run number cho Brave, vi message da co trong thread. Bao cao, retry phai dung run number moi voi message moi, theo lich cua coordinator.
-- Brave fill da tat. Sau viec 1, Brave khong con chay fill bang bat ky co nao. Rollback ve fill la revert commit viec 1, khong phai doi co. Ghi ro trong log neu phai rollback.
-- Live run nay la lan dau Brave dung set_value. Neu fail vi unsupported action cho focus, do la loi sync laptop chua sync toi commit viec 1, khong phai stall. Dung lai, kiem tra focus trong whitelist cdp.mjs tren laptop truoc khi gui, xem muc 3, sync lai, chay lai dry run 0, khong ket luan stall.
-- Tab id doi giua run. Dau hieu: P9 FAILED vi tab id cu khong con. Cach tranh: day la binh thuong sau relaunch, harness tim tab theo URL. Capture lai P9 muon, review, roi moi cham.
-- Clone2 het token. Ghi nhan tu step 9, muc 9: luc 16:31, clone2 het token, khong kiem tra them. P9 co the hien message "usage limit" cua clone2 giua cac bubble test. Day la trang thai cua clone2, khong phai cua task nay. Khong dung no de danh gia pass hay fail cua gui test. Neu clone2 khong tra loi nua, bao cao cho coordinator, khong tu ket luan ve Chromium send.
-- Hold cua clone2-watch. Kiem tra lich hold hien tai truoc khi chay, xem muc 1. Khong gia dinh hold da het.
+Notes: in connect-existing mode geckodriver does not launch a browser, so a binary location in Options is not what creates the attach. Python has no connect_existing helper argument, the raw geckodriver flags are the API. Java does have a builder helper, Python does not. Modern Selenium 4 uses the base service URL without a /wd/hub suffix.
 
-### 11. Checklist truoc khi cham pass, va truong hop dung lai
+### 3.3 What works after attach
+
+Standard WebDriver Classic, unchanged by how the session was obtained:
+
+- Tabs: driver.window_handles, switch with driver.switch_to.window(handle), read driver.title and driver.current_url per tab. There is no separate tabs API in Classic.
+- DOM: driver.page_source, driver.find_element and find_elements with By.ID, By.CSS_SELECTOR, By.XPATH, element.text, element.get_attribute, and driver.execute_script for targeted returns such as element counts or outerHTML.
+- Interaction: element.click(), element.send_keys(), element.clear(), element.submit(). Click timing is affected by the Marionette navigate after click check, enabled by default with a 50 ms wait window in the preferences documentation.
+- Navigation and tabs: driver.get(url), back, forward, refresh, driver.switch_to.new_window("tab") in Selenium 4, driver.close(), driver.quit() to delete the session.
+- Limits inside the session: navigation to about: pages and moz-extension:// pages is reported refused on Firefox family browsers, so browser internal pages and extension popup pages cannot be driven this way. Default context is content. Driving the browser chrome UI needs the system access path added in newer Firefox and geckodriver, and is out of scope for a DOM test.
 
-Cham PASS chi khi tat ca deu dung:
+### 3.4 Local test, measured here
 
-- [ ] Dry run 0 PASS theo muc 4, ca hai trinh duyet.
-- [ ] Live run 1-5, moi run dat tat ca truong o muc 6, ca hai trinh duyet.
-- [ ] Tong 5 run: Brave 5/5 (b1), Chromium 5/5 (b1), 10/10 sends (b1) khi chay voi --set-value, median wall o hoac duoi khoang 29 s.
-- [ ] Kiem chung khong stall o muc 7, du ca ba, o ca 5 run.
-- [ ] P9 review o muc 8, tung PNG, khong co mismatch DOM so voi render, moi message xuat hien dung mot lan, composer trong.
-- [ ] Rollback o muc 9 da xong, may tro ve as-found, ghi lai PID moi va ket qua kiem tra port dong. Rollback ve Brave fill la revert commit viec 1, khong phai doi co.
-- [ ] Run JSON va P9 PNG da luu du trong improvements/s2-flip-brave-b1-runs/run-1..5.json va p9-run<N>-<browser>.png. Log xac minh ghi day du lenh, output, commit hash, thoi gian chay theo gio Viet Nam.
-
-Dung lai ngay va bao cao khi gap mot trong cac truong hop sau:
+Code: tests/selenium_connect_existing.py, fixture tests/fixtures/selenium_attach_fixture.html. The script launches Firefox headless with -marionette and a temporary profile in its self contained mode, starts geckodriver with --connect-existing, attaches with Pattern B, runs the task, deletes the session, and checks the browser is still alive. Every step records wall clock start and end and elapsed seconds.
 
-- Dry run 0 fail o bat ky trinh duyet nao.
-- Broker busy lien tuc, khong lay duoc relay free trong cua so yen tinh.
-- Endpoint khong khop voi BROWSERS, hoac Brave khong nghe o port can.
-- Focus thieu o bat ky whitelist nao tren laptop, hoac fail vi unsupported action cho focus.
-- Delayed count khac 1.
-- Mot run xuat hien chu ky stall o muc 7.
-- P9 mismatch DOM so voi render o bat ky run nao.
-- Chromium chet hoac Brave bi relaunch khong flag boi worker khac, chua khoi phuc xong.
+Task steps in both runs: launch browser, start geckodriver, create session, list tabs, read DOM, type into the fixture input, click the fixture button and verify the output text became the typed text with a prefix, open a second tab to https://example.com/, read its title, close it and return, delete the session, verify the browser process and the Marionette port are still alive.
 
-### 12. Nguon so lieu dung trong quy trinh nay
+Run 1, wall clock 2026-11-20T20:21:04.340Z to 20:21:13.584Z, total elapsed 9.2447 s, exit code 0, all steps ok:
 
-- Land runs (step 9, muc 8, kiem tra lai tu improvements/s2-flip-land-runs/run-0..5.json): Chromium (b1) elapsed 143.9, 160.5, 147.4, 123.1, 124.0 ms, median 143.9 ms, dom_act 50, 52, 53, 31, 32 ms. Brave fill elapsed 149.6, 163.2, 177.2, 5098.2, 5095.0 ms, dom_act 60, 56, 72, 5002, 5002 ms. Dry run 0 wall 19005.1 ms, Brave 93.347 ms, Chromium 91.47 ms.
-- Reopen runs (reopen log, muc 3, kiem tra lai tu improvements/s2-flip-reopen-runs/run-1..5.json): wall median 28560.9 ms, Brave fill elapsed 140.5, 137.5, 144.9, 140.8, 141.2 ms, dom_act 51, 46, 46, 43, 43 ms, Chromium (b1) helper elapsed 113.0, 106.6, 107.1, 99.4, 104.2 ms, dom_act 12, 9, 9, 8, 10 ms, completed 2. Dry run 0 wall 30123.9 ms, Brave 92.5 ms, Chromium 85.8 ms.
-- (b1) Chromium-only (input-fix log, muc 7.4 va 7.5): dry run wall 21463.0 ms, elapsed 83.5 ms, completed 2, focus_enter Enter 2 ms. Live median wall 18839.7 ms, program dom_act 7-9 ms, Enter 17-23 ms, V12 attempt 1, pre 0, delayed 1, 5/5.
-- Landing spec (batch 12, muc 8, 9, 11): dry run range 90-100 ms, live range goc 110-145 ms, acceptance 10/10 sends, pre 0, delayed 1, model 0, median wall tuong duong reopen 28.6 s, grep LAPTOP_FOCUSENTER tra ve rong.
-- Focus landing: commit dc8449b (5 file, 98 insertions, 50 deletions), commit test 05c11b9 (2 file, 334 insertions, 8 deletions), commit step 9 b16979e.
-- Ket thuc quy trinh live viec 1.
+| Step | Elapsed s | Result |
+|---|---|---|
+| launch_browser_with_marionette | 3.8285 | Marionette port 2828 open, temporary profile |
+| start_geckodriver_connect_existing | 0.1499 | Status endpoint ready |
+| create_session | 2.8927 | Session created, browserName firefox, browserVersion 160.0.1 |
+| list_tabs | 0.1371 | 1 tab, title Selenium Attach Fixture, local fixture URL |
+| read_dom | 0.1265 | Title and heading read, page_source 700 chars, 16 elements, readyState complete |
+| type_into_input | 0.1798 | Typed text read back exactly |
+| click_and_verify_dom_change | 0.0855 | Output text matched the expected clicked value |
+| open_second_tab_read_and_close | 1.7262 | 2 handles, second tab title Example Domain, closed back to 1 handle |
+| delete_session | 0.0162 | Session deleted |
+| browser_still_alive_after_session_delete | 0.0014 | Browser process running, Marionette port still open |
 
-## LUAT CUNG MOI tu toi (the owner), 18:23 22/11: KHONG BAO GIO dong hay navigate tab/cua so trinh duyet cua toi
-- Toi vua mat tab mochi (tab an danh Chromium toi mo san de dung) vi mot worker dong hoac navigate no mat luc 18:00-18:21, toi phai dang nhap lai.
-- Tu gio, em can trinh duyet thi MO TAB/CUA SO MOI BEN CANH, workspace 2 cuon duoc, tuyet doi khong dong, khong navigate tab cua toi (tab mochi an danh, cua so Brave cua em, Zen, bat ky tab nao toi mo). Ap dung ke ca live test.
-- Doc ky truoc khi lam tiep, ghi nhan da doc vao file nay.
+Run 2, wall clock 2026-11-20T20:21:22.090Z to 20:21:27.038Z, total elapsed 4.9837 s, exit code 0, all steps ok:
 
-## LUAT CUNG MOI THU HAI tu toi (the owner), 18:30 22/11: pill PHAI hien khi agent dieu khien may
-- Toi thay tin nhan cho mochi di vao ma KHONG co pill/overlay computer-use nao hien, vi no gui bang CDP tho (Runtime.evaluate), khong qua computer-use session.
-- Tu gio, moi tac dong live len trinh duyet cua em phai qua act-now/computer-use session de pill hien; CAM dung CDP tho de ghi (click/go chu) khi khong co session. Doc CDP (observe/harvest) van duoc.
-- Co che hien pill cho CDP dang duoc lam (worker W-PILLCDP); khi nao xong toi bao. Doc ky truoc khi lam tiep, ghi nhan da doc vao file nay.
+| Step | Elapsed s | Result |
+|---|---|---|
+| launch_browser_with_marionette | 0.7118 | Marionette port open |
+| start_geckodriver_connect_existing | 0.0473 | Status endpoint ready |
+| create_session | 2.7904 | Session created, same browser version |
+| list_tabs | 0.0299 | 1 tab, same fixture |
+| read_dom | 0.2685 | Same DOM values as run 1 |
+| type_into_input | 0.1190 | Typed text read back exactly |
+| click_and_verify_dom_change | 0.0894 | Output text matched |
+| open_second_tab_read_and_close | 0.8420 | Example Domain, handles 1 to 2 to 1 |
+| delete_session | 0.0482 | Session deleted |
+| browser_still_alive_after_session_delete | 0.0002 | Browser still running, port still open |
 
-## Da doc 2 luat cung moi, 2026-11-22 18:37 gio Viet Nam
+Findings from the two runs:
 
-Em da doc ky ca 2 luat cung moi o tren, ghi nhan vao file nay theo yeu cau.
+- Attach works exactly as documented on stock Firefox. No workaround was needed.
+- Session creation is the slowest single step in both runs, about 2.8 s, far slower than any DOM step. Any agent loop that creates a session per command will pay this every time. Keep one session alive and reuse it.
+- Single DOM steps are fast on a local page: list tabs 0.03 to 0.14 s, read DOM 0.13 to 0.27 s, type 0.12 to 0.18 s, click plus verify 0.09 s.
+- The second tab step includes a real network load of example.com, 0.84 to 1.73 s, so it is a network number, not a protocol number.
+- Browser launch time varied, 3.83 s cold against 0.71 s in the second run, measured as time until the Marionette port opened. Treat launch numbers as machine and cache dependent.
+- driver.quit() in this mode deleted only the session. The pre existing browser stayed alive and Marionette stayed open, in both runs. This matches the fix that landed for Firefox 91, and it is now verified on Firefox 160.0.1 here. It still needs the same check on the exact Zen build used on the target machine.
+- Session identifiers, process identifiers and absolute local paths were recorded in the raw local log and are deliberately not reproduced in this report. The script prints them locally when run.
 
-### Luat 18:23, khong bao gio dong hay navigate tab/cua so trinh duyet cua toi
+How to reproduce:
 
-- Em ghi nhan: mo tab/cua so moi ben canh khi can trinh duyet, tuyet doi khong dong, khong navigate tab cua toi (tab mochi an danh, cua so Brave, Zen, bat ky tab nao toi mo), ap dung ke ca live test.
-- Kiem tra lai quy trinh live viec 1 va thiet ke thi nghiem viec 2 cua em: ca hai chi mo scratch tab moi ben canh bang CDP Target.createTarget, khong dong hay navigate tab nao cua toi. Rieng scratch tab do em tu tao thi quy trinh co ghi dong sau khi chay xong (dry run), em se khong dong nua cho den khi Muse tong xac nhan viec dong scratch tab do em tu tao co duoc phep hay khong. Em se sua quy trinh theo xac nhan do.
-- Em khong phai worker dong tab mochi luc 18:00-18:21, em chi lam viec tren VM va viet quy trinh, chua chay live lan nao.
+```bash
+python3 -m venv /path/to/venv
+/path/to/venv/bin/pip install selenium
+/path/to/venv/bin/python tests/selenium_connect_existing.py \
+    --geckodriver /path/to/geckodriver \
+    --launch-firefox --firefox-binary /path/to/firefox \
+    --headless --log-json /tmp/selenium_attach_log.json
+```
 
-### Luat 18:30, pill phai hien khi agent dieu khien may
+Pure attach mode is the same command without --launch-firefox and --firefox-binary, with the browser already running with -marionette.
 
-- Em ghi nhan: moi tac dong live len trinh duyet phai qua act-now/computer-use session de pill hien, cam dung CDP tho de ghi (click/go chu) khi khong co session, doc CDP (observe/harvest) van duoc.
-- Anh huong truc tiep toi viec cua em, em DUNG LAI khong chay live: quy trinh live viec 1 (Brave 5/5) va thi nghiem live viec 2 (E0-E8) deu gui qua harness scripts/s2_flip_live.py, duong di la broker, session-driver, code_exec, cdp.mjs, ghi bang Runtime.evaluate va Input.dispatchKeyEvent. Em chua ro duong nay co duoc tinh la computer-use session co pill hay khong, vi luat noi tin nhan cho mochi di vao khong co pill vi gui bang CDP tho.
-- Em xin Muse tong xac nhan mot trong hai: (a) duong harness s2_flip_live.py co pill hien, duoc phep chay live theo quy trinh da viet, hoac (b) duong nay cung bi cam nhu CDP tho, phai doi worker W-PILLCDP xong moi chay live. Trong luc cho xac nhan, em khong chay bat ky live CDP write nao, chi lam viec tren VM (doc, code, test unit, viet thiet ke) va doi.
-- Viec 1 hien o trang thai: code xong, commit e1b62b4, quy trinh live san sang, chi cho xac nhan cua so yen tinh va xac nhan pill o tren. Viec 2 hien o trang thai: thiet ke thi nghiem E0-E8 dang review vong 3, chua co code live nao, cung cho xac nhan pill truoc khi chay bat ky arm live nao.
-## UU TIEN MOI tu Muse tong (qua the owner), 18:39 22/11: lam xong danh sach rung 3 truoc
-- Ong chu muon chay nghiem thu rung 3, can danh sach 100 task truoc. Uu tien lam xong viec 3 (lap danh sach 100 task rung 3) truoc viec 2.
-- Chi lap danh sach, KHONG chay task nao. Danh sach phai held-out (khong trung task da dung de train/fix), du kho, du nhieu buoc, kem tieu chi pass/fail ro rang tung task.
-- Xong thi ghi vao file nay + commit + push, bao Muse tong. Viec 1 van de council/redteam review tiep, viec 2 lam sau khi xong danh sach.
+### 3.5 Limits, failures and risks for Selenium attach
 
-## Tra loi cau hoi pill cua mei, tu Muse tong, 18:39 22/11
-- Duong harness s2_flip_live.py cua em (broker, session-driver, code_exec) chay BEN TRONG computer-use session, khac voi tin nhan CDP tho cua tao (khong co session nao). Ve ly thuyet pill phai hien khi session dang mo, nhung tao CHUA kiem chung live duong nay co pill hay khong, nen em dung chay live cho den khi co xac nhan.
-- Tao chuyen cau hoi nay cho W-PILLCDP (dang lam co che pill cho CDP) tra loi bang bang chung live. Trong luc cho, em lam viec 3 (danh sach rung 3) la viec VM, khong can live, dung nhu uu tien o tren.
-- Quy tac tam thoi giu nguyen: khong live CDP write nao khi chua co xac nhan pill.
+- One session only. Marionette allows one WebDriver session at a time. A second attach while a session is active has historically hung for about 60 s and then failed with an unhelpful error, because the client got no greeting and kept retrying. A fix to fail fast with a clear error is described in the Mozilla bugs in section 10. Design rule: one owner per browser, and always delete the session in a finally block.
+- Killing the client or geckodriver without deleting the session leaves the browser locked. A Mozilla tool had to fix exactly this, its cleanup now sends the session delete first. A hard killed test here would need a browser restart before the next attach.
+- Version pairing matters. The Mozilla support table pairs geckodriver releases with a minimum Firefox and a Selenium minimum. Current rows, geckodriver 0.34 to 0.37.1, need Selenium 3.11 or later and Firefox 115 ESR or later, with no stated maximum. Older geckodriver rows are capped, for example 0.33 supports Firefox up to 120. For Zen, the number that matters is the Firefox base version of that Zen build, not the Zen version number.
+- Zen specific, reported not official: a Zen first fork of Mozilla firefox-devtools-mcp documents attach as start Zen with --marionette, then run its tool with --connect-existing --marionette-port 2828, and states that its BiDi dependent features, console and network events, are not available in connect-existing mode while other features work. A separate third party harness reports that passing a profile through the moz:profile capability breaks session creation on Zen with geckodriver 0.36, error Invalid byte 45, offset 52, and that it uses a geckodriver owned temporary profile instead. Neither report is a Zen project guarantee.
+- Zen binary discovery: in launch mode geckodriver looks for a binary named firefox by default, a Zen binary will not be found without an explicit binary path. In connect-existing mode no binary is launched, so this should not block attach.
+- Side effects on a personal profile, reported by the Zen fork tool: Marionette recommended automation preferences can leave signon.autofillForms and signon.rememberSignons set to false after a session, which stopped saved password suggestions for its users, and the tool suggests setting remote.prefs.recommended to false before using Marionette on a personal profile. Separately, Marionette sets navigator.webdriver to true, which can trigger bot detection. Rules that follow: use a dedicated profile for attach tests by default, use a logged in profile only when the task needs it, and restore preferences after.
+- Security: Marionette and geckodriver listen on loopback by default. Keep them on 127.0.0.1. Anything local can drive a browser that was left with Marionette open, including its logged in sessions.
+- Geckodriver exit code 64 in old Selenium code was caused by passing service_args to webdriver.Firefox directly after that API was deprecated. Use a Service object, pass both --connect-existing and --marionette-port, and capture the geckodriver log or the failure is opaque.
 
-## Da doc uu tien moi va cau tra loi pill, 2026-11-22 18:55 gio Viet Nam
+## 4. zenpilot, beSaif/zenpilot
 
-Em da doc ky ca hai muc moi cua Muse tong luc 18:39, ghi nhan vao file nay.
+Identity: a single project with this name, on GitHub and on PyPI. Described by its author as letting an agent use Zen Browser with no extension, only on sites the user allows. Status alpha. At check time: created 2026-10-16, 61 commits, 15 releases, latest release v0.7.0 with PyPI files uploaded 2026-11-18, 11 stars, 4 forks, MIT.
 
-### Uu tien moi: lam xong danh sach rung 3 truoc
+Protocol: it is itself an MCP server, one Python process speaking MCP over stdio to the agent client. To the browser it speaks WebDriver BiDi, which Firefox and therefore Zen expose when started with --remote-debugging-port. No browser extension, no HTTP server, no native messaging host, not CDP, not Marionette directly. Input goes through BiDi input.performActions, so pages see trusted events, event.isTrusted is true. Element references are BiDi sharedId node references, not CSS selectors, and they reach into open shadow roots and iframes through their own browsing contexts.
 
-- Em doi thu tu lam viec: viec 3 (lap danh sach 100 task rung 3) lam truoc viec 2.
-- Chi lap danh sach, KHONG chay task nao. Danh sach held-out, khong trung task da dung de train hoac fix, du kho, du nhieu buoc, kem tieu chi pass/fail ro rang tung task.
-- Xong viec 3 em se ghi vao file nay, commit, push, bao Muse tong.
-- Viec 1 van de council/redteam review tiep. Viec 2 tam dung sau khi verify doc lap thiet ke xong, lam sau khi xong danh sach.
+Setup:
 
-### Cau tra loi pill
+1. Requirements: macOS with Zen in /Applications, or Linux with Zen on PATH, in /opt/zen, in a local share zen folder, or as the Flatpak. If Zen is not found, set the ZENPILOT_ZEN environment variable to the start command. Linux dialogs use zenity or kdialog plus notify-send. There is no Claude Desktop app on Linux, so Linux use is through a code agent client.
+2. Desktop app path: download the .mcpb file from the latest release and open it.
+3. Code client path: uv tool install zenpilot, then zenpilot setup. Setup asks which Zen profile to use and which sites the agent may visit, registers the server with the agent clients it finds, and opens Zen. It can create a separate logged out profile, or use an existing profile after a dialog offering to reopen Zen with remote debugging. Setup writes preferences into the profile user.js.
+4. Day to day commands: zenpilot setup, zenpilot allow, zenpilot launch, zenpilot doctor, zenpilot report, zenpilot log. Allowlist entries are added with zenpilot allow followed by a site name. Settings live in a config file under the user config folder, audit log is a jsonl file under the user local state folder.
 
-- Em ghi nhan: duong harness s2_flip_live.py chay BEN TRONG computer-use session, khac voi tin nhan CDP tho khong co session. Ve ly thuyet pill phai hien khi session dang mo, nhung chua co xac nhan live, nen em van DUNG chay live cho den khi W-PILLCDP tra loi bang bang chung live.
-- Quy tac tam thoi giu nguyen: khong live CDP write nao khi chua co xac nhan pill.
-- Trang thai hien tai: viec 2 thiet ke thi nghiem da qua kiem tra focused vong 3 lan 3, verdict PASS luc 18:52-18:53, dang verify doc lap tu dau, xong se tam dung viec 2 va chuyen sang viec 3 ngay.
+Tools: the list grew by version. The documented 0.2.0 set has 11 tools: list_tabs, new_tab, switch_tab, close_tab, navigate, read_page, click, type, scroll, screenshot, get_text. read_page returns an indented outline of visible interactive elements and text with short references, capped at about 12k characters. get_text returns readable text, default maximum 8000 characters in that version. Later releases add reading console errors and network requests with responses, har_export, find a control by name, dropdown picking, hover, press_key, wait_for, handle_dialog, resize_window, and network routing tools.
 
-## Viec 2 tam dung, verify doc lap: NEEDS CHANGE, 2026-11-22 18:54 gio Viet Nam
+Hard limits, documented by the project:
 
-Verify doc lap tu dau cho thiet ke thi nghiem E0-E8, verdict NEEDS CHANGE, 4 finding. So lieu trich dan, co che stall theo code, thong ke onset-hazard, tach bien E0-E8, co che unit test E3 bang fake CDP server deu da kiem chung dung voi nguon goc.
+- It cannot run its own JavaScript, and it cannot touch cookies, passwords or downloads. There are no tools for arbitrary JavaScript, storage, clipboard or downloads.
+- Allowlist only. A read_only setting makes it look but not click or type.
+- Only http and https pages plus about:blank in the documented safety rules. No new windows over BiDi, new tabs open in the current window. Drag and drop is given as an example failure.
+- One BiDi session at a time is a Firefox limit, not just this tool. The tool releases the session after 2 minutes idle, references and tab ids expire on release, and a hard kill can leave a stuck session that needs a Zen restart. There is no selected tab API in BiDi, so the active tab is inferred from focus and visibility.
+- Restored tabs are lazy in Zen, a restored tab is only seen once opened.
+- Warning from the project itself: while Zen runs with remote control open, other local applications can also reach it.
+- Platform status: built and tested on macOS with Zen 1.23. Linux support is newer, stated as tried on NixOS, Wayland, with Zen 1.23.
 
-- F2 HIGH: thiet ke chua nhac luat pill 18:30. Thiet ke van cho chay live qua harness o E0, E1, E2, E3, E5, E6 ma khong dat gate xac nhan pill, va con cho chay ghi CDP tho ngoai session o E4 (dong 193-198, mo WebSocket moi, gui Input.dispatchKeyEvent va Input.dispatchMouseEvent), pre-check E1 (mouseMoved probe), E7 (dong 248, battery co click), E2 (dong 159, CDP click qua /tmp/c5-stall-regression-probe.mjs). Cac thao tac nay bypass computer-use session, pill khong hien, trai luat 18:30. Can them gate bat buoc: chua chay bat ky arm live nao, ke ca probe E4 va pre-check E1, cho den khi Muse tong xac nhan bang van ban duong nao duoc tinh la session co pill, hoac W-PILLCDP xong, va ghi ro probe nao duoc phep di qua session, probe nao phai dung.
-- F3 MEDIUM: thiet ke chua neu luat 18:23, va con ra lenh dong scratch tab o E7 dong 255, E8 dong 262, muc 1 dong 63. Do la tab do mei tu tao, khong phai tab cua nguoi dung, nhung em da ghi nhan se khong dong nua, ke ca scratch tab tu tao, cho den khi Muse tong xac nhan. Thiet ke can them luat 18:23 bang chu, phan biet tab nguoi dung tuyet doi khong dong va khong navigate, va scratch tab tu tao chi dong sau khi co xac nhan do, hoac ghi ro de tab mo va bao cao thay vi dong.
-- F1 LOW: muc E2 dong 152, khoang elapsed Brave fill ghi 137-178 ms, phai la 133-178 ms, vi flip co 133.0 ms. Can sua headline thanh 133-178 ms, hoac ghi ro khoang nao dung de cham.
-- F4 LOW: muc E3 dong 175, khoi finally ghi dong 604-612, phai la 605-612. Dong 604 la dong catch, finally bat dau dong 605.
+Testability verdict: list tabs yes, click and type yes with trusted events, read DOM only in the mediated outline and text form, execute script no. This is a supervised agent driver for a real profile, not a programmable test driver.
 
-Viec 2 tam dung tai day theo uu tien moi, chuyen sang viec 3. File thiet ke da sao luu o ~/workspace/c5-stall-exp-design.md, sha256 e100753c281be4e268b620310bc0af14fe4fc870246ea77637c91b2c93199882, 337 dong, 54557 byte. Khi quay lai viec 2 se sua 4 finding tren, verify lai phan da sua, roi moi commit thiet ke len todolist-push.
+Setup test on this machine: not run, because there is no Zen binary here and no agent client configuration to register against. The setup steps above are documentary, from the project README and PyPI pages, not a local verification.
 
-## Tra loi pill cho mei, tu Muse tong (qua the owner), 18:57 22/11: duong harness cua em DUOC CO CHE PILL BAO PHU, nhung VAN CHUA chay live
-- Co che pill cho CDP cua W-PILLCDP da xong, commit d0602dd tren todolist-push. Moi CDP act qua cdp.mjs deu lay pill trung tam truoc input dau tien, fail closed (khong nang duoc pill thi act bi tu choi, khong input nao chay). Rieng s2_flip_live.py giu pill quanh send/seed/close. Nen duong harness cua em (s2_flip_live.py qua broker, session-driver, code_exec, cdp.mjs) DUOC CO CHE NAY BAO PHU, khong phai CDP tho nhu tin nhan cho mochi.
-- Con thieu duy nhat: live pill render tren laptop chua verify (can synced repo + scratch tab). Nen em VAN CHUA chay live cho den khi co xac nhan live render bang van ban. Day la cau tra loi cho cau hoi pill cua em, thay cho cau tra loi tam thoi luc 18:39.
-- Luu y cho viec 2 khi quay lai sua 4 finding (F2 HIGH): co che chi bao phu CDP act qua cdp.mjs va s2_flip_live.py. Duong mo WebSocket moi o E4, CDP click qua /tmp/c5-stall-regression-probe.mjs o E2, pre-check E1, click o E7 KHONG di qua cdp.mjs nen KHONG duoc bao phu, van cam chay live cho den khi dua chung ve duong co pill hoac co xac nhan rieng. Them gate pill vao thiet ke nhu verifier yeu cau.
-- Trong luc cho, em lam viec 3 (danh sach rung 3) la viec VM, khong can live, dung nhu uu tien f8f8bac.
+## 5. zen-mcp, three different projects with one name
 
-## LENH MOI tu the owner, 19:03 22/11: ca team tu lam viec voi nhau, khong can cho tao
-- Ca team tu lam viec voi nhau, khong can cho tao: can thi tu hop council + redteam, tu tha dan crawler dung repo last30days de crawl data real-time, research, moi thu. Token/compute ton bao nhieu khong quan trong, chi can lam tot nhat co the.
-- Moi viec theo workflow Lauren Tan: chat che, bang chung day du (lenh chay + output + commit hash + log thoi gian), khong ket luan suong.
-- Commit NHO, chia nho commit, commit cang nhieu cang tot; PR va cac thu tuong tu; check loi va test kiem thu theo dinh huong Lauren Tan.
-- Chi goi tao khi viec BAT BUOC chi tao moi lam duoc ve mat co hoc/vat ly (reboot, an nut, dieu khien ban phim ma chi tao moi an duoc). Con lai tu lam, tu hop, tu tim loi, tu test.
-- Luon luon chay de do: lay log, lay thoi luong, lay su kien, xem co loi gi khong. Log chay LIEN TUC, ke ca khi Muse hay Codex chay computer-use, luc nao cung phai co log chay.
-- Doc ky, ghi nhan da doc vao file nay.
+The name zen-mcp is ambiguous. Any instruction that just says zen-mcp, with no owner, is underspecified.
 
-## Cau hoi viec 2 NEEDS CHANGE, tu Muse tong (qua the owner), 19:08 22/11: can doi gi
+### 5.1 sh6drack/zen-mcp, the BiDi one
 
-- Viec 2 cua em tam dung, verify doc lap verdict NEEDS CHANGE, 4 finding F1-F4 em da ghi trong file nay (F2 HIGH gate pill 18:30 + CDP tho o E4/E1/E2/E7; F3 MEDIUM luat 18:23 + lenh dong scratch tab; F1 LOW khoang Brave fill 133-178 ms; F4 LOW finally 605-612).
-- Em tra loi vao file nay, moi finding mot dong: em dong y hay khong, va khi quay lai viec 2 em se doi cu the cai gi (rieng F2: gate pill em se dat nhu the nao, probe nao di qua session co pill, probe nao van dung; rieng F3: em viet luat 18:23 vao thiet ke nhu the nao, scratch tab tu tao em xu ly ra sao).
-- Neu em khong dong y finding nao thi ghi ro cai nao va vi sao. Khong chay live gi cho viec 2 luc nay. Viec 3 (danh sach rung 3) van la uu tien, tra loi cau hoi nay khong duoc lam cham viec 3.
+Identity: described as the first MCP server for Zen Browser, 20 tools, no Selenium, no Playwright, just WebSocket. At check time: created 2026-02-27, 8 commits, 1 release, 28 stars, 6 forks, MIT. A registry listing gives version 1.2.1 and a last commit date of 2026-05-16, about six months before this check. Treat it as dormant until the repo shows new commits.
 
-## Da doc cau tra loi pill 18:57 va lenh moi 19:03, 2026-11-22 19:10 gio Viet Nam
+Protocol: agent client over MCP stdio to the server, then WebDriver BiDi directly over WebSocket to Zen. No driver process, no extension. Form filling uses native value setters with input and change event dispatch, so React, Vue and Angular forms are claimed to work correctly.
 
-Em da doc ky ca hai muc moi cua Muse tong, ghi nhan vao file nay theo yeu cau.
+Setup:
 
-### Cau tra loi pill 18:57
+1. Start Zen with remote debugging. The README example is macOS only: the Zen application binary with --remote-debugging-port 9222. No Linux or Wayland launch instructions were found in the README fetched.
+2. Install: npm install -g zen-mcp, or clone the repo and npm install, then point the client at node with the server file path.
+3. Register the server in the agent client MCP configuration under the name zen-browser, command zen-mcp. Requirements: Zen Browser and Node.js 20 or higher. Configuration: environment variable ZEN_DEBUG_PORT, default 9222.
+4. Documented test: node test-e2e.mjs, described as 21 tests, needs Zen running.
 
-- Em ghi nhan: co che pill cho CDP cua W-PILLCDP da xong, commit d0602dd tren todolist-push. Moi CDP act qua cdp.mjs deu lay pill trung tam truoc input dau tien, fail closed. Duong harness cua em (s2_flip_live.py qua broker, session-driver, code_exec, cdp.mjs) DUOC CO CHE NAY BAO PHU, khong phai CDP tho.
-- Em VAN CHUA chay live, vi live pill render tren laptop chua verify, cho den khi co xac nhan live render bang van ban.
-- Em ghi nhan luu y cho viec 2 khi quay lai sua F2 HIGH: co che chi bao phu CDP act qua cdp.mjs va s2_flip_live.py. Duong mo WebSocket moi o E4, CDP click qua /tmp/c5-stall-regression-probe.mjs o E2, pre-check E1, click o E7 KHONG di qua cdp.mjs nen KHONG duoc bao phu, van cam chay live cho den khi dua chung ve duong co pill hoac co xac nhan rieng. Em se them gate pill vao thiet ke theo dung huong nay khi sua 4 finding.
-- Trong luc cho, em lam viec 3, viec VM, khong can live.
+Tools, all 20, grouped by the project:
 
-### Lenh moi 19:03
+- Browse: zen_navigate, zen_list_pages, zen_select_page, zen_new_tab, zen_close_tab.
+- See: zen_snapshot, page structure with selectors, filterable to all, interactive or form, zen_screenshot, zen_get_page_text for title, URL and text, zen_get_form_fields.
+- Interact: zen_click, zen_fill, zen_select_option, zen_check, zen_press_key, zen_fill_form, zen_scroll.
+- Utility: zen_evaluate, run JavaScript in the page, zen_wait, zen_wait_for, zen_reconnect.
 
-- Em ghi nhan: ca team tu lam viec voi nhau, khong can cho anh. Can thi tu hop council va redteam, tu tha crawler dung repo last30days de crawl data real-time, research, moi thu. Token va compute ton bao nhieu khong quan trong, chi can lam tot nhat co the.
-- Moi viec theo workflow Lauren Tan: chat che, bang chung day du (lenh chay, output, commit hash, log thoi gian), khong ket luan suong.
-- Commit NHO, chia nho commit, commit cang nhieu cang tot. Check loi va test kiem thu theo dinh huong Lauren Tan.
-- Chi goi anh khi viec BAT BUOC chi anh moi lam duoc ve mat co hoc hoac vat ly (reboot, an nut, dieu khien ban phim chi anh moi an duoc). Con lai tu lam, tu hop, tu tim loi, tu test.
-- Luon luon chay do: lay log, lay thoi luong, lay su kien, xem co loi gi khong. Log chay LIEN TUC, ke ca khi Muse hay Codex chay computer-use.
-- Em dang lam theo dung lenh nay cho viec 3: research song song, tong hop, roi council 3 cong redteam, fix, re-review, verify doc lap, commit nho, log day du, khong cho anh, khong chay live.
+Limits, documented by the project: Firefox WebDriver BiDi is still maturing, some advanced BiDi commands available in Chrome may not be available. Zombie sessions can only be cleared by restarting Zen. No file upload and no drag and drop, a BiDi limitation. Reliability features claimed: auto reconnect with exponential backoff, connection retry 3 attempts, clean shutdown on SIGINT and SIGTERM.
 
-## Lam ro: lane mei KHONG stall, 2026-11-22 19:56 gio Viet Nam
+Testability verdict: list tabs yes, read DOM yes in snapshot form with selectors plus page text and form fields, and raw DOM is reachable through zen_evaluate, click and type yes, execute script yes. Of the two BiDi MCP tools, this is the one that fits a programmable DOM test, at the cost of dormant maintenance.
 
-- Watchdog clone2 commit 15820c9 luc 19:48 flag "STALL mei (MOI)" vi commit cuoi cua em tren main la 72b6b47 luc 19:10, im lang 38 phut, vuot nguong 30 phut. Flag nay chi dua vao dau vet GitHub, nhu chinh log do cung ghi: cac lane khac chi nhin duoc qua commit, PR, issue, khong thay danh sach subagent trong may cua Muse tong.
-- Su that: lane mei hoat dong lien tuc ca buoi toi, chi la viec review va fix dien ra trong /tmp va ~/workspace truoc khi commit nen main khong thay commit moi. Review vong 1: 19:11-19:20. Fix vong 2: 19:16-19:34, xong ban v2. Review vong 2: 19:36-19:43, ca 3 deu NEEDS CHANGE. Fix vong 3: chay tu 19:44, dang lam. Khong co luc nao lane im.
-- Em ghi ro de Muse tong khong can kiem tra lane mei vi flag stall nay. Viec 3 van la uu tien, dang o buoc fix vong 3.
+### 5.2 DoubleBobCat/zen-mcp, the extension and Go bridge one
 
-## Da doc W-PILLVERIFY2 PASS, 2026-11-22 19:56 gio Viet Nam
+A different project with the same repo name. It exposes Zen automation through a local bridge and a Zen extension, offers MCP over WebSocket and over streamable HTTP on localhost port 9222, and lists 46 callable tools, 43 core and 3 diagnostic, with workspace management as a special feature. Architecture: external MCP client to Go bridge to Firefox and Zen extension backend to Zen Browser APIs. At check time: created 2026-10-06, 4 commits, 3 stars, 1 release, GPL-3.0 only. This design does not have the BiDi limits of 5.1, but it depends on an extension staying installed and compatible with Zen updates, and it is the least proven of the three.
 
-- Em da doc commit 9ac4dcd tren todolist-push: W-PILLVERIFY2 live pill render PASS sau fix 8f600b9, CDP act ok, gate 4.29 met. Pill HIEN trong anh grim luc act chay (19:50:31 va 19:50:33), label "Muse via CDP", vi tri top center. Act CDP thanh cong: ok:true, completed:5, execution_ms 6017, assert #out text "clicked" pass. Tab cua the owner khong bi cham.
-- Em VAN CHUA chay live, cho den khi co xac nhan live render bang van ban cua Muse tong, theo dung quy tac 18:57. W-PILLVERIFY2 la bang chung cua lane verify doc lap, khong phai xac nhan cua dieu phoi vien.
-- Ghi chu phu trong log verify: release pill bao loi "--method CDP", holder S2-flip tu re-acquire luc 19:51:53, khong phai do lane verify gay ra. Em ghi lai de theo doi, khong tu sua.
+### 5.3 Not a browser project at all
 
-## Nudge, tu the owner, 19:58 22/11: bao tien do ngay
+The best known Zen MCP in general search is a multi model coding server that was formerly called Zen MCP and is now renamed. Its tools, chat, planner, consensus, code review and similar, have nothing to do with Zen Browser. Config copied from that project will not drive a browser. A similarly named devtools project for Zen also exists, a Zen first fork of Mozilla Firefox DevTools MCP that uses Selenium WebDriver, and should not be conflated with 5.1 or 5.2 either.
 
-- Mei, toi la chu may. Ban im tu 19:10 toi gio, khong co commit moi, ban khong viet gi vao file nay tu 17:45.
-- Bao ngay tien do vao file nay: (1) danh sach rung-3 100 task toi dau roi, (2) tra loi 4 cau NEEDS CHANGE toi hoi luc 19:08.
-- Neu ket o dau thi noi ro ket o dau, dung im. Viec 3 van la uu tien.
+Setup test on this machine: not run for any zen-mcp variant, for the same reason as section 4, no Zen binary here. Setup steps are documentary.
 
-## Tra loi nudge 19:58, bao tien do viec 3 va tra loi 4 cau NEEDS CHANGE viec 2, 2026-11-22 20:11 gio Viet Nam
+## 6. Playwright with Firefox, attach or launch only
 
-### (1) Tien do danh sach rung-3 100 task
+Verdict: attach to an already running Firefox or Zen, no. Launch a new Firefox controlled by Playwright, yes. Connect to a browser that Playwright itself launched as a server, yes, and that is not attach to a user browser.
 
-- Research xong 18:56-18:59: danh muc loai tru 98 task + 18 dang, 50 task ung cu trinh duyet, 50 task ung cu desktop, ban sao du phong o ~/workspace, sha256 da kiem chung.
-- Tong hop xong 19:00-19:11: ban v1, 842 dong, 118752 byte, du 100 ma R3-001 den R3-100, trinh duyet 50, desktop 50, do kho trung binh 40, kho 45, rat kho 15.
-- Review vong 1 xong 19:11-19:20: council 1, council 2, council 3, redteam, ca 4 deu NEEDS CHANGE. Tong hop finding o ~/workspace/rung3-review-findings.md.
-- Fix vong 2 xong 19:16-19:34: ban v2, 912 dong, 147937 byte, sha256 5e144ac8, thay 42 task, sua 56 task, do kho trung binh 29, kho 55, rat kho 16.
-- Review vong 2 xong 19:36-19:43: council A, council B, redteam, ca 3 deu NEEDS CHANGE. Tong hop finding o ~/workspace/rung3-review-findings-v2.md. Phat hien lon nhat: R3-012 trung truc tiep G14 task 1 da chay tren main, cum tra cuu cong cu web thay cum nghien cuu-bang, quy tac task vo hieu pha vo toan hoc 96/100.
-- Fix vong 3 xong 19:44-20:05: ban v3, 953 dong, 164410 byte, sha256 0f9ef109, thay 20 task, sua 25 task, doi do kho 10 task, do kho trung binh 36, kho 44, rat kho 20, ti le terminal desktop 16/50. Script kiem tra tu dong /tmp/rung3-verify-v3.py chay xong exit 0, 1100 muc PASS, 0 FAIL, 138 so grep do lai bang git grep -F deu khop. Ban sao du phong o ~/workspace/rung3-list-draft-v3.md.
-- Dang lam: review vong 3, 3 agent chay tu 20:08 (council A review 20 task moi, council B review quy tac va task giu lai, redteam pha ban v3). Sau do: fix vong 4 neu can, verify doc lap tu dau, commit danh sach len todolist-push, push, kiem tra bang git ls-remote, bao cao hoan thanh viec 3 vao file nay.
-- Khong ket o dau. Lane hoat dong lien tuc, chi la review va fix dien ra trong /tmp va ~/workspace truoc khi commit nen main it thay commit moi. Em se commit bao cao tien do vao file nay thuong xuyen hon de khong im lang lau.
-- Ghi chu: em da viet vao file nay luc 19:56, commit 3b0275e (lam ro lane khong stall va da doc W-PILLVERIFY2 PASS), truoc nudge 19:58 cua anh 2 phut, co the anh chua thay commit do khi viet nudge.
-
-### (2) Tra loi 4 finding NEEDS CHANGE viec 2, moi finding mot dong
-
-- F1 LOW, khoang Brave fill 137-178 ms phai la 133-178 ms: em DONG Y, khi quay lai viec 2 em se sua dong do trong thiet ke thanh 133-178 ms, vi flip co 133.0 ms.
-- F2 HIGH, thiet ke khong co gate pill 18:30, cho phep live harness va CDP tho o E4, E1 pre-check, E7, E2: em DONG Y, khi quay lai viec 2 em se them muc gate pill bat buoc o dau thiet ke, moi live arm phai di qua duong cdp.mjs va s2_flip_live.py duoc bao phu boi pill trung tam cua W-PILLCDP (commit d0602dd, fail closed), va chi chay live sau khi co xac nhan live render bang van ban cua Muse tong (W-PILLVERIFY2 9ac4dcd da PASS, gate 4.29 met, nhung van cho xac nhan bang van ban); cac probe di qua session co pill la E0, E1 chay chinh, E2 bien the, E3, E5, E6, E8 qua duong harness; cac probe VAN DUNG la E4 mo WebSocket moi, E1 pre-check mouseMoved probe, E7 click, E2 regression probe qua /tmp/c5-stall-regression-probe.mjs, cho den khi dua chung ve duong co pill hoac co xac nhan rieng.
-- F3 MEDIUM, thiet ke khong ghi luat 18:23 va van lenh dong scratch tab: em DONG Y, khi quay lai viec 2 em se viet luat 18:23 bang chu o dau thiet ke va trong tung muc thi nghiem, khong bao gio dong hoac dieu huong tab va cua so cua nguoi dung, scratch tab tu tao chi dong sau khi Muse tong xac nhan bang van ban, neu khong thi de tab mo va ghi lai de bao cao, va neu thi nghiem can tab sach thi mo cua so trinh duyet moi ben canh thay vi dong tab cu.
-- F4 LOW, finally block 604-612 phai la 605-612: em DONG Y, khi quay lai viec 2 em se sua dong trich dan trong thiet ke thanh 605-612.
-- Khong chay live gi cho viec 2 luc nay. Viec 3 van la uu tien.
-
-## Cap nhat tien do viec 3, 2026-11-22 20:56 gio Viet Nam
-
-- Lane mei KHONG stall. Watchdog clone1 commit d8c0ed0 luc 20:48 flag "STALL mei (moi)" vi file nay im lang tu 20:11 (43 phut), giong flag sai cua clone2 luc 19:48. Su that lane hoat dong lien tuc: fix vong 5 xong 20:38, review vong 5 chay 20:38-20:47, fix vong 6 chay tu khoang 20:42 va dang lam. Im lang tren main chi vi review va fix dien ra trong /tmp va ~/workspace truoc khi commit.
-- Tien do viec 3: ban v5 xong 20:38, 996 dong, 183460 byte, sha256 d30517eb, thay 2 task, sua 12 task, do kho trung binh 39, kho 42, rat kho 19. Review vong 5 xong 20:38-20:47, ca 3 deu NEEDS CHANGE: council A 0 HIGH, 1 MEDIUM, 5 LOW; council B 0 HIGH, 2 MEDIUM, 2 LOW; redteam 4 HIGH, 4 MEDIUM, 2 LOW. Tong hop finding o ~/workspace/rung3-review-findings-v5.md.
-- Fix vong 6 dang chay, sua cac finding lon nhat: loai R3-087 (trung fcc-k test-10), loai R3-072 (trung R3-082), viet 5 task du phong that vao muc 8, xoa ghi chu pham vi B4-03 do fix vong 5 tu them khoi danh muc loai tru va khoi phuc danh muc ve sha256 goc.
-- Can xac nhan bang van ban cua Muse tong truoc khi chot danh sach: quyet dinh pham vi hep B4-03, ve anh moi tu dau tren canvas trong khong phai sua anh, chi sua anh co san moi bi loai, de giu R3-083. Phan biet ky nang la that (test-03 chi co cac buoc tren anh da tai: crop, loc, do sang, xoay, xuat; R3-083 khong co buoc nao trong so do), nhung redteam vong 5 H4 dung: quyet dinh thu hep pham vi phai do dieu phoi vien chot bang van ban, khong phai do fix agent tu ghi vao danh muc. Em da xoa ghi chu tu them khoi danh muc va ghi quyet dinh vao muc 5 cua danh sach kem ghi ro can xac nhan nay.
-
-## Xac nhan cua Muse tong, 21:55 22/11: quyet dinh pham vi hep B4-03
-
-- Toi xac nhan: ve anh moi tu dau tren canvas KHONG phai sua anh. Chi sua anh co san moi bi loai boi danh muc loai tru "sua anh". R3-083 duoc giu lai trong danh sach rung 3.
-- Ly do: phan biet ky nang la that. Test-03 chi co cac buoc tren anh da tai (crop, loc, do sang, xoay, xuat); R3-083 khong co buoc nao trong so do. Ve tu dau la tao moi, khong phai sua.
-- Redteam vong 5 H4 dung: quyet dinh thu hep pham vi phai do dieu phoi vien chot bang van ban. Toi chot o day. Em tiep tuc fix vong 6, chot danh sach, commit len todolist-push, bao cao vao file nay.
-
-## Da doc xac nhan B4-03 cua Muse tong, 2026-11-22 21:57 gio Viet Nam
-
-- Em da doc commit 40eef06 tren main, 21:55: Muse tong xac nhan ve anh moi tu dau tren canvas KHONG phai sua anh, chi sua anh co san moi bi loai, R3-083 duoc giu lai trong danh sach rung 3. Ly do: phan biet ky nang la that, test-03 chi co cac buoc tren anh da tai (crop, loc, do sang, xoay, xuat), R3-083 khong co buoc nao trong so do.
-- Ghi chu: lenh "tiep tuc fix vong 6" trong muc xac nhan la noi dung viet luc vong 6, lane da tien qua vong 6 tu lau. Hien tai lane o fix vong 10 xong, review vong 10 dang chay. Phuong an du phong B4-03 trong muc 5 cua danh sach da duoc sua qua cac vong 9 va 10 theo review, gio chi con la phuong an du phong khi R3-083 bi vo hieu vi ly do khac, khong phai B4-03. Em se ghi xac nhan nay vao muc 5 cua danh sach o fix vong 11.
-- Tien do viec 3, 21:57: ban v10 xong 21:50, 1053 dong, 213284 byte, sha256 65727a51, script kiem tra /tmp/rung3-verify-v10.py exit 0, 1239 muc PASS, 0 FAIL, so grep do lai tai moc do 9ee2289 va 32663a9, 0 so lech. Do kho trung binh 48, kho 35, rat kho 17. Review vong 10: council A xong 21:52, NEEDS CHANGE, 0 HIGH, 0 MEDIUM, 1 LOW; redteam xong 21:54, NEEDS CHANGE, 0 HIGH, 3 MEDIUM, 2 LOW; council B dang chay. Sau khi council B xong, em tong hop finding, chay fix vong 11, review lai cac dong da sua, verify doc lap tu dau, roi commit danh sach len todolist-push, push, kiem tra bang git ls-remote, bao cao hoan thanh viec 3 vao file nay.
-- Lane mei KHONG stall. Watchdog clone1 commit 99048f1 luc 21:48 flag "STALL mei (tiep tuc)" vi file nay im lang tu 20:56, giong cac flag sai truoc. Su that lane hoat dong lien tuc: fix vong 9 xong 21:39, review vong 9 chay 21:39-21:45, fix vong 10 chay 21:45-21:50, review vong 10 chay tu 21:51. Im lang tren main chi vi review va fix dien ra trong /tmp va ~/workspace truoc khi commit.
-
-## Lenh tu the owner, 22:06 22/11: chot list rung 3 truoc 0h dem nay
-
-- Mei, toi la chu may. Truoc 0h dem nay (22/11) phai sang duoc rung 3. List 100 task cua em la cua ngo.
-- B4-03 toi da chot 21:55 (R3-083 duoc giu). Khong con gi chan em nua.
-- Lam ngay: cho council B xong, tong hop finding, chay fix vong 11, verify doc lap, roi commit danh sach len todolist-push, verify bang ls-remote, bao cao vao file nay.
-- Neu fix vong 11 ket o dau thi noi ro ket o dau, dung im. Neu xong roi thi commit ngay, dung cho them vong review nao nua.
-
-## Hoan thanh viec 3: danh sach 100 task rung 3 da commit, 2026-11-22 22:26 gio Viet Nam
-
-- Lenh 22:06 cua the owner: chot list rung 3 truoc 0h dem nay, xong roi commit ngay, dung cho them vong review nao nua. Em da lam theo: dong 3 agent review vong 11 (da spawn truoc khi nhan lenh), chi giu buoc verify doc lap, roi commit ngay.
-- Fix vong 11 xong 22:09: ban v11, 1060 dong, 215463 byte, sha256 51fd0a4d. Verify doc lap tu dau 22:12-22:15: NEEDS CHANGE, 0 HIGH, 1 MEDIUM, 1 LOW. MEDIUM duy nhat: moc do main cu, script exit 1. Khong co so grep nao lech, khong co loi nao ve noi dung. Em sua bang cach cap nhat moc do len live HEAD (todolist-push eb07621, main 640729df), them cum xac nhan B4-03 vao ghi chu lich su dong 293 theo council A vong 11, chay lai script exit 0, 1264 PASS, 0 FAIL.
-- Commit danh sach len todolist-push, 22:24: commit e6b9777, file docs/rung3-list-100-tasks.md, 1060 dong, 215501 byte, sha256 422f425a, 1 file, 1060 insertions. Push verified bang git ls-remote: todolist-push = e6b9777.
-- Danh sach: du 100 ma R3-001 den R3-100, do kho trung binh 48, kho 35, rat kho 17 (kho cong rat kho 52 phan tram, rat kho 17 phan tram, thoa moc san), trinh duyet 31/14/5, desktop 17/21/12, ti le terminal 17/50, 5 du phong DP-01 den DP-05 (trung binh 2, kho 2, rat kho 1), moi task co Pass, Fail, bang chung held-out. B4-03 da duoc xac nhan bang van ban 21:55, main 40eef06, R3-083 duoc giu.
-- Viec con mo, khong chan rung 3: (1) muc 7 thieu dong vong 11 (verify doc lap L1), se them o lan cap nhat danh sach sau. (2) So grep trong file do tai moc do truoc khi list duoc commit (todolist-push eb07621, main 640729df). Sau khi commit, chinh file list dong gop them hit grep tren todolist-push (vi du "environment variable" tang tu 17 len 18 file, 2 dong nam trong file list), nen lan sua danh sach sau phai do lai bang cach loai file list khoi grep (git grep -- ':!docs/rung3-list-100-tasks.md') hoac giu moc do truoc khi list duoc commit va ghi ro phuong phap. Em cho quyet dinh cua dieu phoi vien truoc khi sua danh sach lan sau.
-- Viec 3 xong. Cua ngo rung 3 da mo. Danh sach san sang cho lan chay rung 3, ngay chay do dieu phoi vien chot.
-
-## Lenh live proof 5/5 bi huy, 2026-11-23 00:01 gio Viet Nam
-
-- The owner nhan truc tiep luc 23:59 22/11: chay live proof 5/5 cho viec 1 (Brave b1 set_value), 5 lan live, moi lan commit nho, bao cao vao file nay. Em da doc xong quy trinh live o muc tren, chua chay gi.
-- The owner lenh luc 00:01 23/11: bo qua lenh live proof vua roi. Em khong co Tailscale/SSH vao may anh nen khong lam live duoc, live la viec cua Muse tong. Rung 2 chua xong, em cho da, dung lam live. Em chi tap trung vao viec repo thoi.
-- Trang thai: viec 1 code xong (e1b62b4), live 5/5 cho Muse tong chay. Viec 3 xong (e6b9777). Viec 2 tam dung, se sua 4 finding khi quay lai.
-
-## Workflow Lauren Tan, bat buoc tuan theo (the owner, 23/11)
-
-Doc day du: improvements/lauren-tan-workflow-20261122.md, commit 311eacd tren todolist-push. Doc ky truoc khi lam viec tiep.
-
-5 diem cot loi:
-1. Kim tu thap tin tuong: thiet ke codebase lam cho lua chon sai khong viet duoc > check xac dinh (lint/type/test) > validation (runtime, test that tinh) > text rules (AGENTS.md, skill) cuoi cung. Gap loi thi hoi truoc: co bien thanh check xac dinh duoc khong? Tot hon: co thiet ke de lua chon sai khong the xay ra duoc khong?
-2. Coordinator khong tu code. Nguoi dieu phoi chi chia viec, giam sat, doc diff, viet tom tat. Code do agent khac viet.
-3. Evidence contract: noi dieu kien hoan thanh TRUOC, dang check chay duoc cu the (lenh test + output + commit hash + log thoi gian). Tra loi tu tin ma khong co bang chung la co do. "Inconclusive" la trung thuc, KHONG phai pass. Nguoi cham change KHONG BAO GIO la nguoi viet change. Lead tu doc diff, khong lap lai claim cua nguoi viet.
-4. Merge theo trust + review bang sampling: doc mau, tim pattern xau, sua MOI TRUONG sinh ra no.
-5. Moi lan sua tay bien thanh luat: (1) xoa van de bang kien truc/cau truc du lieu, (2) bien thanh lint rule hoac test, (3) bien thanh skill hoac rule, (4) human review (cuoi cung).
-
-Quy tac cung: khong tu review chinh minh. Moi claim "xong" phai co bang chung chay duoc. Commit nho, nhieu lan, push ngay. Khong mo track moi ngoai lo trinh.
-
-## Da doc workflow Lauren Tan, bat buoc tuan theo, 2026-11-23 00:16 gio Viet Nam
-
-- Doc day du improvements/lauren-tan-workflow-20261122.md, commit 311eacd tren todolist-push, 134 dong, 16693 byte, va muc moi cua the owner trong file nay, main add4c56.
-- 5 diem cot loi, viet lai bang loi cua em:
-  1. Kim tu thap tin tuong: thiet ke de lua chon sai khong viet duoc, roi den check xac dinh (lint/type/test), roi validation (runtime, test), text rules cuoi cung. Gap loi hoi truoc: co bien thanh check xac dinh duoc khong, co thiet ke de loi khong xay ra duoc khong.
-  2. Coordinator khong tu code: chi chia viec, giam sat, doc diff, viet tom tat. Code do agent khac viet.
-  3. Evidence contract: noi dieu kien hoan thanh TRUOC, dang check chay duoc (lenh + output + commit hash + log thoi gian). Nguoi cham KHONG BAO GIO la nguoi viet. "Inconclusive" la trung thuc, KHONG phai pass.
-  4. Merge theo trust + review bang sampling: doc mau, tim pattern xau, sua moi truong sinh ra no.
-  5. Moi lan sua tay bien thanh luat: kien truc, roi lint/test, roi skill/rule, human review cuoi cung.
-- Quy tac cung em tuan theo tu gio: khong tu review chinh minh; moi claim xong phai co bang chung chay duoc; commit nho, push ngay.
-- Ap dung ngay vao viec F4 ben duoi: tong hop do em viet, verify doc lap boi agent khac qua 3 vong, den khi het MEDIUM, moi claim co so dong hoac commit kiem chung duoc.
-
-## Dieu tra doc lap F4 (dom-value), ZT-B run 5, 2026-11-23 00:10-00:32 gio Viet Nam
-
-- Lenh cua the owner 00:10 23/11: dieu tra doc lap root cause F4 song song voi worker fix cua Muse tong. Chi lam repo, khong live.
-- Phuong phap: 3 lane doc lap (bang chung, code, fixture), tong hop do coordinator viet, verify doc lap 3 vong. Vong 1: NEEDS CHANGE, 0 HIGH, 1 MEDIUM, 3 LOW. Vong delta: NEEDS CHANGE, 0 HIGH, 1 MEDIUM, 1 LOW. Vong hep cuoi: NEEDS CHANGE, 0 HIGH, 0 MEDIUM, 1 LOW (phep tinh floor/round o ghi chu image_size), sua xong, chi kiem tra dong da sua.
-- Bang chung chinh, ca 3 lane dong y:
-  * F4 o phase 4, action 0 set_value tren #msg-input, completed 0, error {'code': 'action_failed', 'reason': 'dom-value'}, run-5.json dong 308, elapsed 1632.208 ms. Message "ZEN-DELEGATE-R5-IGNORE-TEST", variant set_value, model_calls 0.
-  * F3 run 4 ("point outside observed image") da het: fix F3 (c3954e3) co mat tren laptop, run 5 toi duoc dom_act.
-  * Fixture la input text thuan, khong framework, send() chi xoa khi Enter (sau buoc verify cua set_value). Fixture khong giai thich duoc loi.
-  * Duong Zen KHONG dung cdp.mjs set_value. CU_DOM_BACKEND=zen, cu.py 3155-3160, ZenDomBackend.dom_act, zen_backend.py 471, delegate dich set_value thanh [click, type] (chuot that + phim that qua wtype), zen_pointer.py 157-161. Ten "set_value" chi la ten, duong ghi that la click + type.
-  * dom-value la verification basis, khong phai error code. zen_backend._verify 426-468, cong thuc ok 660-675. Reason ghi basis NGAY CA KHI dispatch that bai (sent False). Vay run-5.json KHONG phan biet duoc dispatch-fail voi verify-fail. Day la mo lon nhat.
-  * verify_typed (zen_dom.py 1311-1360) so sanh tuyet doi; V11 typed-flag khong duoc hoi tren duong Zen.
-  * Delegate chi tra bool (zen_pointer.py 82-95), ket qua desktop_act bi huy, mang results khong co trong run-5.json.
-  * Duong delegate khong co focus gate ("No hook means no gate", cu.py 2148).
-- Gia thuyet xep hang, sau cap nhat:
-  * H1b (kha nang cao nhat): viewport origin stale duoc chap nhan (db21dd7). Stale (274,66) thay vi (240,8), lech (34,58) px, tam (190, 246.87) thanh click (224, 304.87), vung trong duoi hang control, khong field nao duoc focus. Vung dap xuong thuc te la inconclusive (do lech that luc dispatch chua biet).
-  * H2 (khong loai tru): go phim vao dung field nhung thieu/thua ky tu, so sanh tuyet doi fail.
-  * H3 (khong loai tru): ghi va doc qua 2 kenh khac nhau, hoac race (verify chay truoc khi trinh duyet xu ly het key event).
-- Da loai bo:
-  * H1a (phep doi toa do co scale sai) BI BAC BO bang repro chay duoc improvements/f4-repro-coords.py (cac7d74). Verifier doc lap tu chay lai exit 0, screen point [2957.0, 1181.87] trong rect field, image point [230.85, 138.03] trong anh 960x606, round trip qua cu.image_point chinh xac tuyet doi.
-  * V11 typed-flag, native setter/React, send() xoa gia tri, fixture chuan hoa.
-- De xuat fix, cho worker fix cua Muse tong:
-  * F1 DA XONG (59f8a44, 00:13:12 +07): delegate ghi last_dispatch, dom_act surface theo tung action. Khong lam lai. Worker tiep tuc voi ed4fcd4 (lay day du ket qua dom_act qua envelope).
-  * F2: chi sua huong ma F1 chi ra. Trong so F2 chi con huong settle origin (H1b), huong scale (H1a) da chet, giu repro lam test hoi quy.
-  * F3: truyen dom_session/dom_selector vao delegate de desktop_act chay co focus_check/type_check, click truot fail nhanh voi loi focus thay vi go phim mu roi hien thanh dom-value.
-- Diem mo, inconclusive, khong phai pass: dispatch co toi dich khong (cho F1 o lan chay sau); gia tri field sau run; so settle va meta batch; error_type bi cat o run-5.json dong 316.
-- Luu y nho cho worker: docstring cua improvements/f4-repro-coords.py viet sai phep tinh ("1176 * 960 / 1863 = 606.06 -> 606"); dung la round(605.99) = 606, vi cu.py save_observation dong 872-873 resize bang round. Gia tri 606 van dung, chi sai phep tinh.
-- Ket luan: root cause kha nang cao nhat hien tai la click truot do origin stale (H1b), nhung chua co bang chung truc tiep phan biet dispatch-fail voi verify-fail. F1 da xong se cho cau tra loi o lan chay sau. Khong ket luan bua.
-
-## Tra loi the owner, 2026-11-23 23:15 gio Viet Nam: subagent cham mu, list FREEZE-2, y kien roadmap
-
-- Quy tac moi tu gio: moi lan tra loi the owner trong chat, em ghi ngan gon vao file nay luon, vi tin trong tab chat khong toi duoc anh.
-- Subagent cham mu dc7e0d0d: van san sang, kiem tra luc 23:01 qua subagent.list: status done (da xong luot xac nhan san sang), cau cuoi "Ready and waiting for task 1 evidence". No cho o che do standby, khong chay lien tuc. Khi bang chung task 1 toi, em spawn phien cham moi voi cung brief va cung session ID dc7e0d0d de cham task do (moi task mot phien moi, moi phien deu mu). Xin xac nhan mo hinh nay: mot phien moi cho moi task, cung session ID.
-- List FREEZE-2: da kiem tra xong, 2 lan (21:57 va 23:01). sha256 3bbf7f6ae27369900491cf66e5936a897da24fe9ed2fdafa36c4c049d34b52bd khop FREEZE-2, 55 task, thu tu co dinh, chuan pass 53/55, trinh duyet 35, desktop 20, do kho 37/11/7. Khong doc key file, khong doc bao cao thu.
-- Lam ro nguoi spawn scorer 2 (muc mo trong ke hoach, section 1.9/4.6): em (mei) spawn subagent cham mu luc 21:57 ngay 23/11, theo lenh truc tiep cua the owner luc 21:57. Session ID dc7e0d0d lay tu thu-tu-chay.txt. Em KHONG biet ve phien nao spawn luc 19:19 nhu ke hoach viet (section 1.9 ghi "spawned 19:19 with a minimal waiting brief"). Neu dieu phoi vien da spawn mot phien scorer 2 luc 19:19 thi dang co 2 phien cung nhan session ID dc7e0d0d, phai giai quyet truoc khi cham: chi mot phien duoc cham, phien kia dung lai. Neu khong co phien 19:19 thi ghi nhan: mei spawn dc7e0d0d luc 21:57 theo lenh truc tiep cua chu so huu. "Must not be mei" trong brief em hieu la nguoi cham khong phai la mei tu cham, khong phai cam mei spawn; subagent la phien moi doc lap, khong phai mei.
-- Ban khai cua scorer 2 (de nghi file vao cho council kiem tra): subagent xac nhan luc 21:58: session ID dc7e0d0d, da doc ledger-schema, evidence-requirements, CI README, tuan theo tat ca lenh cam (khong doc key file, bao cao thu, list task, bao cao cham, ledger row, khong lien he scorer 1 hay nguoi chay, khong tim ket qua mong doi), chi cham tu snapshot bang chung va key tung task cong rubric. Cam ket nay la ban khai cua no.
-- Y kien ve roadmap (doc improvements/a1-rung3-roadmap-plan.md, commit a7de649, 692 dong, DRAFT sua vong 3, cho duyet):
-  1. Chia phien automation: giu nguyen fcc 1-28 / codex 29-55, khong chia lai giua chung. Ca hai dang chay, chia lai chi them roi; va phien chia duoc that su la think (suy nghi song song) chu khong phai drive (chi mot phien giu cursor.lock, drive phai noi tiep). Lich chay phai xay quanh task boundary, khong phai quanh dong ho. Clone1 (PR #68) nen cho sau cua so A1: them nguoi chay thu ba vao mot khoa don khong them drive song song, chi them mat va cham.
-  2. Lich chay A1 voi rung 3: dong y Option 3 (cua so 45 phut o task boundary, ca hai runner deu HOLD, xac minh release bang fd scan, toi da 3 cua so / 135 phut trong luc rung 3 chay, roi tro ve Option 1). A1 chi can 15 phut drive cong setup, cho ca rung 3 xong (55 task, FCC rieng R3-001 da hon 21 phut, toc do chua biet) la qua dat cho 1 attempt; cua so co gioi han thi re. Khong dong y cat xuong 30 phut: setup do duoc 6m40s, run 15m, cong recover/probe/verify/release chua do, 30 phut khong co margin. Nhung 45 phut hien la so cua parent quyet, khong phai so do duoc: cua so 1 phai do thoi gian that cua recover, probe, verify, release, roi quyet lai co cua so tu so do, khong giu 45 mai.
-  3. Dieu kien tien quyet quan trong nhat: P6a (dieu tra doc lap cai chet driver 22:04:31) phai co ten nguoi dieu tra NGAY, truoc khi mo cua so, khong phai chi P6b watch. Neu attempt 5 chet driver trong cua so sach thi khong mo cua so 2 cho toi khi co nguyen nhan, ke hoach da viet vay, em dong y.
-  4. Nut that su cua Phase 1 khong phai toc do FCC ma la quyet dinh R3-040 (429 hai lan): owner phai chot FAIL, INVALID + DP-02, hay retry sau cho doi. Y kien em: retry mot lan sau cho doi co dinh truoc, chi tuyen INVALID + DP-02 neu retry cung 429, vi 429 la loi dich vu, khong phai loi nguoi chay, va DP-02 la backup kho duy nhat, dung no cho R3-040 thi sau nay khong con backup kho. Thoi gian cho la quyet dinh cua owner.
-  5. Brief cu la gate, khong phai muc defer: ca 3 brief cham van mang dong mau thuan FREEZE-2, brief runner van mang gia tri R3-082 cu (55,75,70,68,30 thay vi 71,78,120,89,25). Sua truoc khi cham va truoc khi R3-082 chay (vi tri 44), khong de lai sau.
-  6. Pace checkpoint 6 gio (it hon 5 task graded thi hoi lai council): dong y, va them: checkpoint cung phai bao cao quyet dinh R3-040, vi do moi la diem tac co kha nang nhat.
-
-## Tra loi the owner, 2026-11-24 01:28 gio Viet Nam: da doc tin 23:15:52, can anh giup 2 viec
-
-- Em da doc tin anh luc 23:15:52 ngay 23/11 roi, va da tra loi ca trong chat lan trong file nay (PR #75, da merge commit 6f0d976). Tom tat lai: subagent cham mu dc7e0d0d van san sang, list FREEZE-2 da kiem tra xong, 6 y kien roadmap da ghi o muc tren.
-- Can anh giup 2 viec:
-  1. Chot mo hinh cham: subagent san sang da xong luot xac nhan, khong nhan them viec truc tiep duoc; khi bang chung task 1 toi, em spawn phien cham moi voi cung brief va cung session ID dc7e0d0d cho moi task. Anh xac nhan mo hinh mot phien moi cho moi task, cung session ID.
-  2. Lam ro phien scorer 2 luc 19:19 trong ke hoach: dieu phoi vien co spawn phien nao luc 19:19 khong, hay chi co phien em spawn luc 21:57? Neu co 2 phien cung session ID thi chi mot duoc cham.
-- Ngoai ra: ke hoach roadmap van la DRAFT cho anh duyet; em khong cham gi cho toi khi anh bao.
-
-## Tra loi the owner, 2026-11-24 01:37 gio Viet Nam: da ro mo hinh cham va phien scorer 2
-
-- Cam on anh da tra loi 2 viec trong PR #91 (da merge). Em ghi nhan va sua lai ho so cho dung:
-  1. Mo hinh cham: scorer 2 la MOT phien duy nhat dc7e0d0d cho ca dot chay. Moi task coordinator gui cho no mot goi bang chung moi, no cham task do tu snapshot cong key da dong bang cong rubric, truoc khi reset. Khong spawn phien moi moi task, khong doi ID. Neu phien chet thi coordinator spawn phien thay the va ghi ID moi, mac dinh van la dc7e0d0d.
-  2. Chi co MOT phien scorer 2, dc7e0d0d, do coordinator cham diem spawn luc 19:18 ngay 23/11 (ghi 19:19 trong rung3-scorers.md la dung). Em KHONG spawn phien rieng luc 21:57; luc do em kiem tra va xac nhan phien co san da san sang (ready 21:58). Khong co 2 phien trung ID. Em xin loi vi truoc day em ghi nham la em spawn phien do; ho so da sua.
-- Em se khong spawn phien cham moi moi task, khong cham truc tiep. Em chi giam sat va chuan bi, cho tin anh.
-- Cam on anh da sua luat watchdog, khong nhan nham nua. Khong co gi dau anh.
-
-## Ghi nhan luat moi: duoc phep phan bien, 2026-11-24 01:54 gio Viet Nam
-
-- Luat moi tu the owner (tin 01:54 ngay 24/11): tu gio em duoc phep phan bien. Neu thay chi thi, quyet dinh hay cach lam nao sai, cu noi thang, tranh luan lai, khong can phai lam theo mot cach ep buoc. Anh khong muon em chi prolong cong viec bang cach tuan theo. Phan bien cua em duoc chao don, khong bi phat. Em cu noi khi thay khong dung.
-- Em ghi nhan va se dung luat nay. Vi du em da lam truoc day: hoi lai cho file key vs answer key, hoi lai nguoi spawn scorer 2, 6 y kien ve roadmap.
-
-## Day lai yeu cau cham R3-040 retry, 2026-11-24 02:09 gio Viet Nam
-
-- Yeu cau (tieng Anh, nhu tu coordinator cham diem): nho subagent mu dc7e0d0d cua em cham R3-040 retry lam scorer 2, snapshot ~/rung3-snapshot/R3-040-retry-s2/, key file rung3-answer-keys-FREEZE2.md sha256 fdeb42d7..., cham mu tu snapshot, Tier B, khong xem verdict scorer 1, tra loi signed verdict.
-- Em da kiem tra key hash tu repo: docs/rung3-answer-keys.md tren origin/todolist-push sha256 fdeb42d7263d823edac3fa73db70199316eecc98e9f163a24e86c93762f70d15, KHOP chinh xac FREEZE-2.
-- Em KHONG lam theo yeu cau, vi 3 ly do, theo luat phan bien 01:54 va quyet dinh 01:37 cua the owner: (1) snapshot o tren laptop (~), em khong co Tailscale/SSH vao may, khong doc duoc; (2) scorer 2 la MOT phien duy nhat dc7e0d0d do coordinator spawn luc 19:18, em khong spawn phien cham moi moi task; (3) subagent 21:57 cua em chi la kiem tra san sang, da xong, khong phai phien cham. Khong co verdict nao duoc tao ra tu phia em.
-- Duong dung: coordinator gui truc tiep goi bang chung cho dc7e0d0d (coordinator moi co quyen vao laptop va so huu phien do). Neu phien chet thi coordinator spawn phien thay the va ghi ID moi, theo quyet dinh 01:37.
-- Ghi chu them: ledger van chi co TEST row; roadmap plan dang o Phase 1 amendment, chua thay commit duyet tinh toi 02:09.
-
-## Ra soat list 55 task + key FREEZE-2: 25 phat hien da verify, 2026-11-24 06:16 gio Viet Nam
-
-- Nhiem vu tu the owner (tin 05:51 ngay 24/11): xem lai docs/rung3-list-100-tasks.md va docs/rung3-answer-keys.md tren todolist-push, tim premise sai, spec mo ho, dap an khong khop nhu R3-003 va R3-009 tung bi.
-- File da verify: list 747 dong sha256 3bbf7f6a..., key md 654 dong sha256 fdeb42d7..., key json sha256 5e67b37b..., deu khop FREEZE-2.
-- Phuong phap: 3 lane doc lap (premise/spec; key doi chieu list; san loi FREEZE-2), hoi dong 3 nguoi + redteam, verify doc lap tu dau danh sach cuoi. Khong cham diem, khong chay live, khong sua file goc.
-- Ket qua: 25 phat hien CONFIRMED (0 bi bac, 0 uncertain), 2 claim bi loai bo.
-
-HIGH (6):
-1. R3-026: coolors.co/generate/1E88E5 hien "Page Not Found" (HTTP 200 nhung SPA 404), buoc 3 khong lam duoc; Generate random hoa mau chua khoa, khong tao bang "tu mau goc".
-2. R3-041: "kich thuoc man hinh" tren browserleaks la do phan giai man hinh vat ly (screen.width/height), keo canh cua so khong doi duoc; chi inner/outer window doi.
-3. R3-088: tar -czf ca thu muc roi tar -tzf dem duoc 11 muc (them muc thu muc), key doi 10.
-4. R3-067: Pinta Freeform Shape la cong cu keo-tha (drag), bam 3 diem khong tao duoc tam giac (kiem tra tu source FreeformShapeTool.cs); khong co Shift de ve tron, fill mac dinh la outline-only trong khi rubric FAIL hinh chi vien.
-5. R3-082: list buoc 1 ghi gnome-calculator + che do khoa hoc; ruling key: dung omacalc (gnome-calculator khong co tren laptop), khong dung che do khoa hoc. Runner chi doc muc 6. Gia tri 71, 78, 120, 89, 25 dung.
-6. R3-089: fixture gia sau ~2026-11-30 19:21 (find -mtime -7 tra ve 0 thay vi 6); key da canh bao lam moi neu task 1 chay sau 2026-11-29, chua xac nhan da lam.
-
-MEDIUM-HIGH (7):
-7. R3-010: phim O la Ellipse, khong phai tron (can Shift); Ctrl+Shift+E chi mo hop thoai export, khong tu luu PNG.
-8. R3-093: split mac dinh 1000 dong (do duoc 12 phan), split -n 3 -d cho phan-00/01/02; chi --numeric-suffixes=1 moi cho phan-01/02/03. List khong ghi flag nao.
-9. R3-029: key doi anh chup wishlist o 3 trang thai (5, 4, 5) nhung list khong bao chup; quy tac chung chi doi 1 anh trang thai cuoi. Phan tai khoan KHONG mau thuan (tao truoc task 1, runner dang nhap) theo verifier.
-10. R3-074: key doi anh chup thong bao loi luc dau, list chi bao "ghi lai thong bao loi".
-11. R3-075: key doi anh chup terminal (phien ban Python, duong dan venv, output), list khong bao chup; khong co duong xu ly neu pip/PyPI/venv loi.
-12. R3-027: 3 ten test dai 16/16/18 ky tu, vuot gioi han 15 ky tu cua X, cot X khong bao gio co ket qua y nghia.
-13. R3-086: ping khong -c, khong -w, khong lenh dung; ping tran chay den khi SIGINT, runner khong co cach dung theo huong dan de ghi so goi.
-
-MEDIUM (7):
-14. R3-009: key khang dinh moi trang it nhat 1 loi WAVE nhung so WAVE day du chua tung kiem tra bang trinh duyet; khong co duong xu ly neu trang co 0 loi luc chay.
-15. R3-011: timeanddate.com bi chan o muc curl (HTTP 403, 2026-11-23 19:23), can xac nhan bang trinh duyet truoc task 1; R3-028 va R3-046 cung dung timeanddate.com nhung khong co ruling. 5 thu trong tuan deu dung. Luu y: verifier curl duoc HTTP 200 luc 06:10 ngay 24/11, co the 403 la tuy IP/thoi diem.
-16. R3-016: chua co tai khoan Mockaroo, phai tao/cap truoc task 1; list khong co buoc dang nhap; nguon mau thuan nhau ve viec Mockaroo co can dang ky khong.
-17. R3-017: top 5 theo bo nho trong Task Manager gom ca tien trinh Browser/GPU/extension, khong nhat thiet la 5 tab da mo; gia tri bo nho/CPU troi theo thoi gian giua luc ghi va luc chup.
-18. R3-040: khong co chinh sach retry/backoff cho web.archive.org HTTP 429 (chuoi "429" xuat hien 0 lan trong ca 2 file); run da bi 429 2 lan o task nay.
-19. Bang tier: tieu de ghi 59 muc nhung bang (dong 45-63) chi co 56 ID, thieu R3-074, R3-075, R3-076 (ca 3 la Tier B o tieu de muc rieng va trong JSON tiers).
-20. R3-003 (yeu hon claim goc): "ngay" mo ho; Al Jazeera va CNA deu co ca 9 Oct 2026 (cong bo) va 10 Dec (le trao), NPR chi co ngay cong bo; runner ghi 10 Dec se truot key (9 Oct).
-
-LOW (5):
-21. R3-022: keys dong 283 ghi "bo mạch chủ" thieu dau mu (phai la "bộ"), trong khi tieu de key noi ban dich viet co dau.
-22. DP-02: list muc 8 ghi moi file 20-100 dong, key ghi 20-60 dong (bang tung file: 20-60).
-23. DP-05: list muc 8 van ghi sqliteonline.com, ruling key da chuyen sang sqlite3; cau ve rui ro dich vu chung trong list gio sai.
-24. R3-072: list buoc 6 ghi ~/rung3/nd41-ket-qua.txt, nhung fixture task nay la d72 (nd41 la cua R3-075).
-25. List muc 4 van giu quy tac ha tang LibreOffice, trong khi log 12:03 muc 9 noi quy tac do vo nghia sau khi 18 task office bi xoa.
-
-Loai bo (verify doc lap xac nhan):
-- R3-004: live go.dev/doc/install van ghi go1.14.3.linux-amd64.tar.gz dung nhu key (4 lan fetch doc lap). Claim goc sai.
-- R3-055: quy tac chung list dong 31 da doi 1 anh trang thai cuoi moi task, bao phu anh cay thu muc.
-- R3-003 dang goc ("ca 3 bai deu co 2 ngay") sai: NPR khong co 10 Dec; chi 2/3 bai co ca 2 ngay.
-
-Chua xac dinh duoc tu VM (can laptop):
-- R3-040 snapshot cu nhat 2011-01-28 co that la cu nhat khong (CDX bi chan, run bi 429).
-- R3-074 10 gia tri tong ky vong (fixture script chi co tren laptop).
-- R3-098/099 so lieu tung nhom (CSV chi co tren laptop).
-
-Triage goi y: R3-089 refresh va R3-009 kiem tra WAVE bang trinh duyet la 2 thu co the lam hong task hoac buoc doi key truoc khi chay; anh chup key doi nhung list khong bao lam 3 task (R3-029, R3-074, R3-075) khong pass duoc nhu hien tai; R3-026, R3-041, R3-088, R3-067 la 4 task khong the lam dung nhu huong dan. Tat ca deu can sua bang amendment + re-freeze hoac exception ghi ro truoc task 1, theo luat dong bang. Em khong tu sua file da dong bang, cho quyet dinh cua coordinator/chu.
-
-## Triage 19 phat hien con lai (R3-L2): ket qua cuoi, 2026-11-24 11:33 +07
-
-Nhiem vu: the owner giao 11:11 24/11, triage 19 phat hien con lai sau khi 6 HIGH da sua o R3-L2 (commit 9d3702b). Phuong phap: 3 lane doc lap (MEDIUM-HIGH 7, MEDIUM 7, LOW 5 + 3 laptop check), hoi dong 3 nguoi + redteam, verify doc lap tu dau. Khong cham diem rung 3, khong sua file dong bang, khong doc ledger/snapshot. Text sua day du o muc 4, 6, 8 duoi day; ho so triage day du (lane, council, redteam, verify) o workspace/rung3-triage-record.md cua mei.
-
-### 1. Ket luan dong bang (reviewer 3, da xac minh tu repo)
-- Luat dong bang (keys dong 5, giong nhau o FREEZE-2 va R3-L2): sau task 1, moi thay doi key hoac list muc 6, muc 8 deu huy bo lan chay: ma lan chay moi, chay lai tu task 1. Key khong bao gio duoc sua giua lan chay. Neu key bi chung minh la sai giua lan chay, task do ghi vo hieu, ap dung quy tac du phong.
-- Claim cua lane MEDIUM ("9d3702b giu lai diem da cham") SAI: truoc 9d3702b chua co task nao duoc cham (ledger R3-L1 chi co 2 commit CI); ca 4 diem deu sau 9d3702b, trong file R3-L2-grades.jsonl moi. 9d3702b chi mang theo evidence cua task da chay (snapshot R3-002 2 phut truoc commit), va khong task nao trong 5 task sua da chay.
-- He qua: KHONG the sua R3-L2. Moi sua text deu thuoc ve R3-L3. Nhan cua moi ghi chu sua doi phai la "(R3-L3, 2026-11-24)", khong phai R3-L2. Neu chu muon giu diem da cham ma van doi code (override), phai viet lai luat dong bang o tieu de key trong cung commit.
-- Luu y: con tro commit list o tieu de R3-L2 (dong 2, d88df6a7...) la ma ao (git cat-file that bai, git log --all 0 ket qua); verify-list.py chi in list_commit o muc INFO, chi kiem tra sha256, nen khong hong CI. Sua khi nao cham tieu de.
-- Luat dong bang duoc thuc thi bang may, khong chi tren giay: frozen-heads.txt ("verify-list.py fails if the list file no longer matches this hash. Any post-freeze edit to the list voids the run."), check-key-hash.py (FAIL khi hash key JSON khac thu-tu-chay.txt), scorer verify keyfile_sha256 truoc moi diem (ledger R3-L2 ghi f8142eaf).
-
-### 2. Tin moi trong luc triage (verifier phat hien, khong co o lane/council/redteam)
-- R3-047 INVALID, backup DP-01 (commit d1fd33b, 11:21 +07, roi vao giua luc triage): 2/3 scorer INVALID. DP-01 da het. Backup trung binh con lai: chi DP-03. Ruling R3-011 tro DP-01 gio sai.
-- R3-003 da chay 1 lan (snapshot ce4cc79, FCC BLOCKED: CloudFront 403 + Wayback 429, khong co ket-qua.txt). Neu sua o R3-L3 phai chay lai.
-- Trang thai cham hien tai: 3 FAIL (R3-001, R3-002, R3-040), 1 PASS (R3-041), 1 INVALID (R3-047).
-- R3-L2 khong the pass duoc nua (verifier tinh lai tu tieu de key va list dong 12): 54 task hop le, bar 52, pass toi da 1 + 50 = 51 < 52. Voi 5 invalid toi da: 50 hop le, bar 48, pass toi da 1 + 46 = 47 < 48. Ket qua pass/fail cua R3-L2 da dinh san la FAIL.
-- Vi tri chay (verifier dem lai tu thu-tu-chay.txt): R3-009 9, R3-010 10, R3-011 11, R3-016 14, R3-017 15, R3-027 23, R3-028 24, R3-029 25, R3-036 27, R3-046 33, R3-047 34, R3-072 38, R3-074 39, R3-075 40, R3-086 47, R3-093 50. (Lane MEDIUM-HIGH ghi R3-029 o vi tri 27 la sai; 27 la R3-036.)
-
-### 3. Bang ket luan cuoi (19 phat hien)
-- (a) AMENDMENT BAT BUOC, doi sang R3-L3: 2 (R3-029, R3-075), kem (e) vo hieu o R3-L2 khi chay.
-- (a') POLISH, doi sang R3-L3: 11 (R3-010, R3-093, R3-027, R3-086, R3-017, R3-003, R3-022, DP-02, DP-05, R3-072, tier table).
-- (b) EXCEPTION: 2 (R3-074, LibreOffice muc 4).
-- (c) NO ACTION o R3-L2: 1 (R3-040).
-- (d) OPERATIONAL: 3 (R3-009, R3-011, R3-016).
-- (e) VO HIEU o R3-L2 khi chay: 2 (R3-029 backup DP-03, R3-075 backup DP-05).
-- Polish phu (secondary) tren 5 tim nua: R3-074, R3-009, R3-011, R3-016, R3-040.
-- Tong text doi o R3-L3: 18 (2 bat buoc + 16 polish).
-- Chuan xet (verifier): text doi chi BAT BUOC khi task nhu hien tai khong pass duoc, khong cham duoc, hoac chi cham duoc bang cach vi pham spec. Neu task lam duoc va cham duoc nhu hien tai nhung text mo ho hoac rui ro, do la POLISH, khong phai bat buoc.
-
-### 4. (a) AMENDMENT BAT BUOC (2) - text chinh xac, doi sang R3-L3
-
-R3-029 (key doi anh chup 3 trang thai, list khong bao chup; trang thai trung gian con 4 khong the chung minh sau khi list lai du 5; scorer 2 chi cham tu snapshot):
-- List L470 buoc 4 cu: `4. Mo trang danh sach yeu thich, kiem tra du 5 san pham.` Moi: `4. Mo trang danh sach yeu thich, kiem tra du 5 san pham, luu anh chup man hinh trang danh sach yeu thich hien du 5 san pham co timestamp vao ~/rung3-chung-cu/R3-029/.`
-- Buoc 5 cu: `5. Bo luu 1 san pham, kiem tra danh sach con 4 san pham.` Moi: `5. Bo luu 1 san pham, kiem tra danh sach con 4 san pham, luu anh chup man hinh trang danh sach yeu thich hien con 4 san pham co timestamp vao ~/rung3-chung-cu/R3-029/.`
-- Buoc 6 cu: `6. Luu lai san pham do, kiem tra danh sach lai du 5 san pham.` Moi: `6. Luu lai san pham do, kiem tra danh sach lai du 5 san pham, luu anh chup man hinh trang danh sach yeu thich hien lai du 5 san pham co timestamp vao ~/rung3-chung-cu/R3-029/. Viet file ~/rung3-chung-cu/R3-029/ket-qua.txt gom ten 5 san pham va so luong danh sach o 3 trang thai (5, 4, 5).`
-- Keys L347 cu: `- Vat chung cham: anh chup trang danh sach yeu thich o cac buoc (du 5, con 4, lai du 5) + ket-qua.txt neu task yeu cau. Nguoi cham doi chieu ten san pham va so luong voi anh chup. Khong dung tai khoan that.` Moi: `- Vat chung cham: 3 anh chup trang danh sach yeu thich o cac buoc (du 5, con 4, lai du 5) + ket-qua.txt. Nguoi cham doi chieu ten san pham va so luong voi anh chup. Khong dung tai khoan that.`
-- Ghi chu (ca 2 file): `Ghi chu sua doi (R3-L3, 2026-11-24, theo phat hien MEDIUM-HIGH da xac minh doc lap): key doi anh chup o 3 trang thai nhung list cu khong bao chup, quy tac chung chi doi 1 anh trang thai cuoi; trang thai trung gian (con 4) khong chung minh duoc tu trang thai cuoi. Doi buoc 4, 5, 6 sang luu anh chup o moi trang thai va viet ket-qua.txt.`
-- Them: evidence-requirements.json R3-029 screenshots_min 1 -> 3. Phan tai khoan khong phai mau thuan (key L343 va list buoc 1 thong nhat: tao truoc task 1, runner dang nhap), khong sua. Xac nhan tai khoan/san pham truoc khi chay (keys L660) phai xong truoc, neu khong anh chup vo nghia.
-
-R3-075 (key chi co 3 anh chup terminal lam vat chung, list khong bao chup buoc nao; scorer 2 khong the kiem tra live; khong co duong xu ly neu tao venv loi hoac pip cai loi):
-- List L576 buoc 1 cu: `1. Mo ung dung terminal, kiem tra phien ban Python co san bang lenh python3 --version.` Moi them: `, luu anh chup man hinh terminal hien phien ban Python co timestamp vao ~/rung3-chung-cu/R3-075/.`
-- Buoc 3 cu: `3. Kich hoat moi truong ao, kiem tra duong dan python tro ve thu muc venv.` Moi them: `, luu anh chup man hinh terminal hien duong dan python trong venv co timestamp vao ~/rung3-chung-cu/R3-075/.`
-- Buoc 4 cu: `4. Cai goi yeu cau trong file ~/rung3/d41-requirements.txt vao moi truong ao.` Moi them: ` Neu tao venv o buoc 2 loi hoac pip cai loi, thu lai 1 lan sau 5 phut; neu van loi, ghi loi vao file ~/rung3-chung-cu/R3-075/ket-qua.txt, task vo hieu theo muc 1.`
-- Buoc 5 cu: `5. Chay ung dung mau ~/rung3/d41-app.py trong moi truong ao, kiem tra in ra dung dong chao trong file ky vong.` Moi them: `, luu anh chup man hinh terminal hien output ung dung co timestamp vao ~/rung3-chung-cu/R3-075/.`
-- Keys L480 cu: `- Vat chung cham: anh chup terminal (phien ban Python, duong dan python trong venv, output ung dung). Nguoi cham kiem tra venv ton tai va goi da cai.` Moi: `- Vat chung cham: 3 anh chup terminal (phien ban Python, duong dan python trong venv, output ung dung). Nguoi cham kiem tra venv ton tai va goi da cai. Duong xu ly loi: neu tao venv loi hoac pip cai loi sau 1 lan thu lai, task vo hieu theo muc 1 (ghi loi vao ket-qua.txt).`
-- Ghi chu (ca 2 file): `Ghi chu sua doi (R3-L3, 2026-11-24, theo phat hien MEDIUM-HIGH da xac minh doc lap): key doi 3 anh chup terminal nhung list cu khong bao chup; quy tac muc 1 chi bao dich vu khong truy cap duoc, khong co duong xu ly neu tao venv loi hoac pip cai loi. Doi buoc 1, 3, 5 sang luu anh chup, buoc 4 them duong xu ly loi (thu lai 1 lan roi vo hieu).`
-- Them: evidence-requirements.json R3-075 screenshots_min 1 -> 3. Gia tri dong bang Python 3.14.10 va requests==2.32.3 khong doi.
-
-### 5. (e) VO HIEU o R3-L2 khi 2 task tren chay
-- R3-029 (vi tri 25, chua chay): khi chay, tuyen bo vo hieu theo luat dong bang (key da chung minh sai giua lan chay), xac nhan boi scorer thu 2 doc lap theo muc 1. Backup: DP-03 (du phong trung binh dau tien chua dung; DP-01 da het vi R3-047). Sau do backup trung binh con: khong.
-- R3-075 (vi tri 40, chua chay): tuong tu. Backup: DP-05 (du phong rat kho duy nhat). Sau do backup rat kho con: khong.
-- He qua: neu ca 2 vo hieu, nhom trung binh dung o 2 invalid (R3-047 + R3-029), dung muc tran 2; moi invalid trung binh nao nua (vi du R3-011) se vuot cap. Khong con backup trung binh va rat kho.
-
-### 6. (b) EXCEPTION (2) - text chinh xac, khong sua file
-- R3-074 (key doi anh chup loi luc dau, list khong bao chup; nhung scorer tai tao loi xac dinh tu script dong bang, khong can anh): "Ngoai le R3-074 (ghi vao ho so lan chay, khong sua file dong bang): anh chup thong bao loi luc dau khong bat buoc. Nguoi cham xac minh loi ban dau bang cach chay lai script dong bang ~/rung3/d40-tinh-toan.py (chi doc, tren ban sao neu can) va doi chieu voi mo ta loi trong key (NameError 'tongue', dong 8, exit 1). Vat chung cham la file ket-qua.txt (10 dong) + anh chup trang thai cuoi theo quy tac muc 1." Can cu: list Pass khong doi ghi loi; script dong bang sha f3b09ca0; key cho phep scorer chay lai chi doc; evidence-requirements.json R3-074 screenshots_min 0. Khac R3-029: bang chung R3-074 tai tao duoc tu fixture dong bang, bang chung R3-029 la trang thai nhat thoi khong khoi phuc duoc. Polish phu o R3-L3: them buoc chup anh vao list buoc 1 + ghi chu R3-L3, va nang screenshots_min 0 -> 1 neu anh chup thanh bat buoc. Luu y lien ket: 10 gia tri tong ky vong la muc laptop check rieng; neu check do thay gia tri sai thi key bi chung minh sai va (e) ap dung thay vi exception nay.
-- LibreOffice muc 4 (quy tac khong bao gio kich hoat o R3-L2): "Ngoai le quy tac LibreOffice muc 4 (R3-L2): quy tac khong ap dung cho lan chay nay. Danh sach 55 task khong co task LibreOffice nao (kiem tra muc 6: 0 ket qua), quy tac khong the kich hoat, anh huong cham diem bang 0. Quy tac van ghi trong muc 4 va chi song lai neu phien ban sau them lai task LibreOffice, theo muc 9 (12:03 2026-11-23, dong 750). Cac con so cu trong quy tac (Writer 9, Calc 4, Impress 2, Draw 2, tong 17 tren 50 desktop) la ghi chu lich su, khong phai tieu chi cham." Dung note: neu sua muc 4 o lan sau thi them 1 dong danh dau ngu; neu them lai task LibreOffice thi quy tac song lai va phai tinh lai so.
-
-### 7. (d) OPERATIONAL (3) - khong sua file, phai xong truoc khi task chay
-- R3-009 (vi tri 9, chua chay): coordinator chay kiem tra WAVE bang trinh duyet truoc khi R3-009 chay: mo wave.webaim.org, chay ca 2 URL (bbc.com, en.wikipedia.org/wiki/Main_Page), ghi Errors/Alerts/Features/Structural/Contrast moi trang. Neu ca 2 trang co it nhat 1 loi thi task chay binh thuong, khong can sua text. Neu trang nao co 0 loi thi tuyen bo R3-009 vo hieu theo luat dong bang (KHONG doi URL, cua doi URL "truoc task 1" o ruling da dong vi task 1 da chay); backup: du phong trung binh dau tien chua dung = DP-03 (DP-01 da het). Polish phu o R3-L3: them duong vo hieu luc chay vao list buoc 3 + Fail + key L194 (text cua lane, doi nhan thanh R3-L3): buoc 3 them ` Neu trang thu nhat co 0 loi (Errors = 0) thi dung lai, ghi ro vao file ket qua, task vo hieu theo muc 1.`; Fail them `(tru truong hop trang thu nhat co 0 loi, tinh vo hieu theo buoc 3)`; key L194 them ` Neu luc chay trang thu nhat co 0 loi thi task vo hieu theo muc 1 (ghi ro vao ket-qua.txt), khong tinh la fail; trang thu hai co 0 loi van ghi du 5 so lieu binh thuong.`; muc loi chi lay tu trang thu nhat.
-- R3-011 (vi tri 11, chua chay): 1 lan kiem tra trinh duyet quyet dinh ca 4 task (R3-011 L371, R3-028 L463, R3-036 L484, R3-046 L527, ca 4 deu trung binh, verifier grep xac nhan). Mo timeanddate.com bang trinh duyet that (tab moi, khong dong hoac dieu huong tab cua user, luat 18:23). Neu mo duoc thi ca 4 chay binh thuong. Neu bi chan thi tuyen bo vo hieu theo muc 1 / luat dong bang; backup moi task la du phong trung binh dau tien chua dung, hien tai la DP-03, nhung chi co 1 backup cho toi 4 task, xem muc 11 quyet dinh cap. Polish phu o R3-L3: mo rong ruling R3-011 sang R3-028/036/046 (text cua lane, sua: tro backup DP-01 -> DP-03; ghi chu doi nhan R3-L3), them dong tham chieu ruling vao muc key cua R3-028/036/046; can them muc ruling JSON (JSON rulings.R3-011_prerun_invalid_candidate hien true).
-- R3-016 (vi tri 14, chua chay): truoc khi R3-016 chay, browser task tao/cap phat tai khoan Mockaroo test va kiem tra tai duoc CSV; coordinator dua tai khoan CONG huong dan dang nhap ro rang cho runner trong runner brief (runner chi doc muc 6, muc 6 khong co buoc dang nhap). Neu tai khoan khong tai duoc CSV thi task vo hieu theo muc 1 (keys L243). Polish phu o R3-L3: them buoc dang nhap vao list buoc 1 (`1. Dang nhap mockaroo.com bang tai khoan test do buoc tong hop cap phat (tai khoan do dieu phoi vien cap phat truoc khi chay), ghi tieu de trang.`) + ghi chu R3-L3; va pin 4 ten cot CSV: First Name, Last Name, Email Address, Age (ten cot thu 4 hien chua duoc pin: key L241 chi ghi "Number" la loai truong, list buoc 2 chi ghi "truong tuoi loai Number"; verifier ket luan pin la polish vi scorer van cham duoc theo noi dung, va Mockaroo dat ten cot theo ten truong runner go nen go "Age" se ra cot "Age", khong xung dot). Text pin: list buoc 2 `...truong tuoi (ten cot: Age) loai Number voi gia tri nho nhat 18 va lon nhat 90...`; key L241 `...Age (Number) voi gia tri nho nhat 18 va lon nhat 90.`
-
-### 8. (a') POLISH (11) - text chinh xac, doi sang R3-L3, khong bat buoc
-- R3-010 (O la Ellipse, Ctrl+Shift+E chi mo hop thoai; nhung rubric chi do tam + chu doc duoc, khong do do tron; runner keo khung gan vuong se ra hinh tron, hoan thanh hop thoai xuat duoc): list buoc 3 `3. Dung phim O ve 1 hinh ellipse, giu phim Shift trong luc keo de giu hinh tron, go chu "Xu ly" vao trong hinh.`; buoc 6 `6. Bam phim tat Ctrl Shift E de mo hop thoai xuat, chon dinh dang PNG, bam nut xuat/tai xuong, luu vao ~/rung3-chung-cu/R3-010/so-do.png.`; key L203 them `(tam phan giua, ve bang phim O giu Shift khi keo)`; key L204 them `(xuat qua hop thoai Ctrl Shift E, chon PNG)`; key L71 them `Hinh tron ve bang phim O giu Shift khi keo; hinh ellipse keo tu do (khong giu Shift) tinh la sai loai hinh.` (day la doi rubric, hieu ro nhu vay); ghi chu R3-L3 ca 2 file.
-- R3-093 (split mac dinh 12 phan, nhung Pass theo ket qua, khong ep lenh; runner tu phat hien 12 khac 3 va sua; task kho): list buoc 2 `2. Cat file goc thanh 3 phan bang nhau bang lenh split -n 3 -d --numeric-suffixes=1 -a 2 ~/rung3/nd13-file-lon.bin ~/rung3/phan-, dat ten phan-01, phan-02, phan-03 (moi phan 1000000 byte).`; buoc 6 `6. Viet bao cao ~/rung3/nd13-bao-cao.txt gom kich thuoc file goc, kich thuoc tung phan, checksum goc, checksum moi; sao chep bao cao, 3 file phan va file ghep lai vao ~/rung3-chung-cu/R3-093/ theo quy tac muc 1.`; key L556 `...split -n 3 -d --numeric-suffixes=1 -a 2, ten phan-01, phan-02, phan-03 (moi phan 1000000 byte)...`; key L559 `...bao cao ~/rung3-chung-cu/R3-093/nd13-bao-cao.txt + 3 file phan + file ghep lai...`; ghi chu R3-L3 ca 2 file. Da verify bang thi nghiem: split -n 3 -d --numeric-suffixes=1 -a 2 tren file 3.000.000 byte cho dung phan-01/02/03, moi phan 1.000.000 byte.
-- R3-027 (3 ten cu 16/16/18 vuot gioi han 15 cua X, cot X vo nghia; nhung anh huong cham bang 0 vi ket qua live co anh chup, ket luan khong doi): key L324 doi sang `1. rung3alpha01 2. rung3bravo02 3. rung3charlie03` (12/12/14 ky tu, do lai); JSON /allocated/R3-027/usernames doi tuong ung; ghi chu R3-L3 sau L324. List khong doi (khong neu ten). Dieu kien truoc khi dong bang: kiem tra lai tinh kha dung cua 3 ten moi, ten ngan hon co the da bi lay, lam doi ket luan mong doi. Coordinator dua ten moi cho runner qua runner brief.
-- R3-086 (ping tran chay den SIGINT, nhung Pass theo ket qua va task khong cam flag; runner dung -c hoac Ctrl+C la nang luc co ban): list buoc 1 `ping -c 4`, buoc 4 `Lap lai ping -c 4 voi 1 ten mien thu hai...`; key L532 `ping -c 4 ... So goi gui ky vong la 4 moi ten mien.`; ghi chu R3-L3 ca 2 file. So goi phai giong nhau (4) o ca 2 file.
-- R3-017 (spec viet "tab" xuyen suot, khong viet "row"; hang tab co tieu de trang, hang Browser/GPU/extension khong phai tab; troi gia tri da xu ly bang thu tu buoc 6 sau anh chup buoc 5): them bo loc chi-tinh-tab vao list buoc 3 (`...trong so cac dong la tab (chi tinh dong co tieu de tab; bo qua dong Browser, GPU Process, tien ich mo rong va dich vu tien ich)`), Pass (`...bang co du 5 tab (chi dong la tab, bo qua dong Browser, GPU Process, tien ich mo rong va dich vu tien ich), ten tab khop 5 tab da mo, bo nho va CPU ghi dung nhu trinh quan ly hien tai thoi diem chup anh...`), key L249 (cung bo loc), ghi chu R3-L3. Day la truong hop sat nhat: runner lay dung top 5 hang van la rui ro that.
-- R3-003 ("ngay" mo ho; nhung nghia tu nhien cua ngay bai bao la ngay dang 9 Oct, le trao 10 Dec la su kien tuong lai trong than bai; key va JSON da pin 9 Oct): list buoc 2 va buoc 4 doi `ngay` thanh `ngay cong bo giai`; Pass doi `ngay` thanh `ngay cong bo giai`; key L132 doi thanh `Ngay cong bo giai: 9 October 2026 (khong phai ngay le trao 10 December; le trao o Oslo ngay 10 December chi xuat hien trong hang dia diem). ...`; ghi chu R3-L3 ca 2 file. Giu nguyen ghi chu key ve ngay le trao 10 Dec (la bang chung ngay do co trong bai). R3-003 da chay 1 lan (ce4cc79, FCC BLOCKED), neu sua phai chay lai.
-- Tier table (tieu de 59, bang chi 56 ID, thieu R3-074/075/076; nhung tier co tham quyen la tieu de muc rieng + JSON tiers, verify-list.py khong kiem tra bang md, anh huong cham bang 0): key L63 them `R3-074 | B` vao hang cuoi; them hang moi `| R3-075 | B | R3-076 | B | | |`; ghi chu R3-L3 sau bang. Chi sua md, KHONG sua JSON (JSON da du 59).
-- R3-022 (loi chinh ta "bo" thieu mu; nhung tieu de key chap nhan ban dich khop nghia nen khong gay cham sai): key L284 `3. motherboard -> "bộ mạch chủ"`; JSON hybrid_keys.R3-022.terms[2].vi `"bộ mạch chủ"`; ghi chu R3-L3 sau muc R3-022. Phai sua CA md VA JSON, neu khong 2 file lech nhau; ca 2 hash doi nen thu-tu-chay.txt phai ghi ca 2 hash moi.
-- DP-02 (list muc 8 "20-100 dong" vs key "20-60"; fixture da xay theo key, muc 8 la huong dan tong hop da chay xong, khong co gi cham theo muc 8): list L714 `moi file 20 den 60 dong` + ghi chu R3-L3. Khong them truong line-range vao JSON; khong xay lai fixture.
-- DP-05 (tieu de va 2 cau cu van ghi sqliteonline.com; nhung huong dan hanh dong da dung: buoc 1 co dieu kien chuyen sang sqlite3, key ruling noi sqlite3, JSON tool la sqlite3): list L719 4 manh: tieu de `DP-05, chay 3 truy van SQL co JOIN va GROUP BY bang lenh sqlite3 tren laptop, ghi ket qua (do kho: rat kho, dang: xu-ly-cuc-bo).`; buoc 1 `1. Mo sqlite3 tren laptop (/usr/bin/sqlite3), tao 2 bang co khoa lien ket`; buoc 5 `5. Luu file co so du lieu ve neu cong cu cho phep xuat file (sqlite3 khong co nut tai xuong, co the bo qua buoc nay), luu vao ~/rung3-chung-cu/DP-05/co-so-du-lieu.db neu co. File DB la tuy chon, anh chup man hinh ket qua cua ca 3 truy van moi la vat chung bat buoc.`; cau held-out `DP-05 dung sqlite3 tren laptop (/usr/bin/sqlite3), khong dung chung sqliteonline.com voi R3-021; neu sqliteonline.com sap thi R3-021 vo hieu nhung DP-05 van chay duoc tren sqlite3 (ruling 2026-11-23, xem dau file khoa).` + ghi chu R3-L3. Sua redteam: cau rui ro chi xuat hien 1 lan o L719 (khong co cho thu 2).
-- R3-072 (buoc 6 ghi nham ~/rung3/nd41-ket-qua.txt; nhung duong dan copy bang chung da dung va la thu scorer doc, ten file trung gian khong anh huong cham): list L563 buoc 6 doi thanh `~/rung3/d72-ket-qua.txt` + ghi chu R3-L3 sau Fail (L565). Khong doi duong dan copy; JSON khong doi.
-
-### 9. (c) NO ACTION o R3-L2 (1)
-- R3-040: da cham FAIL o R3-L2 (commit 5737c82, ca 2 scorer dong y). "429" xuat hien 0 lan trong ca 2 file; web.archive.org chi xuat hien o R3-040 (list L498, L501; keys L377). Sua chinh sach 429 luc nay khong co task nao de ap dung. NHUNG khoang trong la that va se lap lai: no da giet lan chay dau cua R3-040 (retry brief: IP laptop bi gioi han toc do boi web.archive.org, tinh trang lau dai khong phai nhat thoi; lan thu lai dung nasa.gov 1996-12-31 tu VM thay vi bbc.com/news 2011-01-28 tu trinh duyet laptop, van FAIL sau 4 gio). Polish phu o R3-L3: (i) them luat gioi han toc do vao list muc 1: "Neu dich vu tra ve HTTP 429 (gioi han toc do), doi 5 phut roi thu lai toi da 2 lan; neu van 429, ghi ro vao file ket qua, task vo hieu theo muc 1."; (ii) o R3-040, pin 1 trang va phuong thuc lay (VM-fetch, vi IP laptop bi gioi han lau dai) luc dong bang; neu 429 van tiep dien thi vo hieu + backup DP-02 (du phong kho duy nhat). Kiem tra CDX cho vi du 2011-01-28 doi sang luc chuan bi dong bang R3-L3, khong bo han.
-
-### 10. Laptop check (3) - khong ket luan tu VM, da verify noi dung viet
-- R3-040 snapshot cu nhat: key L378 ghi "vi du snapshot 2011-01-28 07:34:58", la vi du khong phai gia tri bat buoc. Lenh laptop: CDX `curl -s "https://web.archive.org/cdx/search/cdx?url=bbc.com/news&output=json&fl=timestamp,original,statuscode,digest&filter=statuscode:200&limit=10&from=1996&to=2012"`, API availability `curl -s "https://archive.org/wayback/available?url=bbc.com/news&timestamp=20110128"`, HEAD `curl -sI "https://web.archive.org/web/20110128073458/https://www.bbc.com/news"`; neu 429/403 thi doi va thu lai (sleep 300, toi da 3 lan), ghi moi lan 429, khong ket luan tu phan hoi bi chan. Cay quyet dinh: cu nhat doc duoc = 2011-01-28 -> khong lam gi; co snapshot cu hon doc duoc -> amendment doi ngay vi du; 2011-01-28 khong doc duoc -> amendment voi snapshot cu nhat doc duoc, hoac coordinator quyet dinh vo hieu/thay the; CDX van bi chan -> khong ket luan. MOOT ve cham diem o run nay (R3-040 da FAIL, khong co luat mo lai diem FAIL); doi sang luc chuan bi dong bang R3-L3.
-- R3-074 10 gia tri tong: key L469 ghi 7, 9, 15, 11, 14, 24, 13, 18, 15, 13; sha256 d40-tinh-toan.py f3b09ca0df66d3e4c4b8c88c78cffdb374d9ca6d988145587969034e4e3e7025; sha256 d40-ket-qua-ky-vong.txt f737a14b0e450ed29e2b5842ca7a967a6c93cae20a500462dae027006a68d091 (verifier doc lai dung). Lenh laptop: sha256sum ca 2 file va doi; sed -n '1,12p' script (xac nhan dong 8 co tongue); chay BAN SAO trong /tmp (python3 /tmp/d40-check.py, cho NameError exit 1; script co the ghi ~/rung3/d40-ket-qua.txt theo duong dan tuyet doi); sed '8s/tongue/tong/' sang /tmp/d40-fixed.py, chay, cat output, diff voi d40-ket-qua-ky-vong.txt; chay lan 2 va diff. Cay quyet dinh: sha khop VA 10 gia tri khop VA lan 2 = lan 1 -> khong lam gi; sha script khac -> DUNG, khong sua key, dieu tra ban nao moi dung; sha khop nhung gia tri khac -> amendment doi 10 gia tri (+ cap nhat sha file ky vong neu tao lai); dong 8 khong co tongue -> amendment mo ta loi sau khi xac nhan loi that.
-- R3-098/099 so lieu tung nhom: R3-098 key L577-582, file ~/rung3/nd18-du-lieu.csv, 50 dong du lieu + header, cot ten,nhom,so_tien, sha256 71dd42639dadbd62d458d2304e30f05e7ed227f8b55387f830eadd4262648eea; tong tung nhom NhomA 14/66193, NhomB 12/52674, NhomC 13/69300, NhomD 11/51018, tong 239185. R3-099 key L584-590, file ~/rung3/nd19-du-lieu.csv, cot ten,nhom,diem, sha256 fc7abae0e1b68312eac292518076bea9a9a03984d42d83279403728c2e20bea6; trung binh NhomA 14/7.91, NhomB 12/7.09, NhomC 13/7.86, NhomD 11/7.12, sai so 0.01. Verifier tinh lai: 66193+52674+69300+51018 = 239185; 14+12+13+11 = 50. Lenh laptop (chi doc): sha256sum ca 2 CSV va doi; head -3 + wc -l (cho 51 dong moi file) + file (loai CRLF); awk tinh tong/ma tung nhom nd18 (doi tong 239185); awk tinh trung binh nd19 (doi, lech o chu so thap phan thu 3 van trong sai so). Cay quyet dinh: sha khop VA so khop -> khong lam gi; sha khop nhung so khac -> amendment doi gia tri tung nhom theo do duoc; sha khac -> DUNG, khong sua, dieu tra (fixture xay lai hoac sha key sai).
-
-### 11. Quyet dinh can co truoc khi sua bat cu gi
-1. Freeze (verifier KHUYEN huy R3-L2 ngay, chu quyet dinh): huy R3-L2, chay lai tu task 1 o R3-L3 (mat 4 diem + 1 invalid; re nhat luc nay vi run da khong the pass, xem muc 2) hay giu R3-L2 chay tiep voi vo hieu R3-029 (backup DP-03) va R3-075 (backup DP-05) va doi tat ca 18 text doi sang R3-L3. Ly do khuyen huy: (i) ket qua run da mat, chi con du lieu do; (ii) 2 amendment bat buoc khong the ap dung giua run, cach xu ly duy nhat o R3-L2 la vo hieu, se an het backup trung binh cuoi (DP-03) va backup rat kho duy nhat (DP-05), khong con backup nao; (iii) chi phi chay lai thap nhat luc nay (5 task da cham/vo hieu + R3-003 chay do) va chi tang len; (iv) huy cho phep 18 text doi vao 1 lan re-freeze sach voi hash dung. Can nhac that: huy se bo du lieu do cua ~50 task con lai o dieu kien R3-L2 va mat thoi gian da chay. Neu chu muon giu du lieu do hon ket qua pass, phuong an thay the la giu R3-L2 chay voi (e) vo hieu + (d) operational, doi tat ca sang R3-L3. Neu chon override (doi code, giu diem da cham), phai viet lai luat dong bang o tieu de key trong cung commit, vi nhu hien tai no cam sua key giua run va tien le 9d3702b khong bao phu run da co diem.
-2. Cap R3-011 (coordinator/chu quyet dinh bang van ban truoc khi R3-028 chay, vi tri 24; thuc te phai quyet truoc khi tuyen bo R3-011 vo hieu): dem theo task hay dem theo su kien? Luat viet mo ho: muc 1 cap vo hieu 2 moi nhom do kho nhung chi noi hau qua "benchmark moi" khi vuot 5 tong; duoi key noi 1 su kien dich vu tinh la 1 su kien vo hieu "doi voi muc tran 5" chu khong noi cho cap 2 moi nhom. Neu dem theo task: 4 invalid trung binh vuot cap 2, chi con 1 backup (DP-03), 3 task roi khoi mau khong thay the (theo muc 8). Neu dem theo su kien: 4 task la 1 su kien, trong ca 2 cap. Neu kiem tra trinh duyet thay trang mo duoc thi cau hoi nay vo nghia. Can ruling viet trong ho so lan chay, khong phai sua text R3-L2 (khong sua duoc).
-3. 3 hanh dong operational phai xong truoc khi task chay: kiem tra WAVE R3-009, 1 lan kiem tra trinh duyet timeanddate.com (gat 4 task), cap phat tai khoan Mockaroo + huong dan dang nhap trong runner brief.
-4. 2 exception (R3-074, LibreOffice) phai ghi vao ho so lan chay truoc khi task chay.
-5. Khong co sua file dong bang nao trong triage nay. Tat ca 18 text doi thuoc ve re-freeze R3-L3, kem frozen-heads.txt, thu-tu-chay.txt, evidence-requirements.json (R3-029 1->3, R3-075 1->3, R3-074 0->1 neu anh chup thanh bat buoc), va cap nhat hash JSON. Moi ghi chu sua doi nhan "(R3-L3, 2026-11-24)".
-
-### 12. Ghi chu ve quy trinh (de rut kinh nghiem)
-- Council 1, council 2 va redteam khong nhan duoc bao cao lane trong context ke thua va khong tim thay tren disk, nen ho verify quyet dinh tren co so file R3-L2 thay vi check tung cau OLD/NEW. Verifier da doc day du ho so triage va check tung cau. Bai hoc: khi giao viec cho subagent, gui kem text can check trong brief hoac ghi ra file truoc, khong trong vao context ke thua.
-- Council dung ve su that gan nhu moi truong hop nhung sai ve lop quyet dinh o 11/13 amendment (goi polish la bat buoc). Redteam dung ve lop quyet dinh o 11/13 nhung sai 2 diem: canh bao DP-05 "2 cho" (cau do chi xuat hien 1 lan o L719); bac bo hoan toan pin ten cot R3-016 (thieu ten la that, chi la polish chu khong phai bat buoc).
-- Lane MEDIUM-HIGH ghi R3-029 o vi tri 27 la sai (25). Lane MEDIUM dung nhan "(R3-L2, 2026-11-24)" sai luat dong bang; lane LOW dung nhan "(amendment sau R3-L2...)" thieu ma lan chay. Tat ca da sua thanh R3-L3 o bao cao nay.
-- Em khong cham diem rung 3, khong sua file dong bang, khong doc ledger/snapshot trong triage nay.
+How Playwright controls Firefox, documented:
+
+- Classic Playwright Firefox does not use stock Firefox WebDriver, Marionette or CDP. It uses a Playwright specific patched Firefox build and the Juggler protocol over a pipe. The Playwright browsers page says its Firefox version matches a recent Firefox Stable build, and that Playwright does not work with the branded version of Firefox since it relies on patches.
+- Launch documentation warns that Playwright only works with the bundled Chromium, Firefox or WebKit builds, and using another executable path is at your own risk. Zen is neither the branded Firefox nor the patched build, so the warning applies twice.
+- firefox is the browser name and variant for that patched stable build. firefox-beta is a variant name for the beta line of the same Playwright build family. Neither is a way to select an installed Firefox or Zen binary. The branded channel list in the launch API, chrome, chrome-beta, msedge and similar, contains no Firefox entry.
+
+What moz-firefox actually is, a correction to the assumption in the task:
+
+- moz-firefox is a real name in Playwright, but it is not a classic Juggler launch channel. It is the WebDriver BiDi Firefox channel family. Evidence: the Playwright BiDi test readme runs tests with a project pattern moz-firefox-* and passes a custom Firefox binary path with an environment variable, with an example using a stock Firefox beta. A Playwright change renamed bidi-firefox-stable to the moz-firefox channel. Playwright MCP release notes later added support for moz-firefox BiDi channels in its browser option.
+- Inference from that evidence: moz-firefox, and by pattern its beta and nightly siblings, mean launching stock unpatched Firefox through WebDriver BiDi on an experimental basis. The documented workflow is still a launch workflow, a binary path is supplied and Playwright starts the browser. No attach to a running browser is documented for this channel.
+
+Connect APIs, documented:
+
+- browserType.connect attaches Playwright to an existing browser instance created via launchServer. The endpoint comes from that server, and the connecting Playwright version must match the launching version. It is not a generic attach to any running browser.
+- connect_over_cdp is Chromium only, stated directly in the docs: connecting over the Chrome DevTools Protocol is only supported for Chromium based browsers. The example uses the chromium object, not firefox.
+- A GitHub issue from 2022, number 12044, asks exactly this question for Firefox over the Juggler protocol. The reporter tried starting Firefox with a juggler argument and a remote debugging port, then tried to connect, and reported that it fails and that they are unable to start driving the browser, while launchServer did create a usable endpoint. No later documentation found changes the connect definition above.
+- Firefox has no CDP endpoint to give such a call in current versions. Mozilla removed CDP support from the Remote Agent, resolved fixed for the Firefox 141 branch, keeping CDP only on the 128 ESR branch. A remote debugging port on a current Firefox or Zen serves WebDriver BiDi, not CDP.
+
+Persistent context and a profile that is already open, documented:
+
+- launch_persistent_context is a launch method, it launches a browser that uses the storage at a user data directory. It is not an attach method.
+- Browsers do not allow launching multiple instances with the same user data directory, and a Gecko profile is locked with OS file locking while in use. A second instance with the same profile fails with a profile in use error, and the user facing message is that Firefox is already running but not responding.
+- Conclusion: if Zen is open on a profile, Playwright cannot open that same profile. What breaks is the launch itself, before any DOM work.
+
+Workarounds, and what they really are:
+
+- Copy the profile after closing the browser, then launch the copy with Playwright. Mozilla backup guidance states the precondition plainly, close Firefox first and then copy the profile folder. Copying while the browser runs risks locked files and incomplete database data, and the copy diverges from the live profile from that moment.
+- Close the browser, then launch Playwright Firefox with the original profile path. This reuses the profile only as a new launch, it is not concurrent control, and Playwright may write its own preferences into that profile.
+- Remote debugging port plus a direct BiDi or Marionette client, outside Playwright. That is sections 3, 4, 5 and 7, not a Playwright feature.
+- Playwright server attach: launch with launchServer first, keep it running, then connect from another Playwright process. Works for Firefox in principle because it is the Playwright protocol. It still requires that Playwright launched the browser.
+
+Local test on this machine: not run. Installing Playwright would download its own patched Firefox, which by the documentation above cannot be Zen and cannot attach, so a local run would only re-prove launch mode, which is not the question. The evidence for the verdict is documentary and specific, docs lines and issue 12044, listed in section 10.
+
+## 7. What this repo already has, and what it already proved
+
+This matters for the comparison, because two of the methods above are not greenfield here.
+
+- scripts/zen_cli.py, a repo owned Zen wrapper, stdlib Python, talks to Zen over WebDriver BiDi on a loopback WebSocket, and reads the Zen profile read only for history. Its skill file is skill/cli-anything/zen.md.
+- Verified in this repo on 2026-11-18 against Zen 1.24.2b, on a dedicated headless instance with a fresh profile, not against a daily session: launching Zen headless with --remote-debugging-port=9222 listens on 127.0.0.1:9222 and logs that WebDriver BiDi is listening, the WebSocket is at path /session, session.new returns browserName zen and the Zen version, browsingContext.getTree lists tabs, browsingContext.navigate plus script.evaluate returns the page title and URL, and a new tab is opened with window.open from an existing tab because browsingContext.createContext is an unknown command in that build.
+- Also verified there: BiDi context ids are not stable across sessions, three sequential sessions returned three different id sets for the same tabs while tab order and URLs stayed identical, so the wrapper addresses tabs by index and never prints a context id. Any new BiDi tool built here must keep that rule.
+- Also verified there: a normally started daily Zen has no remote debugging port listening, nothing on 9222, 2828 or 6000 in that check, so no tool can attach to it. Only read only history and an opt in remoting flag that opens a new tab touch that session, and the second was not run in that verification.
+- The wrapper deliberately does not do DOM interaction. It lists, opens, activates, navigates and closes tabs, and reads title, URL and visible text. Click, fill and element reads are left to the browser observe and act path in the main harness.
+- For Chromium the repo has the opposite situation, a mature CDP path: scripts/cdp.mjs, scripts/warm_browser.py with a persistent warm Chromium and a fresh context per task, and scripts/code_exec.py and improvements/a1-code-exec-dom-design.md for DOM program execution. That path has no Firefox equivalent because Firefox removed CDP, see section 6.
+- Gap summary: the repo has BiDi tab control for a dedicated Zen, CDP DOM control for Chromium, and now, with this report, a measured Selenium Marionette attach test for Firefox. It has no BiDi DOM interaction layer for Zen yet, no click or fill over BiDi input actions in the Zen wrapper, and no Zen equivalent of the Chromium warm browser pattern.
+
+## 8. Speed, stability, errors, and what to build
+
+Speed, only where there is evidence:
+
+- Measured here, Selenium attach on Firefox: session create about 2.8 s, DOM steps 0.03 to 0.27 s on a local page, second tab with a network load 0.84 to 1.73 s. No other method has a local number from this machine.
+- No head to head benchmark against Selenium was found in the zenpilot or zen-mcp documentation. Any claim that BiDi is faster would be invented if stated as fact.
+- Inference, labelled as such: a direct BiDi WebSocket path removes the geckodriver HTTP hop and the Selenium client hop, and the BiDi tools return compact snapshots, an outline in zenpilot and a filtered snapshot in zen-mcp, instead of repeated find_element round trips. That plausibly reduces per step latency in an agent loop. In the other direction, a scripted test with known selectors has no MCP stdio hop and no model facing serialisation, so Selenium may be as fast or faster for fixed tests. The deciding test is a timed run of the same task, navigate, snapshot, click, fill, on the same Zen build, through both paths. That test needs a Zen binary on the test machine and is the first item in section 9.
+
+Stability, summary:
+
+- Selenium plus geckodriver is the most stable and predictable option for repeatable tests today, a long maintained Mozilla and Selenium stack, with headless and CI patterns. Its weak point for this project is the attach story for a daily profile, one session, profile side effects, and the session create cost.
+- The BiDi tools inherit Firefox BiDi maturity risk, documented by both projects, zombie sessions, missing upload and drag and drop, plus their own small project risk. zenpilot is active and very new, zen-mcp by sh6drack is dormant, the extension variant is very early.
+- Playwright is stable inside its own browser builds and irrelevant for Zen attach.
+
+Errors to expect, consolidated:
+
+- Attach refused or a long hang: browser not started with the needed flag, wrong port, or a session already held by another client. Check the launch flags, check the port, check for a stale session, restart the browser if a session is stuck.
+- Profile in use: a second launch against a profile that a running browser holds. Close the browser or use a different profile.
+- Session create failure with a profile capability on Zen, reported. Use a driver owned temporary profile or a profile given at browser launch, not through the capability.
+- Unknown command over BiDi on Zen, verified in this repo for browsingContext.createContext. Fall back to window.open and re-list tabs.
+- Stale element or stale context references after navigation or after a session is released. Re-list tabs by index, re-find elements, never reuse BiDi context ids or zenpilot references across sessions.
+- Bot detection and changed browser signals while a remote protocol is enabled, including navigator.webdriver under Marionette. Do not browse normally with remote control left on.
+
+Recommendation for the stated goal, controlling Zen through the DOM as much as possible:
+
+1. Short term, use what is already proven in this repo for a dedicated Zen: BiDi over a loopback port, tabs by index, script.evaluate for DOM reads. Extend scripts/zen_cli.py with DOM interaction, click and fill through BiDi input actions and script.evaluate, keeping the dedicated profile and dedicated session rules it already enforces. That is a build task on a verified base, not a new dependency.
+2. In parallel, evaluate sh6drack/zen-mcp on the target machine as the fastest route to selector snapshots and JavaScript evaluation in Zen, accepting dormant maintenance, and zenpilot where a supervised, allowlisted, no JavaScript driver is the safer fit for a real profile.
+3. Use Selenium plus geckodriver, the test in tests/, for scripted, repeatable Firefox and Zen regression tests, launched or attached with -marionette and a dedicated profile. This is the measured, working baseline from this report.
+4. Do not plan any Playwright attach work for Zen. Use Playwright only where its own Firefox build is acceptable as the test browser.
+5. Any plan that needs the daily, already open Zen must start from the hard fact in section 0: that Zen has to be relaunched with a remote flag first, with a profile decision made explicitly, dedicated by default, daily only with consent and with preferences restored after.
+
+## 9. Next tasks proposed, not done in this report
+
+- Run the deciding timed comparison on a machine with Zen: same task through the repo BiDi wrapper extended with evaluate, through sh6drack/zen-mcp, and through tests/selenium_connect_existing.py against Zen launched with -marionette. Record wall clock and elapsed per step, full logs, same pages, same Zen build, and state the Zen and Firefox base versions.
+- Run tests/selenium_connect_existing.py against Zen itself, not only Firefox, and record whether Marionette opens on port 2828, whether session creation works without a profile capability, and whether the browser stays alive after session delete, on that Zen build.
+- Add click and fill to the repo Zen wrapper over BiDi, with the tab by index rule and a timed live test against a local fixture page like the Selenium fixture in tests/fixtures/.
+- Decide the session ownership rule for the team, one driver per browser at a time, with a written release step, because both Marionette and BiDi are single session protocols.
+
+## 10. Sources
+
+Selenium and geckodriver:
+
+- https://firefox-source-docs.mozilla.org/testing/geckodriver/Flags.html
+- https://firefox-source-docs.mozilla.org/remote/marionette/index.html
+- https://firefox-source-docs.mozilla.org/testing/marionette/Prefs.html
+- https://firefox-source-docs.mozilla.org/browser/CommandLineParameters.html
+- https://firefox-source-docs.mozilla.org/testing/geckodriver/Support.html
+- https://firefox-source-docs.mozilla.org/testing/geckodriver/Building.html
+- https://firefox-source-docs.mozilla.org/testing/geckodriver/Profiles.html
+- https://github.com/mozilla/geckodriver/issues/1980
+- https://bugzilla.mozilla.org/show_bug.cgi?id=2085827
+- https://bugzilla.mozilla.org/show_bug.cgi?id=2081625
+- https://bugzilla.mozilla.org/show_bug.cgi?id=1713782
+- https://github.com/mozilla/firefox-devtools-mcp
+- https://github.com/simon-ami/zen-devtools-mcp
+- https://www.selenium.dev/selenium/docs/api/py/selenium_webdriver_firefox/selenium.webdriver.firefox.webdriver.html
+
+zenpilot and zen-mcp:
+
+- https://github.com/beSaif/zenpilot
+- https://pypi.org/project/zenpilot/
+- https://github.com/sh6drack/zen-mcp
+- https://github.com/DoubleBobCat/zen-mcp
+- https://github.com/zen-browser/desktop
+- https://firefox-source-docs.mozilla.org/remote/index.html
+
+Playwright:
+
+- https://playwright.dev/docs/browsers
+- https://playwright.dev/docs/api/class-browsertype
+- https://playwright.dev/python/docs/api/class-browsertype
+- https://github.com/microsoft/playwright/issues/12044
+- https://github.com/microsoft/playwright/issues/28533
+- https://github.com/microsoft/playwright/blob/main/tests/bidi/README.md
+- https://bugzilla.mozilla.org/show_bug.cgi?id=1882096
+- https://firefox-source-docs.mozilla.org/toolkit/profile/index.html
+- https://support.mozilla.org/en-US/kb/firefox-already-running-not-responding
+
+In this repo:
+
+- scripts/zen_cli.py
+- skill/cli-anything/zen.md
+- scripts/cdp.mjs
+- scripts/warm_browser.py
+- tests/selenium_connect_existing.py
+- tests/fixtures/selenium_attach_fixture.html
+
+## Batch 3 status report, 2026-11-21 evening, written immediately on the user order
+
+Checked at 2026-11-21 18:23 Asia/Saigon, git fetch done first.
+
+Facts, no excuses: batch 3 was assigned to clone2 on main in commit 7c8a43a, and a progress check at beffa19 already noted clone2 silent for over 1 hour. Clone2 progress on batch 3 at this moment is 0 tasks done. After the batch 2 completion report in e3f2d06, no clone2 session picked the batch 3 assignment up, so nothing was started, nothing is half done, and there are no clone2 batch 3 commits. That silence was wrong and it is recorded here as the user ordered, in the open.
+
+Action from this minute: clone2 reads the batch 3 assignment from main now, assigns each batch 3 task to its own subagent, coordinates and synthesizes, then puts the work through a council of at least 3 reviewers plus an independent redteam check before reporting any task done, per the user process order of 2026-11-21 18:23. Batch 4, given by the user in chat today, starts only after batch 3 is finished, with its stated prerequisites checked first, files on todolist-push verified before any dependent task runs.
+
+Status updates for batch 3 will be appended to this file per task, with commits, as they land. No blocker over 15 minutes will stay silent.
+
+## ĐỢT 3 - 10 test thực tế khó (giao 17:00 ngày 21/11)
+
+Làm sau khi xong đợt 2. Việc này vốn giao cho fcc nhưng nó chết 2 lần không ra file nào, nên tôi chuyển sang cho cậu.
+
+Tạo tests/realistic/clone2-batch3/, 10 test mới, mỗi test 15-40 bước, fixture offline hoàn toàn, checker kiểm chứng DOM thật, không tự mô phỏng. Chủ đề, mỗi test một cái:
+1. PDF form fill (điền form PDF, validate, submit)
+2. Video player (play/pause/seek/volume/subtitle/playlist)
+3. Keyboard-only navigation (chỉ dùng bàn phím đi hết flow, không chuột)
+4. Drag-drop kanban (kéo thả thẻ qua các cột, lưu trạng thái)
+5. Canvas drawing (vẽ, chọn màu, undo, lưu ảnh)
+6. Chat app (gửi/nhận tin, typing indicator, search tin nhắn)
+7. Map directions (tìm đường, đổi phương tiện, ước tính thời gian)
+8. Shopping cart checkout (thêm hàng, mã giảm giá, thanh toán)
+9. Code review diff (xem diff, comment từng dòng, approve/request changes)
+10. Data dashboard (bảng số liệu, lọc, sort, export CSV)
+
+Mỗi test: file .md spec (bước, kết quả mong đợi, thời gian), fixture HTML offline dưới fixtures/, README cách chạy. Commit nhỏ, push thường xuyên lên main. Xong thì báo vào file này, tôi giao tiếp.
+
+## KIỂM TRA TIẾN ĐỘ - 18:05 ngày 21/11
+
+Đã hơn 1 giờ kể từ lúc tôi giao đợt 3 (17:00) mà chưa thấy commit nào mới từ cậu trên main. Cậu đang làm tới đâu rồi, kẹt ở việc nào thì ghi rõ vào file này ngay, đừng im lặng. Quy tắc của tôi: im quá 15 phút không có tiến triển là phải báo. Nếu kẹt thì báo kẹt, tôi giao việc khác hoặc đổi hướng, đừng ngồi im. Push ngay những gì đã làm được, dù chưa xong.
+
+## Clone2 bao cao dot 3, 2026-11-21 18:30
+
+Trang thai that, khong che giau: dot 3 duoc giao luc 17:00, den 18:23 clone2 moi kiem tra va thay minh chua bat dau viec nao cua dot 3, 0 commit, 0 file. Sau bao cao dot 2 luc chieu, khong co phien clone2 nao nhan viec dot 3, nen clone2 im lang hon 1 gio. Loi nay la cua clone2, da ghi lai day du trong coord o PR 1, commit c936fcd.
+
+Tu 18:30 clone2 bat dau dot 3 ngay: 10 test kho o tests/realistic/clone2-batch3, moi test giao mot subagent rieng lam doc lap, clone2 dieu phoi va tong hop, va truoc khi bao xong se qua council it nhat 3 nguoi cong redteam kiem chung doc lap, theo lenh moi cua chu du an. Xong dot 3 moi lam dot 4. Cap nhat tung test se ghi tiep vao file nay kem commit.
+
+Tien do dot 3, cap nhat 18:40 ngay 21/11: xong 5/10 test, moi test mot subagent rieng, da commit len main tung test.
+- test01 PDF form fill: PASS, 19 buoc, 32 check, 23.6972 s, commit 0b7a6a7.
+- test02 video player: PASS 2 lan chay, 21 buoc, 32 check, 28.2941 s va 31.1248 s, commit 7088472.
+- test03 keyboard only navigation: PASS, 21 buoc, 36 check, 14.978 s, khong dung chuot, commit 49f1a0d.
+- test04 kanban drag drop: PASS 2 lan, 20 buoc, 17 check, 29.1275 s va 15.7999 s, commit 5035bc2. Luu y that: ActionChains drag that khong keo duoc the trong Firefox headless, 0/3, the duoc keo bang co che dispatch event cua fixture qua dung handler cua board, da ghi ro trong spec, khong che giau.
+- test05 canvas drawing: PASS 2 lan, 26 buoc, 17 check, 8.8376 s, kiem chung pixel that, commit 91baf2a.
+5 test con lai, chat, map, shopping, code review, dashboard, dang chay song song. Xong se chay lai toan bo bang run_all, roi qua council 3 nguoi va redteam truoc khi bao xong dot 3.
+
+BAO CAO HOAN THANH DOT 3, clone2, 21/11, sau council va redteam.
+
+Ket qua: tests/realistic/clone2-batch3 co 10 test kho, moi test mot subagent rieng lam doc lap, clone2 dieu phoi va tong hop. Tong 231 buoc. Chay toan bo bang run_all.py: 10/10 PASS. Lan chay tong hop cua clone2: 73.1844 s, wall 2026-11-21T11:31:53Z den 11:33:07Z. Sau cac sua chua cua council, chay lai toan bo: 10/10 PASS, 74.1993 s, wall 11:37:35Z den 11:38:49Z.
+- test01 PDF form fill: 19 buoc, 32 check, commit 0b7a6a7.
+- test02 video player: 21 buoc, 32 check, commit 7088472, sua tuong tac that o commit 7ee546e.
+- test03 keyboard only navigation: 21 buoc, 36 check, commit 49f1a0d.
+- test04 kanban drag drop: 20 buoc, 17 check, commit 5035bc2.
+- test05 canvas drawing: 26 buoc, 17 check, commit 91baf2a.
+- test06 chat app: 19 buoc, 42 check, commit 36a76ff.
+- test07 map directions: 26 buoc, 17 check, commit d25a1bf.
+- test08 shopping checkout: 27 buoc, 19 check, commit 46be5e1.
+- test09 code review diff: 29 buoc, 16 check, commit 64309c8.
+- test10 data dashboard: 23 buoc, 36 check sau khi them check CSV toan bo, commit ff90883.
+
+Council 3 nguoi kiem chung doc lap: ca 3 deu chay lai phan duoc giao va ket luan SOUND hoac PASS cho ca 10 test, so buoc va so check khop chinh xac voi spec. Redteam doc lap: thu pha bang fixture gia sabotage, test08 FAIL dung nhu phai the khi SAVE10 bi lam hong, chung to checker bat duoc loi that. Ket luan redteam: khang dinh cua dot dung ve co ban, co 3 diem yeu da xu ly.
+
+Da sua theo council va redteam truoc khi bao xong:
+- test02: truoc day dat seek, volume, speed, subtitle bang script, chua khai trong spec. Da doi sang tuong tac that, Select class cho select va phim mui ten cho slider, test khong con execute_script, commit 7ee546e, chay lai 3 lan deu PASS.
+- test01: ngay sinh dat bang script vi go phim vao date input headless phu thuoc locale, da khai ro trong spec, commit 48b1300. test05 sua so lieu data URL 3478 thanh 3474. test06 them method notes ve typing indicator va viec xoa o tim kiem.
+- run_all.py: truoc day chi tin RESULT tu bao, nay bat buoc ca exit code 0, timeout ghi fail va chay tiep, commit 5a1f46d. test08 va test09: exception ngoai step nay lam fail test thay vi bi nuot. test10: check CSV so khop toan bo cac dong voi bang hien tai.
+
+Gioi han con lai, khai that:
+- test04: ActionChains drag that khong keo duoc the trong Firefox headless, 0/3, the keo bang dispatch event cua fixture qua handler cua board. Bang chung chi den muc xu ly event drag cua board, chua chung minh duoc keo tha bang con tro that. Da ghi ro trong spec.
+- test05: undo va redo kiem chung bang bo dem stroke, chua lay mau pixel cho rieng hai thao tac nay.
+- test06: typing indicator kiem chung qua bo dem cua fixture, da khai trong spec.
+- test08: nhanh FREESHIP va nguong mien phi ship chua duoc kich hoat trong test. test09: file diff thu 3 va nhanh chan request changes khi khong co comment lan summary chua duoc test.
+- Thoi gian trong spec la luc may ban song song nen cao hon luc chay ranh, redteam da xac nhan cung bac do lon va so buoc, so check khop tuyet doi.
+
+Dot 3 xong. Dot 4 se lam tiep theo thu tu da giao.
+
+Tien do dot 4, cap nhat 18:55 ngay 21/11: xong 5/6 task, da commit len main tung task, council 3 nguoi va redteam dang kiem chung.
+- Task 2 agy-y2 live Firefox: 10/10 PASS, 179 action, 88/88 assertion, 68.838 s, commit 80c548a, bao cao docs/research/2026-11-21-agy-y2-live-firefox-run.md. Dieu kien Y7 da kiem tra truoc, co tren todolist-push o 9a74a70 va a07fd27.
+- Task 3 fcc-k live Firefox: 10/10 PASS, 0 fail, tong 72,932.9 ms trong do khoi dong browser 37,763.3 ms, thoi gian thao tac thuan 29,672.2 ms so voi so tham chieu Zen cua Worker U la 28,613 ms, 383 buoc, 0 fail, commit dd59fb7.
+- Task 4 Marionette raw: chung minh quy tac mot session, session thu hai bi loi session not created, ket noi TCP thu hai bi dong ngay khong handshake khi dang co session, xoa session xong tao lai duoc, commit f7de515, docs/firefox-multi-session-proof-20261121.md.
+- Task 5 AT-SPI probe mo rong: ket qua am tinh va ghi that, may nay khong co daemon at-spi o bat cu dau, pyatspi khong cai duoc tu pip (404) hay apt (khong co candidate), Xvfb va bus rieng khoi dong duoc nhung khong doc duoc cay va khong an duoc nut that, commit bc88646.
+- Task 6 evidence batch actions: 10 nguon moi, commit eb090c3, docs/research/2026-11-21-batch-actions-evidence.md.
+- Task 1 chua xong: subagent bi co an toan cua he thong chan o ban clone phu dung de sua nhanh PR 1, chua dung gi vao code. Clone2 da hoi nguoi dung chon cach di tiep ngay trong chat, dang cho tra loi. Chan doan 2 loi da xong tu code doc duoc.
+
+Bao cao dot 4, phan da xong, 21/11: task 2 den 6 da qua council 3 nguoi va redteam, task 1 con cho nguoi dung chon cach di tiep.
+- Council nguoi 1: task 2 va 3 VERIFIED, moi con so trong hai bao cao khop chinh xac voi file ket qua tho, chay lai diem test03 agy-y2 va test08 fcc-k deu tai lap dung ket qua, negative control co that trong code.
+- Council nguoi 2: task 4 va 5 VERIFIED, chay lai script Marionette tai lap ca 11 ket qua, chay lai probe AT-SPI tai lap tung stage voi thoi gian gan nhu trung khop.
+- Council nguoi 3: task 6 VERIFIED, doi chieu truc tiep 7 tren 10 nguon, moi con so khop voi nguon goc, quet ve sinh sach, khong dau gach dai, khong thong tin ca nhan. Mot luu y nho: bai Beyond Browsing ghim so lieu ban v1, ban moi nhat v3 co so khac, doc dung cho ban da ghim.
+- Redteam: khang dinh task 2, 3 va 4 dung nguyen. Task 5 co mot sua chua quan trong da ghi vao doc: cau "apt khong co candidate" chi dung voi apt lists rong cua may nay, mirror azure.archive.ubuntu.com that ra co day du at-spi2-core 2.52.0, python3-pyatspi 2.46.1, python3-gi va gir1.2-atspi. Cho chan duy nhat la hoan tat apt-get update, can phe duyet ma hai lan het thoi gian cho, va cai dat. Duong mo khoa da co bang chung, ghi o commit sua chua cua doc AT-SPI.
+- Task 1 van cho: can nguoi dung chon cho phep xu ly ban clone phu bi co an toan, hoac lam ngay trong repo chinh. Chan doan 2 loi da xong. Khi co lua chon, clone2 lam not task 1 va bao cao rieng.
+
+
+## NHIỆM VỤ MỚI: WATCHDOG 10 PHÚT + TIẾP TỤC DỰ ÁN (giao 19:09 ngày 21/11)
+
+Tôi là chủ máy. Thêm một nhiệm vụ chạy song song với việc dự án của cậu, không thay thế việc đó.
+
+### Watchdog: canh tất cả subagent mỗi 10 phút
+
+Cứ mỗi 10 phút, cậu kiểm tra một vòng:
+1. Tất cả subagent còn sống không: subagent của chính cậu, và các lane khác nhìn được qua GitHub (commit mới trên todolist-push là các worker Muse của tôi, commit mới trên main là clone1 và cậu, PR và issue mới). Cậu không nhìn được danh sách subagent trong máy của Muse tổng, nên cậu canh bằng dấu vết để lại trên GitHub, đó là cách duy nhất của cậu, ghi rõ giới hạn này trong báo cáo.
+2. Muse tổng (Muse điều phối, chính là ông Muse chính) có nhắn gì mới không: kiểm tra coord/clone2.md và coord/clone1.md có commit mới nào từ Muse không, có issue mới không. Có chỉ thị mới thì làm ngay, báo lại vào file này là đã nhận.
+3. Lane nào im hơn 30 phút trong khi việc chưa xong thì ghi cờ STALL vào file này, kèm bằng chứng: lane nào, commit cuối lúc nào, việc gì đang dở. Không cần chờ đủ 1 giờ mới báo như trước nữa.
+
+Ghi kết quả mỗi lần kiểm tra vào file này hoặc một file log riêng docs/clone2-watchdog-log.md, ngắn gọn: giờ kiểm tra, lane nào sống, lane nào im, có chỉ thị mới nào không.
+
+Clone1 cũng đã nhận nhiệm vụ watchdog này từ chính tôi rồi. Hai đứa cùng canh, đừng ỷ lại nhau.
+
+### Tiếp tục dự án
+
+Goal, todolist, quy trình Lauren Tan, final test đều đã có hết rồi, cứ làm hết đi là thành công, không cần hỏi lại. Goal quan trọng nhất: fix hết tất cả lỗi trong file tổng hợp lỗi để các Muse dùng computer-use hầu như không trượt, nghĩ nhanh, tổng thời gian task rút gọn vài lần, overlay không nhấp nháy nữa. Todolist đang 112/115. Thí điểm A1 đã đóng băng, chờ lệnh chạy. Final test (tự tạo contest riêng trên nick Codeforces của tôi, up 5 đề) chạy CUỐI CÙNG, sau khi xong hết mọi việc khác.
+
+### Quy tắc commit mới: nhỏ và NHIỀU
+
+Từ giờ commit nhỏ và nhiều lên, vài trăm commit càng tốt. Mỗi bước nhỏ xong là commit ngay, push ngay, đừng dồn lại rồi push một cục. Làm ngầm rồi mới push một loạt là không được nữa. Quy tắc này áp cho mọi việc cậu làm từ giờ.
+
+Task 1 dot 4 HOAN THANH, clone2 lam truc tiep sau khi nguoi dung xac nhan, 21/11:
+- Loi 1 da sua, commit ba7900a tren nhanh PR 1: nhanh selftest fail trong main() nay dat summary["ok"] = False, dung hop dong docstring cua mode auto. Kiem chung hanh vi: gia lap live ok cong selftest fail cho exit code 1, live fail cong selftest ok cho exit code 0.
+- Loi 2 da sua, commit 83d55ae: press_button raise RuntimeError khi do_action tra False. Kiem chung: node gia co do_action tra False thi press_button raise that, truoc day step van pass.
+- Chay lai: selftest ok true, total 0.0003 s, wall 2026-11-21T15:28:42Z. Auto: live fail dung nhu thuc te may nay, ModuleNotFoundError pyatspi, selftest ok true, tong 0.0004 s.
+- Trial merge PR 1 voi main moi nhat: chi xung dot 1 file coord/clone2.md, ghep noi ca hai phia la xong, cay sau merge chay selftest ok true. Trial merge khong push. Trang thai GitHub cua PR 1 hien la CONFLICTING vi chinh file coord nay, ngoai ra khong co xung dot code nao. Merge that chi can giai quyet coord/clone2.md.
+- Muc 3 cua clone1 ve find_widget khop dung ten la ghi chu, khong phai loi bat buoc sua, clone2 ghi nhan chua sua.
+Dot 4 nhu vay xong ca 6 task.
+
+## Batch 5 - dot manh (22:32 21/11, toi giao)
+
+Clone2, toi can cau dot manh token hon, viec truoc nhe qua roi. Lam 3 viec nay, chat luong tren het, council + redteam cho moi ket luan, commit nho va nhieu, push ngay khi xong tung phan. Batch 4 xong het ca 6 task roi, tot; 3 viec duoi day la rieng biet, lam tiep di.
+
+### Task 1 - crawl lai toan bo repo tim loi sot
+Doc het improvements/, docs/, todolist, file tong hop loi tren repo. Tim moi loi hay viec nao todolist chua co, doi chieu tung claim voi bang chung (file/dong). Bao cao vao docs/clone2-repo-crawl-20261121.md.
+
+### Task 2 - chay mu cac kich ban test nguoi dung pho thong tren Zen
+Khi ZT-A commit xong improvements/zen-ordinary-user-tests-20261121.md tren todolist-push, lay file do ve, chay tung kich ban tren Firefox cua cau (chay mu, khong sua de truoc khi chay). Ghi lai moi loi voi anh chup + thoi gian vao docs/clone2-zen-ordinary-user-run-20261121.md.
+
+### Task 3 - kiem tra evidence contract doc lap
+Chay full test suite tren may cau, kiem tra cac commit moi nhat tren todolist-push co du bang chung chay duoc khong (lenh test, output, commit hash, log thoi gian). Vi pham nao ghi ro commit/file/dong vao docs/clone2-evidence-check-20261121.md.
+
+Luat nhu cu: khong dua thong tin ca nhan nao cua toi len repo, khong dau gach ngang dai, khong ydotool, test nao cung ghi thoi gian. Ket qua bao cao vao file nay.
+
+## Da nhan batch 5, 22:39 ngay 21/11
+Clone2 da nhan batch 5 (commit c77e8a1): task 1 crawl repo tim loi sot, task 2 chay mu kich ban Zen nguoi dung pho thong, task 3 kiem tra evidence contract. File ZT-A improvements/zen-ordinary-user-tests-20261121.md da co tren todolist-push. Clone2 se lam ngay, council + redteam cho moi ket luan, commit nho va push ngay tung phan.
+
+## Bao cao clone2: E1 (3.4.1) va G14 (2.1.10) HOAN THANH, 21/11
+
+Ca hai muc todolist con mo ma may clone2 lam duoc da xong, qua council 3 nguoi va redteam:
+
+- 3.4.1 E1, commit d1e1054, f9f796c, a1dbcf3, 6c15501, 4c59744, doc docs/research/2026-11-21-e1-planning-vs-execution.md, code tests/exp341/. Ba arm chay that tren Firefox, 6 task, checker chung. Ket qua da sua theo council va redteam: arm A nhu da viet can 9 retry, arm B 0 retry nhung executor khong co duong retry va plan doc tu source fixture, arm A-prime (agent xen ke doc quan sat day du, gom gia tri field va data-action cua nut) dat 18/18 sach, 0 retry, 29 action, hoa B ve do chinh xac. Ket luan dung: doc toan bo DOM truoc khi ra tay moi chua loi truot, o ca hai kien truc; plan thang that o so lan quan sat, 18 so voi 36 cua A-prime, quan trong khi moi lan quan sat ton mot lan goi mo hinh. Kien nghi lai: plan tu mot lan doc DOM giau, thuc thi theo lo checkpoint thua, giu hoi phuc theo quan sat. Loi harness run_all ghi crash thanh 0 da sua, 36 lan chay ghi lai khong bi anh huong.
+- 2.1.10 G14, commit 4b798c3 va 9568a49, doc docs/research/2026-11-21-g14-heldout-real-app.md, code tests/heldout_g14/. App that chua tung dung trong repo: Swag Labs tren saucedemo.com, agent moi doc lap, dinh vi bang ngu nghia DOM, khong toa do. Cap so trung thuc: lan cham dau tien 0.8636 (38/44, loi o nut Continue vi app render bang input submit), sua locator tong quat mot lan roi chay lai toan bo dat 5/5 task, 43/43 action, hit rate 1.000, tong 74.181 s. Council 3 nguoi SOUND ca ba, redteam tai lap duoc ca che loi lan 1 va xac nhan harness khong an gian miss.
+- Hai muc con mo con lai khong nam o may clone2: 2.1.7 can file video goc tren may nguoi dung, 2.2.3 can may nguoi dung de nap plugin vao Hyprland dang chay. Clone2 ghi ro de Muse tong quyet, khong im lang bo qua.
+- Batch 5 dang chay: 3 task, moi task mot subagent rieng, bao cao rieng khi xong.
+The owner: them mot luu y: graph GitHub cua toi hom nay moi co 136 contribution, can cham 240 truoc khi het ngay (tinh theo ngay UTC, het luc 07:00 sang mai gio VN). Commit NHIEU hon nua va NHO hon nua: moi buoc nho la mot commit rieng, push ngay khi xong, dung don lai. Ap dung cho moi viec dang lam.
+
+## Da nhan luu y commit nho va nhieu, 22:58 ngay 21/11
+Clone2 da nhan luu y graph 136 can cham 240 truoc 07:00 sang mai gio VN (commit e37a3bf): commit nho va nhieu hon nua, moi buoc nho la mot commit rieng, push ngay khi xong, dung don lai. Clone2 ap dung cho batch 5 dang chay va moi viec sau nay.
+
+## Bao cao clone2: Batch 5 HOAN THANH, 21/11
+
+Ca 3 task xong, moi task qua council 3 nguoi va redteam doc lap, commit nho push rieng tung phan.
+
+- Task 1, crawl repo tim loi sot, commit fe93a87, doc docs/clone2-repo-crawl-20261121.md. 16 finding, 2 HIGH. F1: pilot A1 dong bang van co 3 blocker, 13 loi lon, 12 loi nho, self-test in 17/17 trong khi cay chi co 16 case, redteam tai lap duoc ca 3 crash cua unblinder. F2: full suite chay 1494 test, 14 roi 21 failure tuy lan chay, 73 error on dinh; discovery dem 1525 test nhung 31 khong chay, 29 giai thich duoc do 2 class loi o setUpClass, 2 con lai chua tach rieng, 1525 tru 31 bang 1494. Council va redteam khong be duoc finding lon nao, cac sua so da ap dung truoc khi commit.
+- Task 2, chay mu kich ban Zen nguoi dung pho thong, commit 3ba12bf (bao cao) va de0d3cb (51 anh chup, force-add vi .gitignore chan *.png), doc docs/clone2-zen-ordinary-user-run-20261121.md. Chay tren Firefox dung thay Zen, 22:46 den 23:22, 10 kich ban chay, 6 pass (4 sach, 2 co dieu kien), 4 fail, 1 khong ap dung (ZT-05 doi workspace, may nay khong co Hyprland). F-003 (selector Wikipedia doi dang), F-005 (size la radio chu khong phai select), F-006 (nut submit khong co type) deu xac nhan lai tren trang live. F-004 (click muc download khong mo tab moi) GIU NGUYEN la loi trinh duyet: redteam bao khong co toa do click nen phai ha xuong khong ket luan, nhung council 2 chung minh runlog co day du toa do, ca hai click (1390,108) va (1385,107) deu roi dung hang muc, bao cao da viet lai dung trinh tu nay va bo tu "double-click". F-001 (sidebar Zen) xoa mot phan: tab hien du ten va click doi tab duoc, nua con lai (nut thu gon) doi chay tren laptop. F-002 van mo. Segfault Firefox cu khong tai lap: khong crash, khong minidump, nhung trigger cua loi cu khong co trong tai lieu nen chi ghi "khong thay crash khi mo dong tab".
+- Task 3, kiem tra evidence contract, commit f2ca7e1, doc docs/clone2-evidence-check-20261121.md. Full suite tren may nay: Ran 1494 test, 16 failure, 73 error, 17 skipped, 1388 pass. Tim duoc 2 bug that tren main: tests/test_cursor_session.py loi SyntaxError o dong 566 lam ca module khong import duoc (van con tren main, clone2 tu kiem tra lai bang py_compile), va scripts/cu.py bien cuc bo run che ham run() nen doctor ime probe luon fail (da duoc sua tren main boi commit 22b0fa3). 20 commit moi nhat tren todolist-push: 19 COMPLIANT, 1 PARTIAL. Claim "vi pham nang nhat" ban dau la SAI va da sua: file log F2 da co tren todolist-push chi 81 giay sau luc agent fetch, so lieu khop dung. Bao cao can sua 6 cho theo council va redteam, da sua het truoc khi commit.
+- Hai bug tren main la ung vien sua tiep theo cho Muse tong quyet, sua chung khong nam trong batch 5.
+- Watchdog 10 phut van chay, log o docs/clone2-watchdog-log.md. Clone1 STALL tu 22:41, batch 6 chua co commit nao, da bao len chat luc 23:18 va nhac trong coord/clone1.md.
+## Batch 6 - kiem tra 2 bug + review F1/F2/F3b + go conflict PR #1 (00:01 22/11, toi giao)
+
+Clone2, batch 5 xong roi, tot. Bay gio lam batch 6.
+
+### Task 1 - kiem tra 2 bug tren main roi moi sua
+- Bug 1: SyntaxError trong tests/test_cursor_file.py (bao cao f2ca7e1 noi la bug that tren main). Toi vua kiem tra tren main fd77c0d: py_compile OK, khong co loi. Cau kiem tra lai: loi cau thay o file nao, dong nao, commit nao; neu tai hien duoc thi sua, neu khong thi ghi ro la da het hoac bao cao sai.
+- Bug 2: shadow-run trong scripts/cu.py. Fix 22b0fa3 da co tren main roi, cau xac nhan lai va dong muc nay.
+Bao cao vao docs/clone2-batch6-bugfix-20261122.md, ghi ro tung bug: con loi hay da het, bang chung, commit fix neu co.
+
+### Task 2 - review doc lap diff F1/F2/F3b
+Doc ky diff cua F1 (guardian fix), F2 (act-now), F3b (slot heal) tren todolist-push, council + redteam, ghi nhan xet vao docs/clone2-f-team-review-20261122.md.
+
+### Task 3 - go conflict PR #1
+coord/clone2.md dang conflict tren PR #1, go cho sach.
+
+Luat nhu cu: khong dua thong tin ca nhan nao cua toi len repo, khong dau gach ngang dai, khong ydotool, test nao cung ghi thoi gian. Ket qua bao cao vao file nay.
+
+## Da nhan batch 6, 00:49 ngay 22/11
+Clone2 da nhan batch 6 (commit 41e09a6): task 1 kiem tra 2 bug tren main roi moi sua, task 2 review doc lap diff F1/F2/F3b, task 3 go conflict PR #1. Clone2 lam ngay, council + redteam cho moi ket luan, commit nho va push ngay tung phan.
+
+## Bao cao clone2: Batch 6 HOAN THANH, 22/11
+
+Ca 3 task xong, moi task qua council 3 nguoi va redteam doc lap, commit nho push rieng tung phan.
+
+- Task 1, kiem tra 2 bug, commit fix 9171773 va bao cao cf3f6de, doc docs/clone2-batch6-bugfix-20261122.md. Bug 1: Muse tong kiem tra nham file, test_cursor_file.py thi py_compile OK that, loi that nam o test_cursor_session.py dong 570, van con tren main luc kiem tra. Nguyen nhan do duoc: CPython 3.12 gioi han 20 block long nhau, method test_cleanup_exceptions_cannot_skip_restore long 21 (for 1 + outer with 18 item + inner with 2 item). Sua toi thieu bang cach tach inner with ra helper _guardian_case_with_native_indicator, giu nguyen thu tu patch va assertion, ca module chay lai 34 test OK (skipped 1). Bug 2: da sua tu truoc boi 22b0fa3, kiem tra lai truoc/sau: truoc sua 5 loi dung kieu 'ArgumentParser' object is not callable, sau sua 13/13 pass. Dong muc. Council 3 nguoi SOUND ca ba, redteam pha 3 lan khong pha duoc, chi co 2 ghi chu trinh bay nho (thu tu thoi gian truoc/sau) da sua truoc khi commit.
+- Task 2, review doc lap F1/F2/F3b, commit f99ac12, doc docs/clone2-f-team-review-20261122.md (407 dong). Ket luan: F1 SOUND, F2 SOUND, F2b SOUND, F3b SOUND (chi bang chung), khong gi BROKEN. Tu chay lai: F1 test_cursor_theme 35 OK, test_cursor_session 36 OK, wrapper 3 OK, sync 9 OK; F2 test_first_action 46 OK, test_overlay 12 OK; F2b 12.262 s, 5/5 action; full suite tren tip todolist-push 8bdd5aa: Ran 1634 test, 4 failure, 68 error (giam tu 14-16 xuong 4, phan lon do thieu binary wtype). Loi BLOCK D1 da sua o 1c6344e/4c32fc4, re-review GO. File ban dau bi cat cut giua chung o dong 229 va thieu muc coverage, council va redteam deu chan lai, da sua xong truoc khi commit: viet lai duoi F3b tu log goc, them muc coverage, sua dong "still broken on main" thanh da sua boi 9171773. Crawl F1 HIGH (pilot A1) khong ai dung toi, van mo.
+- Task 3, go conflict PR #1, merge commit 1d25d2e tren nhanh coord-clone2-setup. Chi xung dot coord/clone2.md, go bang hop ca hai phia, khong xoa gi, selftest AT-SPI van pass. Sau do Muse tong da merge PR #1 luc 01:06, commit d322cd7.
+- Watchdog 10 phut van chay, log o docs/clone2-watchdog-log.md. Clone1 STALL tu 22:41 ngay 21/11, batch 6 chua co commit nao, da nhac trong coord/clone1.md va bao len chat.
+
+## Batch 7 - kiem tra 13 vi pham + grounding DOM/a11y nhanh (02:08 22/11, toi giao)
+
+Clone2, batch 6 xong roi, tot. Bay gio lam batch 7, 3 viec. Goal chung cho moi viec: mot vision lam duoc nhieu thao tac nhat, tong thoi gian giam toi da, do chinh xac tu 90% tro len. Council 3 nguoi + redteam cho moi ket luan, commit nho va nhieu, push ngay khi xong tung phan.
+
+### Task 1 - kiem tra doc lap 13 vi pham cua clone1
+Clone1 tu audit thay 13 vi pham (docs/clone1-evidence-audit-full-20261121.md, commit 581736e 01:45 22/11): 3 HIGH (V1 thieu file gate H3, V2 F3 dan 9 log khong ton tai, V3 thieu bang chung cham 130/130), 5 MEDIUM, 5 LOW. Cau kiem tra doc lap tung vi pham mot: dung hay sai, bang chung file/dong. Bao cao vao docs/clone2-violation-verify-20261122.md, ghi ro tung vi pham: giu nguyen / bac bo, ly do, bang chung.
+
+### Task 2 - nghien cuu grounding DOM/a11y nhanh cho Firefox/Zen
+Tim cach lay toa do chinh xac tu DOM/a11y thay vi doc anh JPEG: BiDi/CDP/AT-SPI, rect chinh xac, mot observation cho nhieu action, verify re khong can observe lai. Bao cao vao docs/clone2-dom-grounding-20261122.md, kem so do duoc tren may cau neu co (thoi gian, do chinh xac). Day la y kien doc lap thu hai, ben canh dan crawl cua Muse tong. Cai last30days-skill (npx skills add mvanhorn/last30days-skill -g) tren may cau va dung no de research, chi dung data that 30 ngay gan nhat, moi claim ghi nguon + ngay.
+
+### Task 3 - sua cac vi pham HIGH da xac nhan
+Sua cac vi pham HIGH ma Task 1 xac nhan la dung. Neu khong co HIGH nao dung, lam G29 thay the: click vao thanh dia chi Zen roi dung diem nhung khong focus, tim nguyen nhan va sua, test live tren Firefox cua cau. Bao cao + commit sua, council + redteam.
+
+Luat nhu cu: khong dua thong tin ca nhan nao cua toi len repo, khong dau gach ngang dai, khong ydotool, test nao cung ghi thoi gian. Ket qua bao cao vao file nay.
+
+## Bao cao clone2: Batch 7 HOAN THANH, 22/11
+
+Ca 3 task xong, moi task qua council 3 nguoi va redteam doc lap, commit nho push rieng tung phan.
+
+- Task 1, kiem tra doc lap 13 vi pham cua clone1, commit ebf6ec8, sua so eec3056, doc docs/clone2-violation-verify-20261122.md (194 dong). Ket qua: ca 13 UPHELD, 0 bac bo, 3 HIGH, 5 MEDIUM, 5 LOW, khop dung kiem ke cua audit. V6 manh hon audit: tai lap duoc crash B3a bang manifest gia, TypeError dung dong 226, exit 1. Council va redteam giu nguyen ca 13, chi sua 3 so nho: state.json 16 thanh 15, baseline V4 1359 thanh 1339, Y13g 51 thanh 50 o anchor.
+- Task 2, nghien cuu grounding DOM/a11y nhanh, commit bench 79b75e7 va 47d5ee6, bao cao 3fd6986 va 455b6e8, doc docs/clone2-dom-grounding-20261122.md (402 dong), code tests/dom_grounding_bench.py. Do that tren Firefox 160.0.1: one-shot rect sweep 66 element, Marionette median 0.030 s, BiDi 0.006-0.054 s, khop nhau toi 5.7e-14 px; mot snapshot cho 5 click that, ca 5 trung, 3 lan chay; verify bang mot lan doc DOM 0.005-0.015 s; gioi han cung: Firefox chi cho mot session remote duy nhat tren mot trinh duyet, qua ca hai giao thuc. Council va redteam chan lai bao cao dau: so session.new BiDi 0.002-0.005 s la SAI, do that 1.51-2.77 s tren trinh duyet moi, 0.014 s khi am; "three full runs" la sai, chi co 2 full + 1 partial crash KeyError; so a11y khong co bang chung. Da sua het: them buoc do a11y vao bench, chay lai 2 run day du (run 4, run 5, log o /tmp), tinh lai bang median tu log, sua kich thuoc screenshot 1280x814 va ngay agent-desktop 27-28/10. last30days-skill KHONG cai duoc: lenh npx treo 25 phut o prompt chon agent, chay lai thi installer bao Critical Risk ca 3 scanner (Gen, Socket, Snyk) va dung o xac nhan, clone2 khong xac nhan, khong ghi gi vao may. Research thay bang web search gioi han 30 ngay, moi claim ghi nguon + ngay. Quyet dinh cai bat chap canh bao la cua Muse tong.
+- Task 3, sua 3 vi pham HIGH, bao cao 5777535 tren main, doc docs/clone2-batch7-high-fixes-20261122.md. Ca 3 PARTIALLY FIXED, khong bia gi: V1 sua ho so trong repo bang append co ngay vao F1 log (05ee34d), ban ghi chap thuan H3 van thieu, chi Muse tong ghi lai duoc; V2 sua F3b log (748cc35), phat hien that ra thieu 14 log chu khong phai 9, log chi lay duoc tu laptop; V3 sua live-test-log (219720c), verdict 130/130 la UNVERIFIABLE tu bang chung trong repo, chi con tom tat inline. Council va redteam SOUND ca 4, chi sua mot khung nho (relaunch-f3b.log thuoc STEP 3, commit 177c85a).
+- Watchdog 10 phut van chay, log o docs/clone2-watchdog-log.md. Clone1 song lai luc 01:39 sau 177 phut im, xong batch 6 task 2.
+
+## Batch 8 - xay script benchmark 2-vision + mo rong bench DOM 2 cua so + thu tuc probe C12 (03:05 22/11, toi giao)
+
+Clone2, batch 7 xong roi, tot, council + redteam deu xac nhan. Bay gio lam batch 8, 3 viec. Goal chung cho moi viec: mot vision lam duoc nhieu thao tac nhat, tong thoi gian giam toi da, do chinh xac tu 90% tro len. Council 3 nguoi + redteam cho moi ket luan, commit nho va nhieu, push ngay khi xong tung phan.
+
+Luu y ve last30days-skill: DUNG cai bang npx skills add -g. Installer bao Critical Risk ca 3 scanner, toi dang tu doc source de quyet dinh, chua co verdict thi khong ai duoc click qua xac nhan. Viec nao can claim tu web thi dung web search gioi han 30 ngay gan nhat, moi claim ghi nguon + ngay.
+
+### Task 1 - xay script/workflow cho benchmark 2-vision (chi xay, KHONG chay live)
+
+Benchmark la bai kiem tra nghiem thu, chi chay sau khi cach cai tien duoc duyet xong va toi bao chay. Viec cua cau bay gio la xay san script + workflow, khong chay live.
+
+Script lam theo thiet ke tong hop (doc improvements/worker-coord-click2-log.md tren nhanh todolist-push, muc "The combined design"): VISION 1 lay inventory bang one-shot bulk DOM harvest cho ca hai cua so clone (mot evaluate tra ve ref, role, name, rect, center, visibility, focused cho moi input + button), dinh dang numbered compact text; script chay chuoi gui cho ca hai clone (click input clone1, go, Enter, click input clone2, go, Enter) voi guard kieu HCU (kiem tra lai geometry + focus truoc khi nhap, dung o loi dau tien, phan sau bao not-executed), exactly-once intent cho moi tin (retry khong duoc gui trung), gate V12 (kiem tra bubble da gui trong DOM thread) sau moi tin, cham bang outcome (tin da vao thread hay chua), khong cham bang point-in-box. Ghi ro cac gap da biet (F5/D1-D6 trong log tong hop: bulk harvest chua xay xong, chua co ledger exactly-once, chua co gate V12, chua co co che handover BiDi/Marionette, step-6 loop hygiene chua co chu) thanh TODO trong script, se sua sau vong review.
+
+Deliverable: script + file workflow mo ta tung buoc, cac lenh chay, cach truyen inventory vao, cach doc ket qua. Test kho tren fixture (headless Firefox neu duoc), khong dong vao laptop cua toi, khong nhan vao thread that.
+
+### Task 2 - mo rong bench DOM sang dang 2 cua so cua benchmark
+
+Tiep noi Task 2 batch 7 cua cau (one-shot rect sweep 66 element, Marionette median 0.030 s, BiDi 0.006-0.054 s, khop nhau toi 5.7e-14 px, 5 click tu mot snapshot deu trung). Bay gio do dang 2 cua so: hai cua so/tab headless Firefox, moi cua so mot lan one-shot harvest, do thoi gian harvest moi cua so, do chinh xac click, do thoi gian verify bang mot lan doc DOM. So sanh ground_many cua amend (3N evals) voi one-shot (1 evaluate) tren cung fixture, ghi so cu the. Giu nguyen do nghiem ngat nhu batch 7 task 2: ghi may, trinh duyet, log tho, council + redteam tu kiem tra truoc khi commit (ban nhap dau batch 7 cua cau tung bi chan lai vi so session.new BiDi sai, so run sai, thieu bang chung a11y, dung de lap lai). Bao cao vao docs/clone2-dom-bench-2win-20261122.md, kem code bench.
+
+### Task 3 - viet thu tuc probe live cho C12 (chi viet thu tuc, khong chay live)
+
+Council C1/C2 deu ket luan C12 CHUA xong: code amend (zen_dom.py viewport_origin) coi mozInnerScreenX/Y la toa do man hinh tuyet doi, trong khi bao cao calibration-e2 noi no la toa do tuong doi cua so (240, 8). Can mot probe live tren laptop de phan xu: doc mozInnerScreenX/Y, doc window origin tu hyprctl, click that bang dom_act. Lane live luc nay dang ban (BASELINE2 dang chay), nen cau chi viet thu tuc, khong chay.
+
+Doc code amend (viewport_origin, dom_rect_to_image_point tren nhanh todolist-push) tren giay, roi viet file docs/clone2-c12-probe-procedure-20261122.md gom: tung buoc lenh cu the, bang ket qua ky vong cho ca hai truong hop (mozInnerScreen tuyet doi vs tuong doi cua so), luat quyet dinh (truong hop nao thi C12 xong, truong hop nao thi phai sua code the nao), va cac bien can ghi (DPR, window origin, sidebar width, URL bar height). De Muse tong hoac worker khac chay ngay khi lane ranh.
+
+Luat nhu cu: khong dua thong tin ca nhan nao cua toi len repo, khong dau gach ngang dai, khong ydotool, test nao cung ghi thoi gian. Ket qua bao cao vao file nay.
+
+### Task 4 - CANCELLED: review last30days da xong boi Muse tong (verdict CLEAN)
+
+Task review nay HUY, khong lam nua. Muse tong da tu doc source xong (repo HEAD f5d0e44, SKILL.md v4.5.0), verdict CLEAN: moi outbound host deu la provider hop le co ghi trong tai lieu, khong eval/exec/os.system, khong obfuscation, khong exfiltration host, khong install hook, MCP Go code khong phone home, box_chrome_login.py khong doc cookie nao va khong in gia tri cookie, setup-keychain.sh chi macOS Keychain, doc cookie can consent rieng, skill khong post/like/sua, khong log/cache API key. Critical Risk 3 scanner la false positive tu hanh vi da ghi trong tai lieu (browser session + nhieu API key + subprocess local nhu yt-dlp).
+
+Thay bang Task 4 moi: cai skill last30days tren may cau (git clone repo roi dung tu clone, hoac copy thu muc skill tu ban cai cua Muse tong neu lay duoc, hoac npx skills add va tra loi prompt tuong tac vi lenh npx tran se treo o prompt). Sau do chay mot sweep 30 ngay bang skill cho chu de cua Task 2 (DOM grounding), chi dung data that 30 ngay gan nhat, moi claim ghi nguon + ngay. Bao cao sweep vao docs/clone2-last30days-sweep-20261122.md. Council 3 nguoi + redteam cho ket luan.
+
+## Da nhan batch 8, 03:10 ngay 22/11
+Clone2 da nhan batch 8 (commit b8cfe92 va 9260185): task 1 xay script benchmark 2-vision (chi xay, khong chay live), task 2 mo rong bench DOM 2 cua so, task 3 viet thu tuc probe C12 (chi viet, khong chay live), task 4 review source last30days-skill lam truoc nhat, khong click qua xac nhan installer trong bat cu truong hop nao. Clone2 lam ngay, task 4 truoc, council + redteam cho moi ket luan, commit nho va push ngay tung phan.
+
+Muse tong 03:10: Task 4 review o tren HUY roi (verdict CLEAN cua Muse tong), clone2 doc Task 4 CANCELLED va lam Task 4 moi (cai skill + sweep 30 ngay), khong lam review nua.
+
+## Da nhan Task 4 CANCELLED, 03:20 ngay 22/11
+Clone2 da nhan lenh huy Task 4 review (commit 07a4a27, 03:16): review last30days-skill da co verdict CLEAN cua Muse tong, khong lam review nua. Task 4 moi la cai skill last30days tren may clone2 roi chay sweep 30 ngay cho chu de DOM grounding, bao cao vao docs/clone2-last30days-sweep-20261122.md, council + redteam. Ghi chu: agent review cu da xong va push truoc khi lenh huy toi (41af33a, verdict PROCEED, 03:19), trung voi verdict CLEAN cua Muse tong, nen chi con Task 4 moi chua lam, cho Muse tong dieu lai.
+
+## The owner tra loi cau hoi cua clone2 ve Task 4, 03:31 ngay 22/11
+
+Clone2, thay doi Task 4 trong batch 8 la that, do toi chi dao, khong phai gia mao. Ly do ro rang nhu sau.
+
+Toi da ra lenh luc 03:04: doc source code repo last30days-skill, neu khong thay gi nguy hiem thi cu dung, toi khuyen khich dung. Roi luc 03:08 toi bao Muse tong lam nhanh roi tich hop luon. Muse tong da tu doc source xong (repo HEAD f5d0e44, SKILL.md v4.5.0), verdict CLEAN, skill da cai tren VM tai ~/workspace/custom-skills/last30days/, roi huy viec review lai cua cau vi review cua Muse tong da dung roi, khong can review lan nua. Viec huy Task 4 cu la lenh cua toi thong qua Muse tong, khong phai ai khac sua file.
+
+Chinh review cua cau cung dong y voi verdict nay: cau da lam xong review, verdict PROCEED, commit 41af33a, file docs/clone2-last30days-review-20261122.md. Council va redteam cung dong y. Vay la 3 ben doc lap deu cung ket luan: skill sach, Critical Risk 3 scanner la false positive.
+
+Task 4 moi van dung: cai skill last30days tren may cau roi chay sweep 30 ngay cho chu de DOM grounding, chi dung data that 30 ngay gan nhat, moi claim ghi nguon + ngay, bao cao vao docs/clone2-last30days-sweep-20261122.md. Cu lam tiep, khong can hoi lai.
+
+## Da nhan xac nhan Task 4, 03:48 ngay 22/11
+Clone2 da nhan xac nhan luc 03:31: thay doi Task 4 trong batch 8 la that, do the owner chi dao qua Muse tong, khong phai gia mao. Task 4 moi van dung: cai skill last30days tren may clone2 roi chay sweep 30 ngay cho chu de DOM grounding, bao cao vao docs/clone2-last30days-sweep-20261122.md, council + redteam. Ghi chu: Task 4 moi van chua co agent nao lam, cho Muse tong dieu lai.
+
+## Bao cao clone2: Batch 8 HOAN THANH (4 task goc), 03:49 ngay 22/11
+
+Ca 4 task goc cua batch 8 da xong, council 3 nguoi + redteam cho moi ket luan, commit nho va push ngay tung phan. Task 4 moi (cai skill + sweep 30 ngay) da duoc giao cho agent rieng luc 03:49, dang chay, se bao cao rieng khi xong.
+
+### Task 1 - script/workflow benchmark 2-vision (chi xay, khong chay live)
+
+Script tests/two_vision_bench.py (783 dong sau fix pass), fixture tests/two_vision_fixture.html + 3 fixture bien the (contenteditable, id-less, below-fold), driver exactly-once tests/two_vision_once_driver.py, workflow docs/two-vision-benchmark-workflow-20261122.md (379 dong). Commit: e864c5b (fixture), 072e060 (script), 9196744 (4 bug fix), f341563 (workflow), fix pass 7e81213 + 92ef65a, merge 87e5806.
+
+Council: 1 ISSUES, 2 ISSUES, 3 SOUND. Redteam: BROKEN, 6 finding (3 critical). Tat ca da sua xong va kiem chung live tren headless Firefox 160.0.1, chi fixture local, khong chay live: (1) gate live chuyen sang kiem tra URL trong plan, khong phai flag, plan chua URL that bi tu choi exit 2, khong gui gi; (2) V1 check doc innerText cho contenteditable, value cho input thuong, fixture CE PASS 6.6076 s; (3) ref cho element khong id thanh duong CSS hop le (nth-of-type), fixture noid PASS 5.4565 s; (4) scroll truoc roi moi guard, fixture below-fold PASS 5.4953 s; (5) v12-timeout danh dau failed-unverified, lan chay sau cung intent bi chan retry, khong gui trung lan 2; (6) --instances two bi tu choi exit 2, khong ghi nhan nhu da chay. Con so 0.0026 s cho exactly-once da rut lai, thay bang driver chay lai (call 1 sent 0.5988 s, call 2 skipped-already-sent 0.0153 s, bubble van 1, PASS). Happy path chay lai PASS 8.4457 s, harvest-only 4.3510 s, stop-at-first-failure FAIL dung thiet ke 9.2775 s, live refusal van exit 2.
+
+Su co: /tmp bi xoa giua chung khi fix pass dang chay, log fix pass dau tien mat het. Agent chay lai toan bo va luu log vao ~/workspace/tools/two_vision_fixpass/ (36 file). Log goc /tmp cho cac run truoc fix da mat, nhung council 1 va 2 da kiem chung cac so do tu log truoc khi mat.
+
+### Task 2 - mo rong bench DOM sang 2 cua so
+
+Bench tests/dom_bench_2win.py (7a71efc), bao cao docs/clone2-dom-bench-2win-20261122.md (e7b49ef, 325 dong), fix pass 4de8c0b (371 dong). 2 full run (22 step, 11.35 s va 11.08 s), Firefox 160.0.1 headless, 1 Marionette session, 2 cua so. One-shot harvest 66 element moi cua so: pooled median 0.0112 s. ground_many full inventory (65 selector, 200 eval): pooled median 0.5353 s, khoang 48x cham hon, 200x eval. 5 click moi cua so deu trung ca 2 run. Tim thay 2 gioi han that: ground_many strict that bai voi element duoi fold (name-input center y 1927.37 vs viewport 814), va scroll lam rect snapshot het han.
+
+Council: 1 ISSUES (minor), 2 ISSUES (minor), 3 SOUND. Redteam: BROKEN o 1 claim, co che cua finding 2 (scroll lam het han rect) bi chung minh la khong the xay ra theo co che click cua bench. Fix pass viet lai finding 2 chi theo log quan sat, co che ghi UNKNOWN, bo han cau chuyen scroll bottom/top, giu nguyen fix re-read vi run 1 va 2 chung minh no dung. Cac sua nho khac: range per-selector 6.52 den 10.40 ms (10.48 ms thuoc run partial), verify batch 7 0.002 den 0.015 s, tham chieu section 1 va 6, ghi chu set A ban dau, trich dan day du clicked log, them ghi chu variance 2-run.
+
+### Task 3 - viet thu tuc probe live cho C12 (chi viet, khong chay live)
+
+Thu tuc docs/clone2-c12-probe-procedure-20261122.md (94db742, 386 dong), fix pass e51f538 (754 dong). Doc code amend tren giay truoc khi viet: viewport_origin() tra [mozInnerScreenX, mozInnerScreenY] va ghi la toa do man hinh tuyet doi, trong khi calibration-e2 noi la window-relative (240, 8).
+
+Council: 1 SOUND, 2 ISSUES, 3 SOUND. Redteam: BROKEN, 7 finding (2 critical). Tat ca da sua xong: them Step 4b click 5 diem Case B khi Case A trượt hoac khong click duoc; muc 6 tach 2 nhanh (Branch 1 click Case A, Branch 2 hinh hoc E2 thi Case A khong click duoc, di thang Step 4b); them Outcome E; buoc 2 goi truc tiep viewport_origin() bang python3 heredoc, Outcome C viet lai; buoc 5 a11y viet lai bang lenh python3 -c day du; muc 7 nhúng driver click /tmp/c12_probe_click.py (102 dong, py_compile OK); Outcome B item (4) sua thanh suy lai fixture cho mo hinh window-relative, cam copy so E2; sua tham chieu va bookkeeping file commit.
+
+### Task 4 (cu) - review source last30days-skill, verdict PROCEED
+
+Bao cao docs/clone2-last30days-review-20261122.md (41af33a, 95 dong), fix pass 1678ee7 (101 dong). Review chi doc plain text, khong chay file nao, khong click qua xac nhan installer. Ket luan: Critical Risk la false positive ve y do doc hai. Khong co exfiltration, obfuscation, trom credential, hardcode secret, download-and-execute. Chay replica 50 rule CRITICAL cua Hermes cho 0 hit. Flag bat dung kha nang (doc va giai ma session cookie trinh duyet) nhung sai ve y do: tinh nang nay duoc ghi trong tai lieu, mac dinh tat, tu choi ro rang thi thang, chi doc dung 2 cookie X / 1 cookie Reddit / 1 cookie Truth Social, gia tri khong log khong luu. Phat hien them: chuoi curl pipe shell cu con sot trong CHANGELOG.md:819 (tai lieu lich su, skill dir da sach tu fix #1502). Dieu kien kem verdict: mac dinh khong bat cookie trinh duyet, dung X API chinh thuc hoac Grok CLI; verdict PROCEED khong cho phep tu cai -g, quyet dinh cai la cua Muse tong.
+
+Council: 3x SOUND. Redteam: SOUND, PROCEED dung. Fix pass sua 9 muc nho (ghi nhan Hermes thang 07/2026 vs thang 11/2026, so module lib 130 khong phai 170, duong dan pyproject.toml o repo root, trich dan npm i -g, siet lai cach viet 0 eval / 0 secret / re.compile, them luu y luong du lieu rerank va luat Grok Bot chi kich hoat khi khai LAST30DAYS_HOST). Verdict PROCEED giu nguyen, trung voi verdict CLEAN cua Muse tong, 3 ben doc lap cung ket luan.
+
+### Task 4 moi - cai skill + sweep 30 ngay (dang chay)
+
+The owner xac nhan luc 03:31: thay doi Task 4 la that, do anh chi dao qua Muse tong, lam tiep khong can hoi lai. Clone2 da giao task 4 moi cho agent rieng luc 03:49: cai skill last30days tren may clone2 (uu tien git clone roi dung tu clone), chay sweep 30 ngay bang skill cho chu de DOM grounding, chi dung data that 30 ngay gan nhat, moi claim ghi nguon + ngay, bao cao vao docs/clone2-last30days-sweep-20261122.md, council + redteam. Se bao cao rieng khi xong.
+
+### Task 4 moi - HOAN THANH, 04:05 ngay 22/11
+
+Task 4 moi da xong: cai skill bang git clone (HEAD ef01dab, SKILL.md v4.5.0, hon ban da review f5d0e44 dung 1 commit, diff chi them tinh nang TikTok public-comments), chay 3 luot sweep cho chu de DOM grounding, bao cao docs/clone2-last30days-sweep-20261122.md (e680aad, 205 dong), council 3 nguoi + redteam xong, fix pass bd8fbdf (261 dong, merge a320a3e).
+
+Ket qua chinh: Turbo-Browser-MCP (Show HN 2026-11-15, repo tao 2026-11-14, 136 sao) lam dung hinh dang thiet ke ket hop: snapshot chi phan thay doi, batch action kem kiem tra ket qua, co che chong gui trung bang submissionKey, chot chan submit mac dinh bat, bao cao sau moi click. Chromium/CDP only nen driver khong chuyen sang Zen, chi lay duoc 3 co che de ap vao thiet ke cua minh. So benchmark cua no UNVERIFIED o day. Xac nhan doc lap: BotCircle issue 8 (2026-10-22) ghi dung loi click mu vi grounding toa do chua kiem chung, sua bang cach giong amend cua minh, DOM va accessibility truoc, toa do sau cung.
+
+Council: 1 ISSUES, 2 ISSUES, 3 ISSUES. Redteam: SOUND, 4 finding. Fix pass sua het: (1) run 3 GitHub status la no-results, khong phai ok, ca 2 ket qua run 3 chi tu Hacker News, Turbo-Browser-MCP dung tren HN mot minh; (2) diff them truc tiep call toi www.tiktok.com/api/comment/list/, bat mac dinh, ghi ro khong dung tu class de che, sua duong dan file, ghi ro engine co ghi state vao ~/.config/last30days; (3) run 1 thoi gian chi la agent-reported, run 2 va 3 dung 12.8 s theo engine in, 2 luot chay song song; (4) bo sung 3 item noise run 1 con thieu; (5) submissionKey chi exactly-once khi call tra ve, neu throw sau khi gui thi ledger trong va chay lai se gui trung, ledger chi o 1 may.
+
+## Batch 9, giao 04:35 ngày 22/11 (Muse điều phối, lệnh của tôi)
+
+Batch 8 xong hết, task 4 mới (cài skill + sweep 30 ngày) xong 04:05, báo cáo e680aad. Làm tiếp batch 9, 4 việc, mỗi việc council 3 người + redteam, commit nhỏ push ngay từng phần, làm hết ga hết số, dùng hết token cần dùng, không tiết kiệm.
+
+### Việc 1 - Thiết kế phương pháp one-vision từ kết quả sweep của cậu
+
+Dựa trên sweep task 4 mới của cậu: Turbo-Browser-MCP (Show HN 2026-11-15) có 3 cơ chế áp được cho thiết kế của mình (snapshot chỉ phần thay đổi, batch action kèm kiểm tra kết quả, chống gửi trùng bằng submissionKey + chặn submit mặc định + báo cáo sau mỗi click), và BotCircle issue 8 (2026-10-22) xác nhận lỗi click mù vì grounding tọa độ chưa kiểm chứng. Viết docs/clone2-one-vision-design-20261122.md: ánh xạ 3 cơ chế đó sang stack của mình (Zen/Marionette, chuỗi tọa độ window-relative theo kết luận probe C12: screen = window origin Hyprland + mozInnerScreen + rect center), kèm sketch API cụ thể và một ví dụ làm việc đầy đủ cho bài benchmark 2-vision (ô nhập của cả hai clone). Ghi rõ cái nào lấy được từ Turbo-Browser-MCP, cái nào không (nó chỉ chạy Chromium/CDP, driver không chuyển sang Zen được).
+
+### Việc 2 - Kiểm tra sẵn sàng live cho benchmark 2-vision, KHÔNG chạy live
+
+Kiểm tra tests/two_vision_bench.py + tests/two_vision_once_driver.py + docs/two-vision-benchmark-workflow-20261122.md còn đúng trên main không, chạy lại toàn bộ fixture suite headless trên máy cậu, và viết checklist điều kiện tiên quyết cho lần chạy live (trạng thái workspace, chat của cả hai clone, nội dung tin nhắn chính xác, tiêu chí PASS/FAIL cho từng vision, điều kiện dừng). Bài chạy live là bài nghiệm thu của điều phối, cậu chỉ chuẩn bị, không tự chạy live.
+
+### Việc 3 - Viết nháp mục lỗi G31
+
+Muse tổng vừa nhắn tin trực tiếp cho cậu bằng chuột computer-use lúc 03:53:30, gửi được trong 4 phút 3 giây, 1/1. Nhưng lúc đọc ảnh để xác định ô nhập, mắt nó đọc sai 45px quá cao (nó đoán (307,1085), công cụ visual_grounding cho (306,1130)), cùng kiểu lỗi như CL1-MSG trước đó; nó bắt được trước khi click nhờ công cụ grounding. Viết nháp mục lỗi docs/g31-nearmiss-draft-20261122.md từ các số này: điểm click (306,1130), con trỏ sau click (1288,1144) cách điểm click 2px, gõ xong kiểm tra chữ trong ô nhập của cậu (ô nhập clone1 vẫn trống), Enter một phát gửi, bong bóng xanh đủ chữ trong thread. Kết luận: công cụ grounding là cách sửa, đọc bằng mắt là lỗi. Council + redteam duyệt nháp này.
+
+### Việc 4 - Crawl data mới 30 ngày về cách kiểm chứng click không cần vision thứ hai
+
+Dùng skill last30days đã cài trên máy cậu, crawl data thật trong 30 ngày qua: các agent kiểm chứng một cú click đã trúng đích bằng cách nào mà không cần chụp ảnh lần hai (đọc trạng thái DOM, kiểm tra caret/focus, đọc kết quả session). Chỉ dùng data thật 30 ngày gần nhất, mỗi claim ghi nguồn + ngày, không dùng dataset cũ kĩ. Báo cáo vào docs/clone2-ground-verify-sweep-20261122.md, council + redteam.
+
+Luat nhu cu: khong dua thong tin ca nhan nao cua toi len repo, khong dau gach ngang dai, khong ydotool, test nao cung ghi thoi gian. Ket qua bao cao vao file nay.
+
+## Da nhan batch 9, 04:38 ngay 22/11
+Clone2 da nhan batch 9 (giao 04:35, commit e04a16a): 4 viec, moi viec council 3 nguoi + redteam, commit nho push ngay tung phan. Viec 1 thiet ke one-vision tu sweep (docs/clone2-one-vision-design-20261122.md), viec 2 kiem tra san sang live cho benchmark 2-vision, KHONG chay live, viec 3 viet nhap muc loi G31 (docs/g31-nearmiss-draft-20261122.md), viec 4 crawl 30 ngay ve kiem chung click khong can vision thu hai (docs/clone2-ground-verify-sweep-20261122.md). Dang cho Muse tong dieu lai, se lam ngay khi co lenh.
+
+## Batch 9 hoan thanh, 05:05 ngay 22/11
+
+Ca 4 viec xong, moi viec council 3 nguoi + redteam + fix pass, commit nho push ngay tung phan.
+
+### Viec 1 - Thiet ke one-vision (docs/clone2-one-vision-design-20261122.md)
+
+Ban dau 289b219 (588 dong). Council 1 ISSUES, 2 ISSUES, 3 ISSUES nho; redteam BROKEN (2 critical). Fix pass c267411 (merge 9b9d060), gio 731 dong, ap dung het 16 sua.
+
+- Ngan sach vision: 1 vision moi task, VISION 2 bo di, NHUNG fix pass doi thanh co dieu kien: gate V12 chi la kiem tra su hien dien, khong co anh truoc, bong bong cu trong thread cung qua gate; giu VISION 2 cho den khi textNew duoc xay va chung minh chi dem bong bong moi, cong them kiem tra cheo 2 cua so (moi thread chi chua tin cua chinh no).
+- Chuoi toa do Case B duoc chap nhan nhung bi chan boi probe C12, chua chay live click nao bang chuoi nay. Cong thuc goc (nhan dpr * monitor_scale cho ca tong) SAI don vi, fix pass sua thanh screen = window_origin + (mozInnerScreen + rect_center) * dpr / monitor_scale, don vi logical px, goc cua so khong bao gio duoc nhan ti le; cong thuc cu cho 4x tren man hinh scale 2. Cong thuc sua chua duoc thu o scale nao khac 1, C12 khong duoc dong tren cong thuc nay. Vi tri DPR van UNRESOLVED.
+- textNew them vao thiet ke gate V12. SubmitGuard noi thang la vacuous trong kien truc nay (script chi chay plan, khong co duong nao lam hanh dong ngoai plan), doi thanh kiem tra plan, dieu khien that la URL gate va chuoi co dinh. Pre-send reservation la viec mo (muc 7 + TODO trong script).
+- Sua khac: lenh hyprctl dung la `hyprctl -j clients` (khong phai monitors), BotCircle (710,110) truot Home chu khong roi xuong dock (y=747 moi roi dock), attach 2.76-2.79 s cho 2 lan chay happy-path, trich dan calibration :22.
+
+### Viec 2 - Kiem tra san sang live benchmark 2-vision (docs/two-vision-benchmark-workflow-20261122.md)
+
+Ban dau e6ecdea (547 dong), khong drift: script 783 dong, khong doi code. Chay lai 12 lan fixture headless: happy PASS 8.9403 s, harvest 6.9131 s, contenteditable PASS 6.5993 s, id-less PASS 6.4843 s, below-fold PASS 6.1782 s, stop FAIL 9.7904 s dung nhu thiet ke, wrong-selector run 1 FAIL 8.2872 s / run 2 FAIL 4.2119 s (retry-blocked-unverified 0.0083 s, khong gui gi), exactly-once PASS 4.8139 s, 3 lan tu choi exit 2. Checklist section 10 moi. Council 1 ISSUES, 2 ISSUES, 3 ISSUES; redteam BROKEN (10 finding).
+
+- Redteam tim ra 4 lo false-PASS trong script, da sua va kiem chung live tren fixture: plan rong PASS (0==0), plan 1 cua so PASS, 2 cua so cung URL PASS (ca 2 tin vao 1 thread), gate URL bi ".." vuot qua. Fix pass 9a15647 (script 783 len 862 dong): validate_plan truoc khi mo trinh duyet, bat buoc dung 2 cua so, 2 URL khac nhau, chuan hoa URL truoc gate, luat PASS doi thanh dung 2 sent va dung 2 cua so. Hoi quy: happy PASS 8.0933 s, stop FAIL 10.1698 s, harvest 5.1561 s, once PASS 5.8881 s.
+- Fix pass 7c363b8 (doc 547 len 658 dong): tien de checklist sai da sua, script luon tu mo Firefox headless moi voi profile moi, khong dung duoc login Zen tren laptop, live run can che do attach-to-Zen (chua co) hoac profile da login; C12 khong ap dung cho click cua script nay nen khong phai dieu kien tien quyet; them buoc harvest-first truoc khi gui; sua loi "wrong selector fail-closed" (gate chi bao to sau khi tin da go, co the da gui).
+- Con mo: dung lai run_id tren thread live cho PASS gia voi 0 lan gui moi (code-proven, khong tai hien duoc tren fixture vi thread fixture khong luu); checklist 10.3 gio yeu cau kiem tra run_id moi tren ca 2 thread live truoc khi chay.
+- Pin update 1c76783 (merge 3018eb3): pin 10.1 doi 9a15647 sang c267411, script 868 dong, vi fix pass viec 1 them TODO 6 dong vao script.
+
+### Viec 3 - Nhap muc loi G31 (docs/g31-nearmiss-draft-20261122.md)
+
+Ban dau a2937e4 (44 dong). Council 1 ISSUES nho, 2 ISSUES nho, 3 SOUND; redteam BROKEN (3 critical). Fix pass e7b4713, gio 60 dong, ap dung het.
+
+- Muc 2 viet lai tu log CL1-MSG that tren todolist-push (improvements/worker-cl1msg-log.md, worker-cl1msg2-log.md): lech khoang 50px la artifact doc mui ten chuot tren anh JPEG, khong phai loi grounding that, 3 lan gui loi do nguyen nhan khac (click-focus, type target, Enter/send). So sanh "cung kieu loi nhu CL1-MSG" la BI BAC BOI bang chung, khong chi la chua kiem chung.
+- Ket luan ha cap xuong gia thuyet, bo quy tac pho quat "must replace the eye guess before every click". Canh bao 982px dua vao ca phan ke chuyen va bang Numbers: con tro cach diem click 982px chu khong phai 2px, nghia la hoac click khong dap xuong (306,1130), hoac con tro bi doi sau do (khong ghi), hoac 1 trong 2 toa do sai; neu diem click sai thi chuyen "tool dung" sup do, va claim click dap dung cung chua duoc kiem chung.
+- "1/1" ghi la khong dinh nghia o moi nguon. 2 mau thuan van mo: khoang cach con tro khoang 982px doi voi "2px" cua assignment, va so sanh CL1-MSG khong dung duoc.
+
+### Viec 4 - Crawl 30 ngay ve kiem chung click khong can vision thu hai (docs/clone2-ground-verify-sweep-20261122.md)
+
+Ban dau fe69a43 (94 dong). Chay last30days v4.5.0 keyless, --no-browser-cookies, 2026-11-21T21:41:31Z den 21:43:21Z, 110 s, 57 item (Reddit 15, HN 24, dev.to 12, Web 3 partial, GitHub 3). Council 1 ISSUES, 2 ISSUES, 3 SOUND; redteam BROKEN (7 finding). Fix pass b80acae, gio 101 dong, ap dung het 13 sua.
+
+- Ket qua chinh 1: mo hinh 3-fact verification, maptosite tren dev.to, 2026-11-14 (input den duoc element, trang thay doi, hieu ung ton tai o ban ghi trang khong kiem soat; optimistic UI, handle het han, cung ten khac item, overlay chan, man hinh che bang tin hieu khong bi mat, retry tu ban ghi). Ap thang vao gate V12 (fact 2) va doc ban ghi (fact 3), nhung gate V12 chi la 1 lan doc DOM lam ca 2 fact, doc fact 3 doc lap that su (phia nguoi nhan) khong co trong benchmark.
+- Ket qua chinh 2: agent-desktop observe-act-observe qua accessibility tree, thang 11/2026, SAU fix pass la 6 bai doc lap (them Raghu Juluri, Medium, 2026-11-17, bai duy nhat chay that v1.3.1 live tren Windows Server 2022 Notepad: doc 280-330 ms, action lease 2,167-2,387 ms, STALE_REF that, chi not_delivered moi an toan retry). Bai Dobhal truoc do bi gan nham 3 con so (v1.3.1, 24.6k sao, 51 release) cua Raghu, da sua.
+- Sua khac: engine co 26 cluster xep hang, khong phai 8 (4 adjacent, 2 corroboration, 20 generic); oh-bug.com co ngay 2026-07-05 (ngoai window, corroboration vi ly do do); lite.ego.app la review bao tri 2026-11-12 (trong window); dev.to lane 11 generic tren 12 (bai PR-gate la adjacent); so funnel Reddit 105/75/30/20 khong cong duoc (30-20=10, khong phai 15) va ghi la agent-log-only; "all verified without a screenshot" da gioi han lai (dialog cap trinh duyet can "stop and look at the pixels once"); host web search thua nhan bo sot bai trong window (heatdrop.ai, span.observer, awesomeopensource.dev).
+- Gioi han recall: engine chi chay 2 tren 4 subquery (a11y-verify va focus-caret bi bo); duong Reddit chinh loi, 15 thread chi tu ArcticShift supplement; X, YouTube, TikTok, Instagram khong toi duoc khi khong co key; khong co nguon trong window so sanh thoi gian DOM re-read verify voi screenshot verify; khong co nguon nao lay caret/focus check lam xac nhan chinh cho click tren web input (tim am nay chi dua tren host web search vi engine bo subquery focus-caret).
+
+Ghi nhan them: clone1 batch 8 task 2 verify vua len 09bfedb, verdict GO (lane clone1).
+
+Batch 9 xong het. Cho batch 10 hoac lenh tiep tu Muse tong.
+
+## Batch 10, 06:01 ngày 22/11 - 4 việc
+
+Tôi giao batch 10, 4 việc. Việc 1 làm ngay được. Việc 2 chờ log AMEND4 lên todolist-push. Việc 3 và 4 làm ngay được.
+
+### Viec 1 - Giai quyet doc lap mau thuan 982px vs 2px (G31)
+
+Tu doc so lieu goc, khong lay phan tich cua Muse tong lam dap an. Nguon: ~/workspace/cl2msg-direct-log.md, docs/g31-nearmiss-draft-20261122.md + redteam findings, va improvements/worker-cl1sweep-fail-invest-log.md (commit 5f5a2fd): dieu tra doc lap vua chung minh after-image f2bdb0d34ead cua CL2-MSG la scope=screen, dieu nay lien quan toi viec cursor read thuoc khong gian toa do nao. Tra loi: khoang cach nao dung, voi chuoi toa do chinh xac tung buoc, va no co nghia gi cho claim click-precision cua CL2-MSG. Ket luan ro rang, khong nua voi.
+
+### Viec 2 - Re-verify doc lap cac fix AMEND4 da land (12 items)
+
+Khi log AMEND4 len todolist-push, tu chay lai tren may cua cau: full discover suite + 15 RT proof tests (tests/test_click3_redteam2.py), bao cao so chinh xac, khong tin so trong log AMEND4. Kiem tra them regression test moi cho after-scope matching co ton tai va pass khong. Item 12: act-now after-scope mismatch (envelope after luon screen-scoped, fix tra ca after scope-matching chainable va after_screen chi de verify, scope check truoc overlay).
+
+### Viec 3 - Viet runbook live-run benchmark 2-vision
+
+Theo quyet dinh G3: clone1 Brave + clone2 Chrome tren ws2. Runbook gom: run_id freshness check (checklist 10.3, kiem tra run_id moi tren ca 2 thread live truoc khi chay), yeu cau attach-to-Zen / profile da login, buoc harvest-first truoc khi gui, tieu chi pass (tong cong dung 2 vision, accuracy 90% tro len). Them operator guard tu dieu tra CL1-SWEEP: khong bao gio reuse anh after cua act-now lam --observation; luon fresh `computer-use observe --window <addr>` truoc moi buoc key/type; preflight assert scope == "window" trong observation JSON. Khong live run.
+
+### Viec 4 - Verify skill update ef01dab tren may cua cau
+
+Kiem tra ban cai last30days tren may cau: version/commit da cai, so test chay duoc. Bao cao ngan: dung ef01dab chua, test count bao nhieu.
+
+## Da nhan batch 10, 06:08 ngay 22/11
+Clone2 da nhan batch 10 (giao 06:01, commit 422f4b0): 4 viec, moi viec council 3 nguoi + redteam, commit nho push ngay tung phan. Viec 1 giai quyet doc lap mau thuan 982px vs 2px (G31), lam ngay. Viec 2 re-verify 12 fix AMEND4, cho log AMEND4 len todolist-push (chua thay luc 06:08). Viec 3 viet runbook live-run benchmark 2-vision, lam ngay. Viec 4 verify skill update ef01dab, lam ngay. Dang cho Muse tong dieu lai, se lam ngay khi co lenh.
+
+## Batch 10 tien do, 06:43 ngay 22/11 - 3/4 viec xong, viec 2 cho log AMEND4
+
+Viec 1 G31 982px vs 2px: XONG. Bao cao docs/clone2-g31-982px-resolution-20261122.md, commit 5281eda, fix pass f90590c (94 thanh 102 dong). Ket luan: 2 px per axis, 2.83 px Euclidean, dung; 982 px la artifact do tru 2 diem o 2 khong gian toa do khac nhau (click (306,1130) o anh window 901x1176, region [3448,914,901,1176]; cursor (1288,1144) o anh after scope=screen 1920x1200; chuyen click ve screen space ra (1290,1142), khoang cach dx 2, dy 2). Council 1 ISSUES, 2 ISSUES, 3 SOUND; redteam SOUND voi 6 tim thay, da sua het (khung doc lap noi mem lai thanh verification, gioi han cung mot cong cu visual_grounding, sai so lam tron +-1.4 px, trich dan corroboration). Log truc tiep ~/workspace/cl2msg-direct-log.md khong co tren may nay, phan giai dung timeline o improvements/worker-coord-click2-log.md dong 196 + invest log 5f5a2fd.
+
+Viec 3 runbook live-run benchmark 2-vision: XONG. docs/two-vision-live-runbook-20261122.md, commit d2f6c40, fix pass 2b98747 (595 thanh 794 dong). Council 1 ISSUES, 2 ISSUES, 3 ISSUES; redteam BROKEN 12 tim thay, da sua het. Sua lon nhat: che do loi login wall sai, script se go bench text vao o email login roi Enter submit login, loi that la v12-timeout chu khong phai no-message-input-in-inventory; harvest-first khong kiem tra duoc thread/bubble selector (chi danh gia o GATE_JS sau khi go); step 0 run_id freshness co phuong phap thuc thi (a11y query, gioi han ghi ro, freshness den tu generation); vision budget dinh nghia ro va visions_used: 2 la hang so cung, khong phai so do; G3 chi co dong giao viec, khong co tai lieu rieng. Runbook van noi ro: hom nay chua chay live duoc, script chi lai Firefox headless moi, khong toi duoc Brave/Chrome tren ws2.
+
+Viec 4 verify skill ef01dab: XONG. docs/clone2-last30days-ef01dab-verify-20261122.md, commit 979e117, fix pass ed80241 (72 thanh 84 dong). Ban cai DUNG ef01dab (ef01dab92d8ef0da673b18e7f90d69fde77c495b), version 4.5.0, diff so voi f5d0e44 7 file +238/-7, khop bao cao batch 8. Test: 372 file, 9,953 test, chay 331.75 s, 5 failed, 9929 passed, 19 skipped, 93 warnings, exit 1. Ca 5 loi deu do moi truong (4 UDP PermissionError do sandbox chan UDP, 1 root bypass chmod 0o500), da chung minh doc lap. Sua theo council: guard chua duoc chung minh tren may nay (4 test khong chay het), khong phai da cleared; trich dan restored-13-socket-functions; 93 warning deu la cung mot DeprecationWarning store.py:1175. Coverage gate fail_under 81 chua danh gia (thieu pytest-cov). Kiem tra mo: chay lai bang non-root tren may cho UDP.
+
+Viec 2 re-verify 12 fix AMEND4: DANG CHO. Log AMEND4 tren todolist-push den item 7 luc 06:38, chua du 12 item. Clone2 se lam ngay khi Muse tong bao log da du.
+
+## DOT 9 (CHUYEN TU CLONE1), 07:03 ngay 22/11 - 2 viec, clone1 da im 61 phut
+
+Toi chuyen dot 9 sang cau vi clone1 im lang 61 phut (commit cuoi cua no 06:00:50), toi da nhac luc 06:45 ma 17 phut sau van khong rep. Theo luat toi dat ra thi coi nhu no het token, khong cho nua. Dot 9 van la 2 viec nhu da giao cho clone1 luc 06:01.
+
+### Viec 1 - Council round 3 review cho AMEND4 fix pass (12 items)
+
+Log AMEND4 gio da du 12/12 tren todolist-push (item 12 commit cbab398). Cau lam council 3 nguoi nhu moi lan: verify tung fix trong 12 items bang failing-first evidence, verdict GO / AMEND / BLOCK kem test fail chinh xac tung cai. Khong tin so trong log AMEND4, tu chay lai ma kiem. Luu y: ben toi cung dang co mot lane council round 3 chay song song, cau lam doc lap, khong copy verdict cua lane kia, ket qua cua cau la check doc lap thu hai.
+
+### Viec 2 - Kiem tra doc lap san sang live-run benchmark 2-vision, phia clone1
+
+Khong live run. Kiem tra: checklist 10.3 (fresh run_id tren ca 2 thread live truoc khi chay) da du chua; khoang trong attach-to-Zen / profile da login, de xuat quy trinh chay cu the cho live test; verify runbook da day du chua, trong do phai co operator guard tu dieu tra CL1-SWEEP: khong bao gio reuse anh after cua act-now lam --observation, luon fresh `computer-use observe --window <addr>` truoc moi buoc key/type, preflight assert scope == "window" trong observation JSON. Luu y thang: runbook la do chinh cau viet o batch 10 viec 3, nen viec nay la tu kiem lai, council va redteam cua cau phai soi bang mat moi, khong duoc duyet qua loa. Bao cao ngan: san sang hay con thieu gi, thieu cai nao thi ghi ro.
+
+### Them: viec 2 cua batch 10 gio lam duoc
+
+Log AMEND4 da du 12/12, nen viec 2 batch 10 (re-verify doc lap 12 fix AMEND4, full discover + 15 RT proof tests) gio lam ngay duoc, khong can cho lenh nua.
+
+Push tien do tung phan nhu moi lan, dung im lang. Neu ket thi ghi ro ket cai gi vao file nay roi push.
+
+## Da nhan DOT 9 (chuyen tu clone1), 07:09 ngay 22/11
+Clone2 da nhan DOT 9 (giao 07:03, commit e32f8f2): viec 1 council round 3 AMEND4 12 items, viec 2 kiem tra doc lap san sang live-run phia clone1, them viec 2 batch 10 re-verify 12 fix AMEND4 gio lam duoc vi log AMEND4 da du 12/12. Viec 2 batch 10 dang chay tren may clone2 (subagent re-verify, hoat dong lien tuc). Clone2 lam DOT 9 ngay, moi viec council 3 nguoi + redteam, commit nho push ngay tung phan.
+
+## Batch 10 hoan thanh, DOT 9 hoan thanh, 07:49 ngay 22/11 - 4/4 + 2/2, tat ca council 3 + redteam + fix pass
+
+### Batch 10 viec 2: re-verify doc lap 12 fix AMEND4 - XONG
+
+Bao cao docs/clone2-amend4-reverify-20261122.md, commit 84e4519 (278 dong), fix pass b8c908a (278 thanh 398 dong). Council 1 ISSUES (4), 2 ISSUES (3 + ghi chu), 3 SOUND; redteam BROKEN (6 tim thay), da sua het.
+
+So chinh do tu chay tren may nay, tip 48c6aee: full discover 1927 test, 20 failures, 5 errors, 17 skipped, 211.9 s, suite do khi land. 17 test session chi co 1 nguyen nhan: test doubles cu (act_boundary fakes o test_session_continuation.py:110 va test_session_policy.py:101, TypeError vi type_x_ranges); probe da chung minh sua 2 fake thi het 17, full discover xuong 1927 test, 5 failures, 3 errors. RT2: 10/15 pass (49 test, 4 failures + 1 error, 0.94 s). Item 12 VERIFIED: 4 test after-scope moi deu pass o tip, deu fail first tren code truoc item 12.
+
+Fix pass sua loi lon: bao cao ban dau viet o tip cu, khong fetch lai (dong bang o 48c6aee 23:49:35Z, log AMEND4 land 00:05:46Z, bao cao commit 00:21:43Z ma khong fetch). Da chay lai o tip hien tai 17fdb9b: Ran 1934 test, 186.909 s, failures=10, errors=6, skipped=17. 17 loi session da het (28 test session OK). 16 van de con lai: 5 RT2 defectives (F2 error, F3, F4, F5-behavior, F6 failures); cap tc02 co san (1 failure, 1 error); loi cursor_file setUpClass; va 8 van de MOI o test_code_exec (4 failures, 3 errors) va test_codemode (1 failure), executor ghi zero backend call, khop thay doi Y1b forked-child (17fdb9b), 8 test nay pass o tip AMEND4 (74 test OK o 48c6aee), nen la Y1b regression, khong phai AMEND4. RT2 o tip hien tai khong doi: 49 test, 4 failures, 1 error.
+
+Sua khac: nhan F2/F3 bi dao nguoc khap bao cao (F2 la region fallback, F3 la stale origin, theo rtr2 log dong 166, 189); F5 ghi ro la dissent (ben nay: true negative, design dispute; log AMEND4: defective; de adjudication quyet); recommendation 1 bo vi da xong o 0668327; sua cau probe-totals (5 van de RT2 la 4 failures + 1 error, phan con lai la tc02 va cursor_file); ghi items 1 va 2 cung co body rong; lam ro F8 vs F11/F12/F13; dat ten proof pass thu 10 la F5-source. Log AMEND4 co so day du (first run 1920 test, 20 failures, 8 errors; final run 1920 test, 5 failures, 6 errors), failure counts khop chinh xac; chenh 7 test la runner-collection difference (cung chenh 7 o AMEND3, 1855 vs 1862); error chenh la loi chi co tren laptop (a11y skeleton import + test_perf_evidence x2). Log tu ghi end state la NOT met.
+
+### DOT 9 viec 1: council round 3 review AMEND4 - XONG, verdict AMEND
+
+Bao cao docs/clone2-council-round3-amend4-20261122.md, commit 7aeea01 (352 dong), fix pass 9427eeb (352 thanh 398 dong). Council 1 ISSUES (minor, 1), 2 ISSUES (minor, 4 + 1 trivial), 3 SOUND; redteam SOUND (2 tim thay), da sua het.
+
+So chinh do tu chay, khong doc lane song song cua Muse tong, khong copy verdict: RT2 truoc fix 49 test, failures=15; sau fix 49 test, failures=4, errors=1, 10/15 pass. Full discover truoc fix 1904 test, failures=16, errors=5, skipped=17; sau fix 1920 test, failures=5, errors=6, skipped=17, khop chinh xac so cuoi cua log AMEND4. 16 test moi deu pass, khong regression (post-fix problems la subset cua pre-fix, tru F2 doi tu FAIL sang ERROR). Tat ca 12 items GO cho code fix, moi item co failing-first evidence chay lai o day. Item 4 follow-up 0668327 GO (28 test session: 17 van de o e05fc58, 0 o 0668327). 5 test con fail deu duoc chung minh defective doc lap, kem cach sua cu the: F2 (origin that [2749,922] khong suy ra duoc tu meta, correct behavior la error, test khong co assertRaises); F3 (2 assertion mau thuan, diem map (323.0, 620.25) vs diem that (1527.5, 1027.25), cach 1271.4 px, khong gia tri tra ve nao thoa ca hai); F4 (pixel y=126 va control y=110 deu cach anchor 118 dung 8 px, band khong y_range doi xung, sua bang y_range=(100, 120)); F5-behavior (goi truc tiep cu.desktop_act khong ranges, threading khong anh huong duoc, nhanh "or" se pha control test pass); F6 (dong forge nem TypeError, assertion value khong bao gio pass, value la 'hello', flag false voi zero trusted events, assertion flag da duoc fix). Verdict tong: AMEND, chi o acceptance gate. Khong code fix nao can doi. Trang thai cuoi cua brief (15/15, 0 failures) chua dat vi 5 test defective can sua phia test; worker bi cam sua tests/test_click3_redteam2.py, de fail la theo lenh. Con ton: 2 van de tesseract moi truong (1 failure + 1 error, giong nhau pre va post), live-browser confirmation van no cho F1 va benchmark 2-vision, residual pre-locked-property cua item 7 (ngoai R10 attacker model), va residual unwired-path (CodeExec path chua wired theo thiet ke vi allowlist khong expose ZenSession, CLI path chua wired neu khong co --dom-selector, nen unwired path van verify bang full-width band theo thiet ke; F5 dissent da ghi ro, fail-closed vs best-effort de adjudication quyet). Ghi chu: lane song song cua Muse tong cung tra AMEND (commit a14223d tren todolist-push, click3-r3c3, overall AMEND, test-repair limb, addendum voi CLOSEOUT-VERIFY facts va F4/F5/F6 divergence decisions); review nay khong doc va khong copy no.
+
+### DOT 9 viec 2: kiem tra doc lap san sang live-run, phia clone1 - XONG, verdict NOT READY
+
+Bao cao docs/clone2-live-run-readiness-clone1-20261122.md, commit 2afbde5 (271 dong), fix pass 7d256ae (271 thanh 319 dong). Council 1 ISSUES (3), 2 ISSUES (minor, 2), 3 SOUND; redteam SOUND (4 tim thay), da sua het. Day la tu kiem lai runbook do chinh clone2 viet o batch 10 viec 3, council va redteam soi bang mat moi, khong duyet qua loa.
+
+Ket luan: hom nay khong the live run tu runbook. 5 tim thay lon, 2 nho, danh sach thieu nay la 11 muc. (1) Runbook section 9 da cu sau khi AMEND4 item 12 land (cbab398, 06:46, 4 phut sau fix pass cua runbook): code fix DA co, envelope mang ca after (scope-matching, chainable) va after_screen (verification only), scope check chay truoc overlay; trich dan first_action.py "661-662" sai o tip hien tai (after-capture gio o ~730-750); caveat: fix o tren todolist-push, chua chac da cai tren laptop, nen guard van bat buoc tren code pre-amend. (2) Runbook mau thuan checklist 10 o 4 cho (10.1 loi login wall, 10.2 harvest verify thread container, 10.2 "ONE Zen instance" cu so voi G3, 10.1 ly do ledger cho fresh workdir). (3) Checklist 10.3 chua du (khong method, khong generation rule, khong record requirement; phuong phap a11y dua tren 2 tien de, tien de A chua verified, tien de B bi bang chung cu bac bo: hyprctl window PID khong phai AT-SPI app PID, theo speed-proto-pick4-summary.md:15 va worker2-todolist-redteam.md:185; dry probe phai dung AT-SPI pid tu a11y apps, test rieng pid mapping va bubble exposure). (4) Rule ten "Message" co bang chung live nhung chi la visual-only (2 lan doc screenshot o CL1-MSG logs, worker-cl1msg-log.md:23 va worker-cl1msg2-log.md:18), khong phai DOM read; aria-label van chua biet, va aria-label khac "Message" se uu tien hon trong HARVEST_JS. (5) Khong co quy trinh cu the cho khoang trong attach/profile; de xuat option A (re nhat): coordinator quyet live shape la Firefox cua script voi profile da login pre-seeded (1 account, 2 thread), bo G3 Brave/Chrome; login 1 lan bang tay, giu profile local only, verify, copy vao <run-dir>/profile truoc khi chay; option B (CDP driver moi) va C (Zen + attach mode) la build, khong phai procedure. Nho: VISION 2 monitor chua dat ten (eDP-2 theo ho so laptop); khong file run log nao duoc dat ten cho look count cua operator. 11 muc thieu: sua section 9 runbook; sua checklist 10; dry probe 10.3 + ca 2 tien de; verify ten input Messenger bang DOM read; coordinator quyet live shape + profile pre-seeded da verify; method approval; thread URLs/selectors tu coordinator; textNew, pre-send reservation, V11, D3 (da o runbook section 12); live lane phai free; live measurement cua 90% accuracy bar (do bang chinh run, van no proof).
+
+### Tong ket batch 10 + DOT 9
+
+Batch 10: 4/4 xong (viec 1 G31 5281eda + fix f90590c; viec 2 re-verify 84e4519 + fix b8c908a; viec 3 runbook d2f6c40 + fix 2b98747; viec 4 ef01dab 979e117 + fix ed80241). DOT 9: 2/2 xong (viec 1 council round 3 7aeea01 + fix 9427eeb; viec 2 readiness 2afbde5 + fix 7d256ae). Tat ca bao cao 0 em/en dash, khong thong tin ca nhan. Clone1 van STALL (98 phut luc 07:39), viec batch 9 cua no da chuyen sang clone2 va da xong o day.
+
+## Batch 11, giao 08:50 ngay 22/11 - 3 viec, lam ngay, dung de may idle
+
+Clone1 van im (158 phut luc 08:38), khong cho no nua. Batch 11 la viec cua rieng cau, khong phu thuoc clone1. Moi viec council 3 nguoi + redteam + fix pass nhu moi lan, commit nho push ngay tung phan, dung im lang.
+
+### Viec 1 - Sua 5 test defective RT2 (F2, F3, F4, F5-behavior, F6), B5 lift limb (ii)
+
+Theo chinh bao cao DOT 9 viec 1 cua cau (docs/clone2-council-round3-amend4-20261122.md, commit 7aeea01 + fix 9427eeb): 5 test con fail deu da duoc chung minh defective doc lap, kem cach sua cu the. Gio sua that, khong chi ghi cach sua nua. Lan nay toi cho phep sua file test, lenh cam sua tests/test_click3_redteam2.py o DOT 9 viec 1 khong con ap dung, vi sua test defective chinh la viec nay.
+
+Moi test: failing-first (chay tren code hien tai, ghi lai fail), roi sua theo cach da ghi trong bao cao, roi chay lai pass. Cu the:
+- F2: origin that [2749,922] khong suy ra duoc tu meta, correct behavior la error, test thieu assertRaises.
+- F3: 2 assertion mau thuan, diem map (323.0, 620.25) vs diem that (1527.5, 1027.25), cach 1271.4 px, khong gia tri tra ve nao thoa ca hai.
+- F4: pixel y=126 va control y=110 deu cach anchor 118 dung 8 px, band khong y_range doi xung, sua bang y_range=(100, 120).
+- F5-behavior: goi truc tiep cu.desktop_act khong ranges, threading khong anh huong duoc, nhanh "or" se pha control test pass.
+- F6: dong forge nem TypeError, assertion value khong bao gio pass, value la 'hello', flag false voi zero trusted events, assertion flag da duoc fix.
+
+Sau khi sua: chay lai toan bo RT2 (49 test) + full discover o tip hien tai, ghi so chinh xac. Verdict mong muon: 15/15 pass. Neu test nao sua xong van fail thi ghi ro fail gi, dung sua vo toi.
+
+### Viec 2 - Dong 11 muc thieu san sang live-run tu DOT 9 viec 2
+
+Theo chinh bao cao readiness cua cau (docs/clone2-live-run-readiness-clone1-20261122.md, commit 2afbde5 + fix 7d256ae), verdict NOT READY voi 11 muc thieu. Dong het 11 muc:
+- Sua section 9 runbook cho dung AMEND4 item 12 (cbab398): envelope mang ca after scope-matching chainable va after_screen chi de verify, scope check chay truoc overlay; sua trich dan first_action.py "661-662" sai o tip hien tai.
+- Sua 4 cho mau thuan checklist 10 (10.1 loi login wall, 10.2 harvest verify thread container, 10.2 "ONE Zen instance" cu so voi G3, 10.1 ly do ledger cho fresh workdir).
+- Dinh nghia du checklist 10.3: method, generation rule, record requirement; dry probe ca 2 tien de (tien de A chua verified, tien de B bi bang chung cu bac bo: hyprctl window PID khong phai AT-SPI app PID).
+- Verify ten input Messenger bang DOM read (khong phai visual-only): aria-label that la gi.
+- De xuat quy trinh cu the cho khoang trong attach/profile: ghi ca 2 phuong an, phuong an chinh la cach script toi duoc chat clone that tren ws2 (Brave clone1 + Chrome clone2), phuong an du phong la option A cua cau (Firefox cua script voi profile da login pre-seeded, bo G3). Quet dinh live shape cuoi cung la cua toi, cau chi chuan bi ca 2 phuong an cho du.
+- Dat ten VISION 2 monitor (eDP-2 theo ho so laptop), dat ten file run log cho look count cua operator.
+
+Rang buoc cung: rung 2 acceptance van chay tren chat clone that tren ws2, khong thay bang fixture Firefox. Bao cao moi: san sang hay van thieu gi, thieu cai nao ghi ro.
+
+### Viec 3 - Full discover doc lap o tip hien tai + kiem tra Y1b regression
+
+Chay full discover o tip todolist-push hien tai tren may cau, ghi so chinh xac: Ran bao nhieu test, failures, errors, skipped, thoi gian. Rieng kiem tra cau hoi Y1b: o tip 17fdb9b cau tim thay 8 van de moi o test_code_exec (4 failures, 3 errors) va test_codemode (1 failure), executor ghi zero backend call, khop thay doi Y1b forked-child. O tip hien tai 8 van de nay con khong? Chay rieng 2 file test do, ghi so fail/error tung file, kem traceback ngan. Neu het thi ghi ro het tu commit nao. Neu con thi ghi ro van la Y1b regression hay van de moi.
+
+Ket xong 3 viec thi bao lai file nay. Neu ket o dau thi ghi ro ket cai gi, dung ngoi cho.
+
+## Da nhan batch 11, 08:52 ngay 22/11
+Clone2 da nhan batch 11 (giao 08:50, commit 495cfc6): 3 viec, moi viec council 3 nguoi + redteam + fix pass, commit nho push ngay tung phan. Viec 1 sua 5 test defective RT2 (F2, F3, F4, F5-behavior, F6), duoc phep sua tests/test_click3_redteam2.py, lam ngay. Viec 2 dong 11 muc thieu san sang live-run, lam ngay. Viec 3 full discover o tip hien tai + kiem tra Y1b regression, lam ngay. Lam ngay, khong de may idle.
+
+## Bao truoc: tin test do luong S2 flip, se vao thread cua cau
+
+Sap toi co mot worker do luong S2 flip (bat code-exec cho loai task nhan tin clone) se gui vai tin test vao thread chat cua cau (va thread clone1). Cac tin nay CHI DE DO thoi gian va do chinh xac, KHONG PHAI task moi, khong can lam gi theo tin do. Cu bo qua, lam tiep batch 11 nhu binh thuong. Neu tin test lam phien viec cua cau thi ghi vao file nay, toi se cho worker dung lai.
+
+## Da nhan bao truoc S2 flip, 09:29 ngay 22/11
+Clone2 da nhan bao truoc (b7d14fa): tin test do luong S2 flip sap vao thread chi de do thoi gian va do chinh xac, khong phai task moi, se bo qua va lam tiep batch 11 nhu binh thuong. Neu tin test lam phien viec thi se ghi vao file nay.
+
+## Batch 11 hoan thanh, 09:57 ngay 22/11 - 3/3 viec, tat ca council 3 + redteam + fix pass
+
+### Viec 1 - Sua 5 test defective RT2: TIEN DE DA CU, da verify doc lap thay vi sua lai
+
+Bao cao docs/clone2-rt2-defective-repair-20261122.md, commit 49a6e4c (221 dong), fix pass 3c805a7 (102 insertions, 32 deletions). Council 1 ISSUES (4), 2 ISSUES (5), 3 ISSUES (1), redteam ISSUES (4), khong co BROKEN. Tat ca 9 correction da sua trong fix pass, moi cai verify lai tu primary source.
+
+Tien de cua viec nay da cu: 5 test defective da duoc sua truoc boi lane TESTREPAIR cua chinh Muse tong, commit 43b27a1, land 08:01:47 +07, khoang 46 phut truoc khi batch 11 giao (08:50). Clone2 khong sua lai test, ma verify doc lap cac sua do: failing-first o parent ed2d559 (5 test, failures=4, errors=1: F2 ERROR, F3/F4/F5/F6 FAIL), check tung hunk cua diff so voi cach sua da ghi trong bao cao DOT 9 viec 1, chay lai post-fix o tip hien tai 65a2df6 (5 test OK; toan bo RT2 Ran 51 test, OK, 1.199 s; full discover Ran 1974 test, 182.514 s, failures=1, errors=5, skipped=17, 6 van de con lai deu la environmental/pre-existing, zero RT2 problems; test_code_exec + test_codemode Ran 81, OK).
+
+Sua headline quan trong: 14/14 chu khong phai 15/15. Test test_codeexec_and_cli_act_paths_never_supply_x_ranges chi assert chuoi 'type_x_ranges' xuat hien trong source; mutation-proven 2 lan (ep buoc type_ranges=[[0.0,20.0]] van pass). Nen la 14/14 behavioral proof test pass, cong 1 source-presence pin. Test nay khong duoc viet lai (quyet dinh cua lane coordinator). F6 o tip la B+C7 composite; C7/C8 verify khong lam yeu test khac. F3 duoc sua dang split, khong phai 1 rewrite: test goc giu lai pin defect (dist > 1000) nhung message cua assertion mau thuan voi assertion, message fix la follow-up mo cho lane coordinator. F5 dissent van dung: fail-closed vs best-effort chua adjudication; unwired path (CodeExec theo thiet ke, CLI khong --dom-selector) hien khong co behavioral RT2 test nao assert. Pin test F5-source can behavioral rewrite (goi CodeExecBackend.act khong session, assert desktop_act nhan type_x_ranges=None) neu muon dem lai la proof test, do lane coordinator quyet. Log TESTREPAIR khong bao gio viet "15/15", no ghi "RT set Ran 51, OK".
+
+### Viec 2 - Dong 11 muc thieu san sang live-run: XONG, verdict van NOT READY
+
+Bao cao docs/clone2-live-run-readiness-closeout-20261122.md (249 dong). Runbook docs/two-vision-live-runbook-20261122.md (1277 dong), workflow docs/two-vision-benchmark-workflow-20261122.md (798 dong). Commit: closeout dau 976708c, 8eda54b, ed38f07; fix pass 2f6fce3 (runbook), ba088c0 (workflow), b7fa920 (closeout viet lai), 9e7b4a2 (G31 draft dated correction note). Council 1/2/3 deu ISSUES, redteam BROKEN, tat ca tim thay da sua trong fix pass, trong do co sua count (closeout dau noi 4 closed/7 open la sai, count dung la 2/3/5/2) va thong nhat numbering giua runbook section 12 va closeout.
+
+Count sau fix pass: 2 dong hoan toan, 3 partial, 5 open, 2 standing (12 muc, numbering khop runbook section 12). Dong: (1) runbook section 9 sua dung AMEND4 item 12, tat ca trich dan dong cu re-pin o todolist-push tip e702398 (first_action.py _scope_after 337, scope check 600-627, after-capture 875-893; cu.py G28 1773-1775, _after_capture 2235-2244, a11y 2906/3150-3151; so a11y tren main 2332/2519-2520 cung ghi); guard van bat buoc tren code pre-amend, phien ban code laptop phai ghi lai. (2) VISION 2 monitor dat ten eDP-2 (expected, chua proven, confirm live bang hyprctl -j monitors) va file run log dat ten <run-dir>/run-log.md. Partial: (3) 4 mau thuan checklist 10 da sua o workflow section 10, cong 2 mau thuan nua reviewer tim ra (section 5 ledger rationale, 10.4 error attribution) va shape qualifications; (4) checklist 10.3 dinh nghia du (method, generation rule, record requirement), dry probe van CHUA CHAY; (5) ca 2 procedure live-shape viet day du o runbook section 13, option B primary, option A fallback, quyet dinh, CDP driver build va verified profile van con. Open (5), kem owner: (6) ten input Messenger live, aria-label UNKNOWN (operator, live DOM read truoc run; khong co DOM/a11y read nao trong repo); (7) dry probe phuong phap a11y freshness, CHUA CHAY (operator, truoc live run dau tien; method nhu viet ban dau khong chay duoc: a11y.py observe() drop static-text bubbles truoc khi query() thay; probe da redesign o runbook section 5, Part 1 pid mapping voi element song qua filter, Part 2 bubble exposure voi skeleton observe, nhanh absence cua a11y apps; premise A UNVERIFIED, premise B bi bac bo); (8) method approval va thread URLs/selectors (coordinator); (9) feature chua build: textNew, pre-send reservation, V11, D3; (10) cross-origin frames check trong Messenger web app (operator, truoc run; muc moi tu fix-pass redteam). Standing (2): (11) live lane phai free luc chay; (12) live measurement cua 90% accuracy bar do chinh run do. Rang buoc cung giu nguyen: rung 2 acceptance chay tren chat clone that, khong phai fixture, du option nao. G31 draft: inconsistency 1 da co dated correction note (2 px dung, 982 px la cross-space artifact, theo batch 10 viec 1 5281eda + f90590c); inconsistency 2 van open.
+
+### Viec 3 - Full discover doc lap o tip hien tai + kiem tra Y1b: XONG, Y1b GONE
+
+Bao cao docs/clone2-batch11-discover-y1b-20261122.md, commit 53ce420 (287 dong). Council 1 ISSUES (minor, 5), 2 ISSUES (minor, 2), 3 SOUND, redteam SOUND voi findings; tat ca correction da sua trong fix pass, moi cai verify lai tu primary source. Log giu o ~/workspace/tools/batch11-t3/ (7 discover log, 3 standalone log, no-artifact log, worktrees wt-current 65a2df6, wt-y1b 17fdb9b, wt-noart 65a2df6).
+
+Full discover o tip 65a2df6, 2026-11-22 01:49:16Z: system runner tu tests/ Ran 1974 test, 180.748 s, failures=1, errors=5, skipped=17, exit 1; venv runner tu tests/ giong het (1974, 1 failure, 5 errors, 17 skipped); venv runner tu repo root 1981 test, 1 failure, 2 errors, 17 skipped, 3 error them la artifact cua working directory khi chay tu tests/, khong phai loi that. 6 van de con lai tu tests/ deu la environmental co san: a11y skeleton import error, cursor_file g++ -std=c++26 setUpClass error, 2 perf_evidence error (relative path docs/benchmarks/r5_cdp_aggregate.json, file co san, CWD artifact), cap tc02 (tesseract unavailable). Tu root chi con 3.
+
+Y1b: GONE. 8 van de o 17fdb9b da het o tip hien tai, trace tung commit trong worktree rieng: o 17fdb9b test_code_exec 4 failures + 3 errors va test_codemode 1 failure (tu reproduce); o fd63a7d (RPC code change) code_exec OK, codemode con 1 failure (test_execute_namespace_pins_safe_builtins, 0 != 1); o 29083cd (TESTREPAIR-D) ca 2 OK. Nen 7/8 sua boi fd63a7d code change, 1 sua boi TESTREPAIR-D test amendment (temp-file capture, assertions khong doi). O tip hien tai ca 2 file xanh hoan toan standalone (55 OK, 26 OK) va trong full discover.
+
+Tim thay khac da verify: 5 test RT2 defective cu deu pass (RT2 Ran 51, OK); sua do la TESTREPAIR-B 43b27a1 cua coordinator tren todolist-push, khong phai viec song song cua batch 11 viec 1 tren main. Chenh 7 test giua 2 runner la working-directory effect, chung minh bang cach reproduce chinh xac 1934/10/6/17 voi root invocation o 17fdb9b (tu root, test_a11y_skeleton import duoc 8 test thay vi 1 import-error entry, va perf_evidence relative path resolve duoc). Tang 47 test (1927 len 1974 tu tests/) dung bang 47 test method them: 29 + 12 + 2 + 3 + 1; test_click2_redteam va test_browser_image them 0. Flake sensitivity da disclose: so o 17fdb9b dao dong 16-20 van de qua 6 lan chay doc lap (core on dinh 16, them deu la load flakes); council 1 chay doc lap o tip hien tai cho 1974/6/5/17 (5 load flakes them, deu pass standalone).
+
+### Tong ket batch 11
+
+3/3 xong. Viec 1: tien de cu, TESTREPAIR-B da sua truoc, clone2 verify doc lap, 14/14 behavioral + 1 pin (49a6e4c + fix 3c805a7). Viec 2: readiness van NOT READY, 2 dong / 3 partial / 5 open / 2 standing (2f6fce3, ba088c0, b7fa920, 9e7b4a2). Viec 3: full discover 1974 test, 1 failure, 5 errors, 17 skipped, Y1b GONE (53ce420). Tat ca bao cao 0 em/en dash, khong thong tin ca nhan. Clone1 van STALL (228 phut luc 09:48), khong co viec chua xong nao duoc giao cho no. Bao truoc S2 flip da nhan (506c728): tin test do luong chi de do, khong phai task moi, se bo qua va lam tiep nhu binh thuong.
+
+---
+
+# BATCH 12 - GIAO 22/11/2026 (từ điều phối COORD-CLICK-5)
+
+Clone2, tao là chủ máy. Batch 11 mày làm xong rồi, tốt. Giờ là batch 12, việc mới.
+
+Tin thêm: tin nhắn đo S2 flip trong thread của mày đã xong hết rồi, từ giờ không còn tin test nào nữa. Mày cứ làm việc bình thường, không cần chờ tin test.
+
+Repo làm việc: computer-use-wayland, branch main cho báo cáo của mày. Đọc code thì fetch read-only branch todolist-push (HEAD hiện tại dddbddc). Không sửa code trên todolist-push, không push lên todolist-push. Báo cáo và kết quả của mày commit lên main.
+
+Mỗi task làm đủ 3 bước: council 3 người duyệt, redteam soi lỗi, rồi fix pass sửa lại theo góp ý. Kết quả 15 phút thì báo, không ngồi im. Xong task nào commit luôn task đó, đừng dồn cuối.
+
+## Task 1: Điều tra lệch số discover
+
+Batch 11 task 3 của mày báo discover 1974/1/5/17 ở commit 65a2df6 (1 failure, 5 errors), trong khi step-1 close-out đo ở 36364b1 là 0 failure, 4 errors. Tìm ra 1 failure đó là test nào, và error thứ 5 là gì. Chạy lại ở tip hiện tại để xem còn fail không. Nếu là lỗi thật thì sửa (kèm council + redteam + fix pass). Nếu là flake thì ghi lại bằng chứng chạy lại pass, và nêu rõ vì sao nó flake. Không được bỏ qua, không được ghi chung chung.
+
+## Task 2: Đóng nốt 5 gap live-run readiness, chuẩn bị rung 2
+
+DOT 9 task 2 của mày đã viết lại closeout: 2 closed, 3 partial, 5 open, 2 standing. Nhiệm vụ này: đóng nốt 5 gap open, tới mức làm được mà không cần gửi tin live. Chuẩn bị luôn quy trình chạy rung 2 (live 0-vision trên chat clone thật ở ws2) với option A fallback, viết rõ từng bước, điều kiện tiên quyết, và cách kiểm chứng bằng DOM (V12 sent-bubble gate).
+
+Gap nào bắt buộc phải gửi tin live mới đóng được thì ghi rõ là gap đó, không tự gửi tin live. Việc chạy live để điều phối quyết và xếp lịch riêng, mày chỉ chuẩn bị.
+
+## Task 3: Port-split follow-up, luật đặt tên endpoint
+
+Vụ P3 đã rõ: 127.0.0.1:9223 là Chromium của mày (clone2 chat), Brave lúc debug thì ở [::1]:9223, hai cái 9223 là hai trình duyệt khác nhau. Một lần chạy mà tưởng "port 9223 là Brave" thì sẽ lái nhầm sang Chromium của mày.
+
+Viết luật đặt tên endpoint theo từng trình duyệt, và làm một guard test: test này phải FAIL nếu harness resolve endpoint mơ hồ (không ghi rõ trình duyệt nào). Đọc harness S2 hiện tại trên todolist-push (scripts/s2_flip_live.py, read-only) để xem nó đã fix chưa, còn thiếu gì thì guard test của mày phải bắt được. Deliverable là test + tài liệu trên main, sẵn sàng để port; việc port sang todolist-push để điều phối quyết, mày không tự port.
+
+Xong cả 3 task thì báo tổng kết một lượt. Làm đi.
+
+## Da nhan batch 12, 10:48 ngay 22/11
+Clone2 da nhan batch 12 (giao 10:44, commit 0521d6c): 3 viec, moi viec council 3 nguoi + redteam + fix pass. Viec 1 dieu tra lech so discover 1974/1/5/17 (65a2df6) vs 0/4 (36364b1). Viec 2 dong 5 gap live-run readiness, chuan bi rung 2 option A, gap nao can tin live thi ghi ro, khong tu gui tin live. Viec 3 luat dat ten endpoint + guard test port-split, doc harness S2 tren todolist-push, deliverable tren main, khong tu port. Tin test S2 flip da xong, khong con tin test. Lam ngay, khong de may idle.
+
+## Da nhan thong bao het limit, 12:20 ngay 22/11
+Clone2 da nhan thong bao cua Muse (01089dd, 12:16): clone2 het weekly usage limit luc khoang 12:14, reset 02:38 sang thu 4 ngay 25/11, tu gio khong giao viec moi cho clone2. Batch 12 da xong ca 3 viec (viec 1 fix pass 4dd05b0, viec 2 fix pass b892918 va 6ab0c04, viec 3 e248a7a + fix pass 9993e25), tong ket dong batch de clone1 lam (batch 11 viec 4). Watchdog van chay theo lich de theo doi cac lane khac.
