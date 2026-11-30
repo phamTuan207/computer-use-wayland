@@ -54,11 +54,15 @@ class NativeReadinessTests(unittest.TestCase):
         self.assertEqual(result['instance'], IDENTITY['instance'])
         self.assertEqual(result['commit'], PIN)
 
-    def test_case_mismatched_hyprglass_author_is_diagnosed(self):
+    def test_hyprglass_author_is_case_insensitive_but_still_validated(self):
+        for author in ('Hyprnux', 'hyprnux'):
+            with self.subTest(author=author):
+                result = self.check([GUARD, {**GLASS, 'author': author}],
+                                    status=glass_status())
+                self.assertEqual(result['instance'], IDENTITY['instance'])
         with self.assertRaises(session_remote.BrokerError) as caught:
-            self.check([GUARD, {**GLASS, 'author': 'hyprnux'}], status=glass_status())
-        self.assertEqual(caught.exception.error, 'native_unavailable')
-        self.assertEqual(caught.exception.stage, 'glass')
+            self.check([GUARD, {**GLASS, 'author': 'someone-else'}],
+                       status=glass_status())
         self.assertEqual(caught.exception.diagnostic, 'glass_plugin_identity_mismatch')
 
     def test_missing_or_unready_glass_still_refuses_readiness(self):

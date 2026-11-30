@@ -400,13 +400,24 @@ class Tc02EditorLifecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             controller = self.make_controller(temporary)
             completed = tc02_controller.subprocess.CompletedProcess(
-                ['hyprctl', 'dispatch', 'bad lua'], 7, '', 'parser rejected address')
+                ['hyprctl', 'dispatch', 'hl.dsp.focus({ workspace = N })'],
+                7, '', 'parser rejected address')
 
             with patch.object(tc02_controller.subprocess, 'run', return_value=completed):
                 with self.assertRaises(tc02_controller.Escalate) as raised:
-                    controller._dispatch_hyprland('bad lua')
+                    controller._dispatch_hyprland('hl.dsp.focus({ workspace = N })')
 
             self.assertIn('parser rejected address', raised.exception.reason)
+
+    def test_dispatch_hyprland_rejects_string_form_before_hyprctl(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            controller = self.make_controller(temporary)
+            with patch.object(tc02_controller.subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'hl.dsp object form') as raised:
+                    controller._dispatch_hyprland('workspace 2')
+            run.assert_not_called()
+            self.assertIn('hl.dsp.window.close({ window = "address:0x..." })',
+                          str(raised.exception))
 
     def test_lease_directory_is_private_and_under_computer_use_cache(self):
         with tempfile.TemporaryDirectory() as temporary:

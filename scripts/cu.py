@@ -523,6 +523,18 @@ def run(argv, env=None, text=True, input=None, timeout=12):
         raise RuntimeError(f'{Path(argv[0]).name}: {err.strip()[:400]}')
     return p.stdout
 
+def configerrors_preflight(env):
+    try:
+        errors = run(['hyprctl','configerrors'],env).strip()
+    except Exception:
+        return ''
+    if errors:
+        shown = errors[:2000] if len(errors) <= 2000 else errors[:1988] + '\n[truncated]'
+        print('!!! WARNING: hyprctl configerrors is non-empty; session startup will continue:\n'
+              + shown, file=sys.stderr)
+        return shown
+    return ''
+
 def hypr(env, what):
     # The documented read-only IPC avoids a fork/exec for every safety check.
     # Keep CLI compatibility for callers without an explicit session environment.
@@ -566,12 +578,23 @@ def window(env, address):
 def same_window_address(left, right):
     return isinstance(left,str) and isinstance(right,str) and left.casefold()==right.casefold()
 
+def validate_dispatch(lua):
+    if not isinstance(lua, str) or not lua.strip().startswith('hl.dsp.') or '(' not in lua:
+        raise ValueError('Hyprland dispatch must use an hl.dsp object form, e.g. '
+                         'hl.dsp.focus({ window = "address:0x..." }), '
+                         'hl.dsp.focus({ workspace = N }), or '
+                         'hl.dsp.window.close({ window = "address:0x..." })')
+
+def dispatch(env, lua):
+    validate_dispatch(lua)
+    return run(['hyprctl','dispatch',lua],env).strip()
+
 def focus(env, address):
     if not re.fullmatch(r'0x[0-9a-fA-F]+',address or ''):raise ValueError('exact window address required')
     check_cancel()
     if same_window_address(hypr(env,'activewindow').get('address'),address):return
     window(env,address)  # Reject a stale target before changing the desktop.
-    reply=run(['hyprctl','dispatch',f'hl.dsp.focus({{ window = "address:{address}" }})'],env).strip()
+    reply=dispatch(env,f'hl.dsp.focus({{ window = "address:{address}" }})')
     if reply!='ok':raise RuntimeError('focus dispatch rejected: '+reply[:400])
     # Acknowledgment is not focus completion; allow workspace animations to settle.
     deadline=time.monotonic()+1.5
@@ -2451,6 +2474,7 @@ def main():
         if args.command=='session':
             if os.environ.get('CU_SESSION_TOKEN'):raise RuntimeError('nested automation session refused; replace from a separate shell')
             if args.replace and cursor_session.stop(env):return 1
+            configerrors_preflight(env)
             return cursor_session.supervise(env,args.driver)
         if args.command=='recover':return cursor_session.recover(env)
         if args.command=='cancel':

@@ -22,8 +22,10 @@ except ImportError:  # loaded by file path without the scripts dir on sys.path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+import cu
+
 try:
-    sys.path.insert(0, str(ROOT / 'scripts'))
     import subgoal_policy as _pick2
 except Exception:
     _pick2 = None
@@ -436,6 +438,7 @@ class Tc02Controller:
         return [window_line(row) for row in hypr_query(self.gui_env, 'clients')]
 
     def _dispatch_hyprland(self, lua):
+        cu.validate_dispatch(lua)
         proc = subprocess.run(['hyprctl', 'dispatch', lua], env=self.gui_env,
                               capture_output=True, text=True, timeout=5)
         if proc.returncode:

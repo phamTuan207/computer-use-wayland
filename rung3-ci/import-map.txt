@@ -70,7 +70,7 @@ step_watchdog:
 subgoal_policy: 
 sync-installed: cursor_session
 task_chain: 
-tc02_controller: jsonlutil, subgoal_policy
+tc02_controller: jsonlutil, subgoal_policy, cu
 test_dom_rect_debug: dom-rect-debug
 timing: 
 vision_measure: 
