@@ -523,6 +523,18 @@ def run(argv, env=None, text=True, input=None, timeout=12):
         raise RuntimeError(f'{Path(argv[0]).name}: {err.strip()[:400]}')
     return p.stdout
 
+def configerrors_preflight(env):
+    try:
+        errors = run(['hyprctl','configerrors'],env).strip()
+    except Exception:
+        return ''
+    if errors:
+        shown = errors[:2000] if len(errors) <= 2000 else errors[:1988] + '\n[truncated]'
+        print('!!! WARNING: hyprctl configerrors is non-empty; session startup will continue:\n'
+              + shown, file=sys.stderr)
+        return shown
+    return ''
+
 def hypr(env, what):
     # The documented read-only IPC avoids a fork/exec for every safety check.
     # Keep CLI compatibility for callers without an explicit session environment.
@@ -2462,6 +2474,7 @@ def main():
         if args.command=='session':
             if os.environ.get('CU_SESSION_TOKEN'):raise RuntimeError('nested automation session refused; replace from a separate shell')
             if args.replace and cursor_session.stop(env):return 1
+            configerrors_preflight(env)
             return cursor_session.supervise(env,args.driver)
         if args.command=='recover':return cursor_session.recover(env)
         if args.command=='cancel':
