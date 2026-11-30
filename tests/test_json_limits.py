@@ -151,7 +151,7 @@ class AdapterContractTests(unittest.TestCase):
         import subprocess
         node=shutil.which('node')
         if node is None:
-            self.skipTest('node is required for the CDP adapter checks')
+            self.skipTest('Node is required for the CDP adapter checks')
         result=subprocess.run([node,str(ROOT/'tests/cdp_errors.mjs')],
                               capture_output=True,text=True,timeout=180,cwd=str(ROOT))
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)

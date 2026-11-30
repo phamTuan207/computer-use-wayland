@@ -1945,6 +1945,8 @@ class RDPClient:
             except Exception as e:
                 if self._is_guard_refusal(e):
                     raise
+                if _classify_error(str(e), "eval")[0] == "evaluate_failed":
+                    raise
                 last = None
                 errored = True
             if not gone and last:
@@ -2646,7 +2648,10 @@ def main():
                     return _fail(args.cmd, code, str(e), delivery,
                                  retry, 1, legacy,
                                  result={"action_result": action_result,
-                                         "wait": {"status": "timeout",
+                                         "wait": {"status": (
+                                             "timeout" if code ==
+                                             "wait_timeout" else "failed"),
+                                                  "code": code,
                                                   "expr": args.wait_for,
                                                   "gone": args.wait_gone}})
                 action_result["wait"] = {"status": "satisfied",

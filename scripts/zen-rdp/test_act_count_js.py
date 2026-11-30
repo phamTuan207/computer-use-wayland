@@ -91,7 +91,7 @@ def run_act_js(descriptor, action="click", n_buttons=100,
                script=None):
     node = shutil.which("node")
     if not node:
-        raise unittest.SkipTest("node not available")
+        raise unittest.SkipTest("Node is required for the act-count JS test")
     if script is None:
         script = rc._act_script(descriptor, action)
     stub = STUB.replace("__N_BUTTONS__", str(n_buttons))

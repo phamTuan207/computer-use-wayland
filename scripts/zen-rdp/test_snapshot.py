@@ -290,7 +290,7 @@ class GateFixSnapshotTests(unittest.TestCase):
         import tempfile
         node = shutil.which("node")
         if node is None:
-            self.skipTest("node not available for stub-DOM JS test")
+            self.skipTest("Node is required for the stub-DOM JS test")
         planted = "PLANTED" + "SECRET"
         stub = r"""
 const PLANTED = __PLANTED__;
