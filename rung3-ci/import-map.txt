@@ -27,7 +27,7 @@ check-visuals-manifest:
 chromium_cli: overlay
 claim_check: 
 cli-anything: 
-code_exec: dom_asserts, element_ref
+code_exec: dom_asserts, element_ref, zen-rdp/rdp_client
 codemode: 
 cu: action_result, cancel_hotkey, code_exec, cursor_session, dom_act, element_ref, fastpath, first_action, indicator, jsonlutil, overlay, session_driver, session_policy, warm_browser, zen_backend, zen_pointer
 cursor_session: cancel_hotkey, cursor_theme, indicator
