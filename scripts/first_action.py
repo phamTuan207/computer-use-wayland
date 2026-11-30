@@ -211,6 +211,41 @@ def _fresh_observation(cu, env, screen, observation_path):
     return meta, str(meta['observation']), 'captured'
 
 
+def focused_window(cu, env):
+    """Return the active Hyprland window as a small diagnostic snapshot."""
+    try:
+        active = cu.hypr(env, 'activewindow')
+    except Exception as exc:
+        warning = ('focus probe failed: ' + ' '.join(str(exc).split()))[:400]
+        print(warning, file=sys.stderr, flush=True)
+        return None
+    if not isinstance(active, dict):
+        print('focus probe returned a non-object', file=sys.stderr, flush=True)
+        return None
+    title = active.get('title')
+    if isinstance(title, str):
+        title = title[:200]
+    return {'address': active.get('address'), 'class': active.get('class'),
+            'title': title}
+
+
+def focus_mismatch(focused, expected_address):
+    """Describe an expected-focus mismatch without blocking the action."""
+    if not expected_address:
+        return None
+    expected = str(expected_address)[:200]
+    if focused is None:
+        return ('focus mismatch: focused window could not be determined '
+                f'(expected {expected})')[:400]
+    actual_address = focused.get('address')
+    if (isinstance(actual_address, str)
+            and isinstance(expected_address, str)
+            and actual_address.casefold() == expected_address.casefold()):
+        return None
+    actual = str(actual_address)[:160]
+    return f'focus mismatch: expected {expected}, actual {actual}'[:400]
+
+
 def _load_cu():
     """The cu module: when cu.py is the main script its module is
     __main__, not 'cu'; importing cu again would load a second copy.
@@ -257,6 +292,9 @@ def run(args):
         'fallback_reason': None,
         'completed': 0,
         'observation': None,
+        'focused_window': None,
+        'expected_window': getattr(args, 'expected_window', None),
+        'focus_mismatch': None,
         'after': None,
         'after_error': None,
     }
@@ -277,9 +315,22 @@ def run(args):
         envelope['order_to_action_start_ms'] = _ms(t0)
         child_env = dict(env)
         child_env.pop('CU_SESSION_TOKEN', None)
+        envelope['focused_window'] = focused_window(cu, env)
+        envelope['focus_mismatch'] = focus_mismatch(
+            envelope['focused_window'], envelope['expected_window'])
         rc, out, err, timed_out, _elapsed = attempt_session(
             session_cmd(cu_py, obs_path, args.actions),
             float(args.session_deadline_s), env=child_env)
+        if envelope['focused_window'] is None:
+            retry_window = focused_window(cu, env)
+            if retry_window is not None:
+                envelope['focused_window'] = retry_window
+                envelope['focus_mismatch'] = focus_mismatch(
+                    retry_window, envelope['expected_window'])
+        try:
+            session_result = json.loads(out)
+        except (ValueError, TypeError):
+            session_result = None
         envelope['session_timed_out'] = timed_out
         session_error = _stdout_session_error(out)
         if session_error is None and err.strip():
@@ -303,6 +354,10 @@ def run(args):
                 with cu.locked():
                     result = cu.desktop_act(
                         env, meta, actions, observation_path=obs_path)
+                if (isinstance(result, dict)
+                        and (isinstance(result.get('diagnostics'), dict)
+                             or isinstance(result.get('input_diagnostics'), dict))):
+                    session_result = result
                 envelope['path'] = 'fallback'
                 envelope['ok'] = result.get('ok') is True
                 envelope['completed'] = result.get('completed', 0)
@@ -313,6 +368,18 @@ def run(args):
                 envelope['ok'] = False
                 envelope['error'] = (
                     session_error or 'session act failed; not replayed')
+        if (envelope['focused_window'] is None
+                and isinstance(session_result, dict)):
+            diagnostics = session_result.get('diagnostics')
+            if not isinstance(diagnostics, dict):
+                diagnostics = session_result.get('input_diagnostics')
+            if isinstance(diagnostics, dict):
+                address = diagnostics.get('focus_before')
+                if address is not None:
+                    envelope['focused_window'] = {
+                        'address': address, 'class': None, 'title': None}
+                    envelope['focus_mismatch'] = focus_mismatch(
+                        envelope['focused_window'], envelope['expected_window'])
         try:
             after_meta = cu.observe_screen(env, args.screen, max_width=1920,
                                            persist=True)
@@ -349,6 +416,8 @@ def build_parser():
     parser.add_argument('--agent', default='Muse')
     parser.add_argument('--method', default='act-now')
     parser.add_argument('--label', default=None)
+    parser.add_argument('--expected-window', default=None,
+                        help='exact Hyprland address the caller expects to hold focus; mismatch is reported as a warning, never a refusal')
     parser.add_argument('--session-deadline-s', type=float,
                         default=DEFAULT_SESSION_DEADLINE_S,
                         help='hard deadline for the session attempt')
