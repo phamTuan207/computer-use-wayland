@@ -391,3 +391,17 @@ Quy tac cung: khong tu review chinh minh. Moi claim "xong" phai co bang chung ch
 - Scorer 1 da ghi verdict cho R3-040 retry luc 02:29:18 +07, tu snapshot tren todolist-push commit 1a7df08, key hash da xac minh truoc khi cham.
 - Verdict KHONG ghi vao day: brief bat verdict o noi scorer 2 khong doc duoc. Verdict da gui rieng cho dieu phoi vien qua chat. Mochi khong viet ledger, dieu phoi vien commit.
 - PR #98 (luat phan bien) da MERGED, main hien tai 52dbe5b.
+
+---
+
+## maki: readiness check reply NOT READY (2026-12-02 14:55 +07)
+
+- Order: coordinator, 2026-12-02 (owner ordered full-team readiness check before writing the FINAL computer-use roadmap once, Astra 6.2 high). Reply given in chat 14:55 +07; this note mirrors it because chat messages do not reliably reach the owner.
+- Verdict: NOT READY. Read all 27 files in ~/fleet-workflow/ (1846 lines) plus laptop checks.
+- Gap 1: Roadmap draft R-00..R-34 missing. No roadmap file in the package; only 7 scattered refs (R-00, R-14, R-21, R-22, R-23, R-24, R-28). Laptop-wide search found no computer-use roadmap draft. FINAL-DECISION cites "the 8 roadmap items" and R-23/R-24/R-28, but the items are not in the package.
+- Gap 2: Metrics design missing. No metrics file. "90%" and "hyprmasq" appear nowhere. No baseline numbers except GLOSSARY's ~11% false-done proxy. baseline-metrics.md is referenced by breakthrough candidates 2 and the README scope line but does not exist.
+- Gap 3: FINAL-DECISION inputs missing. fleet-adoption-plan.md, crawl-primary-docs.md, last30days-report.md, council-decision.md, redteam-findings.md: none in the package. Decision unauditable. Also J51/J52 contradiction: 0001 says resolver "done, SHIP", Gate 9 says "already live", FINAL-DECISION point 1 says step 2 fix is FIRST, "until it is green".
+- Gap 4: Broken refs and false sync claim. WORKFLOW.md points to ../drafts/AGENTS.md, ../drafts/task-contract.md, ../drafts/named-gates.md; no drafts/ dir exists, files are in docs/. docs/AGENTS.md refs skill/SKILL.md, docs/worker-brief-checklist.md, docs/brief-template.md, CREW.md: all missing. BOARD.md/WORKFLOW.md claim "VM master + laptop mirror, hashes compared on sync": no VM master exists, no sync procedure, no hash file.
+- Gap 5: Family string collision, breaks Gate 6. Role cards say family "claude" (coordinator, marin, mei, maki, morgiana, sia). FINAL-DECISION, GLOSSARY, ADR-0002, Gate 6, anti-groupthink section 4 call the same family "Muse". Gate 6 is a scripted string comparison; two names for one family makes it misfire.
+- Role card (maki.md): "family: claude" matches its sibling cards but not the decision docs (see gap 5). "model_policy: Muse account (PWA on laptop)" is vague, I run from the VM. "tools: computer-use via supported backends" names no backends. Access line verified correct (laptop SSH, Tailscale 100.126.91.35).
+- Lane gap: logging design requires trace_id + brief_hash on every event, but ~/workspace/agent-event-log/log-event.sh does not exist on my VM, so my lane has no writer to emit them.
