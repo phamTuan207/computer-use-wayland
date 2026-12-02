@@ -391,3 +391,12 @@ Quy tac cung: khong tu review chinh minh. Moi claim "xong" phai co bang chung ch
 - Scorer 1 da ghi verdict cho R3-040 retry luc 02:29:18 +07, tu snapshot tren todolist-push commit 1a7df08, key hash da xac minh truoc khi cham.
 - Verdict KHONG ghi vao day: brief bat verdict o noi scorer 2 khong doc duoc. Verdict da gui rieng cho dieu phoi vien qua chat. Mochi khong viet ledger, dieu phoi vien commit.
 - PR #98 (luat phan bien) da MERGED, main hien tai 52dbe5b.
+
+---
+
+## maki: cursor identity design reply (2026-12-02 23:02 +07)
+
+- Order: coordinator, team discussion, owner idea 2026-12-02 22:59; clarification 1 (23:00): colored cursor + name tag shows whenever ANY agent directly controls the owner's computer, even a single agent; clarification 2 (23:02): the existing overlay stays, the computer use active indicator shows on top whenever computer-use runs, even without direct control or focus steal; no coding yet, paperwork and discussion only, a research worker is checking the renderer side. Design note: cursor-identity-design.md in ~/fleet-workflow/ on the laptop (read from the laptop, 46 lines, updated version). Reply given in chat 23:02 +07; this note mirrors it because chat messages do not reliably reach the owner.
+- 1) Color pick: brown, accept. Condition: mid-tone warm brown, not dark chocolate, so it reads on dark backgrounds and stays distinct from Codex black at a glance.
+- 2) Improvements: tag is a chip (brown background, light text), not bare colored text, so it reads on any background. Tag content is name + short task id (Maki R-29a): the point is which agent does which task, and the name alone does not say which task. With the clarifications, the tag is the direct-control signal while the existing indicator stays the always-on running signal: the tag shows only while the agent directly controls, and clears the moment control ends, never lingers.
+- 3) Concerns, design level only: lifecycle must be fail-closed, the broker/session layer owns the tag, not the agent, because a crashed agent cannot clear its own tag. The tag and the always-on indicator must never disagree: define which state each signals (tag = direct control now, indicator = computer-use running). The multi-cursor rendering question (whether several cursors on one desktop need overlay-drawn fakes) is with the research worker; the design must not assume N native cursors.
