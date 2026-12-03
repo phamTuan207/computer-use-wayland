@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/delivery")
 from core import ROOT, Rejected, add, digest, dump, iso, when  # noqa: E402
 from github import GitHub, Race, Unavailable  # noqa: E402
 from rehearse import ACCOUNTS, CONFIG, SHA, START, Fixture, decision, message, opening, pickup  # noqa: E402
-from scan import Scan, path_for, receipt_marker, scan_bytes  # noqa: E402
+from scan import Scan, path_for, receipt_marker, result_exit, scan_bytes  # noqa: E402
 
 
 class DeliveryTest(unittest.TestCase):
@@ -514,7 +514,13 @@ class DeliveryTest(unittest.TestCase):
             self.scan()
         effect = self.notice_effect(report["event_id"]) + "/comment"
         self.assertEqual(self.outbox()[effect]["status"], "ambiguous")
-        result = self.scan()
+        marker = receipt_marker(effect)
+        before = len(self.fx.comments(1))
+        with patch.object(self.fx, "comment", wraps=self.fx.comment) as post:
+            result = self.scan()
+        self.assertFalse(any(marker in call.args[1] for call in post.call_args_list))
+        self.assertEqual(len(self.fx.comments(1)), before)
+        self.assertEqual(self.outbox()[effect]["status"], "ambiguous")
         missing = [item for item in result["missing_reports"]
                    if item["obligation"] == report["event_id"]]
         self.assertEqual([item["missing"] for item in missing], ["delivery"])
@@ -555,6 +561,8 @@ class DeliveryTest(unittest.TestCase):
         result = self.scan()
         missing = [item for item in result["missing_reports"] if item["obligation"] == target]
         self.assertEqual([item["missing"] for item in missing], ["evidence"])
+        self.assertTrue(any(a["target"] == target and a["kind"] == "HOLD"
+                            for a in self.state()["notices"].values()))
         self.assertIn(target, self.state()["jobs"])
         self.assertFalse(self.state()["closed"])
         self.fx.minute(7)
@@ -640,6 +648,111 @@ class DeliveryTest(unittest.TestCase):
         self.assertEqual(sorted(present_ids + missing_ids), sorted(expected))
         self.assertEqual(len(present_ids + missing_ids), len(set(present_ids + missing_ids)))
         self.assertFalse(set(present_ids) & set(missing_ids))
+
+    def test_wake_crash_retry_reuses_wake_id_and_receiver_acts_once(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        effect = self.notice_effect(target)
+        wake_effect = effect + "/wake"
+        item = self.outbox()[wake_effect]
+        item["status"] = "claimed"
+        item["claimed_at"] = iso(self.fx.at)
+        item["claimed_by"] = "vm"
+        item["tries"] = [{"at": iso(self.fx.at), "accepted": True, "received": False}]
+        self.fx.minute(6)
+        self.scan()
+        raw = [w for w in self.fx.wakes if w["alert"].get("wake_id") == effect]
+        self.assertEqual(len(raw), 2)
+        acted = {}
+        for wake in raw:
+            acted.setdefault(wake["alert"]["wake_id"], wake)
+        self.assertEqual(len(acted), 1)
+        marker = receipt_marker(effect + "/comment")
+        bodies = [comment["body"] for comment in self.fx.comments(1) if marker in comment["body"]]
+        self.assertEqual(len(bodies), 1)
+        self.assertGreaterEqual(len(self.outbox()[wake_effect]["tries"]), 2)
+
+    def test_concurrent_deliver_posts_exactly_once(self):
+        self.open()
+        msg = message("TEST", "marin", 1, "BLOCKED", "muse", needs="file",
+                      payload="Could not read the attachment.")
+        self.fx.publish(1, msg)
+
+        def make():
+            return Scan(CONFIG, self.fx, "vm", "vm-test", check=lambda *_: None,
+                        wake=self.fx.wake)
+
+        s1 = make()
+        s1.remote.verify(CONFIG["scanners"]["vm"])
+        s1.load()
+        s1.prepare(None)
+        s2 = make()
+        s2.remote.verify(CONFIG["scanners"]["vm"])
+        s2.load()
+        s2.prepare(None)
+        effect = self.notice_effect(msg["event_id"])
+        marker = receipt_marker(effect + "/comment")
+
+        def counts():
+            return (len([c for c in self.fx.comments(1) if marker in c["body"]]),
+                    len([w for w in self.fx.wakes if w["alert"].get("wake_id") == effect]))
+
+        self.assertEqual(counts(), (0, 0))
+        s1.deliver()
+        self.assertEqual(counts(), (1, 1))
+        with self.assertRaises(Race):
+            s2.deliver()
+        self.assertEqual(counts(), (1, 1))
+        self.scan()
+        self.assertEqual(counts(), (1, 1))
+
+    def test_result_exit_alarms_on_missing_reports(self):
+        self.assertEqual(result_exit({"gate_error": None, "missing_reports": []}), 0)
+        self.assertEqual(result_exit({"gate_error": "dispatch HOLD", "missing_reports": []}), 2)
+        self.assertEqual(result_exit({"gate_error": None,
+                                      "missing_reports": [{"obligation": "X"}]}), 3)
+        self.assertEqual(result_exit({"gate_error": "dispatch HOLD",
+                                      "missing_reports": [{"obligation": "X"}]}), 2)
+
+    def test_missing_job_hold_effect_enqueued_same_scan(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        del self.state()["jobs"][target]
+        result = self.scan()
+        missing = [item for item in result["missing_reports"] if item["obligation"] == target]
+        self.assertEqual([item["missing"] for item in missing], ["job"])
+        hold_key = next(key for key, alert in self.state()["notices"].items()
+                        if alert["target"] == target and alert["kind"] == "HOLD")
+        self.assertIn(f"TEST/1/{hold_key}/comment", self.outbox())
+        self.assertTrue(any("HOLD" in comment["body"] and target in comment["body"]
+                            for comment in self.fx.comments(1)))
+
+    def test_pickup_timeout_incident_is_not_a_report_obligation(self):
+        self.open()
+        blocker = self.blocker()
+        self.fx.minute(1)
+        reply = self.reply(blocker, 2)
+        self.fx.publish(1, reply)
+        self.scan()
+        self.fx.minute(7)
+        self.scan()
+        incident = reply["event_id"] + "/pickup-timeout"
+        self.assertIn(incident, self.state()["events"])
+        scanner = Scan(CONFIG, self.fx, "vm", "vm-marin", check=lambda *_: None,
+                       wake=self.fx.wake)
+        scanner.load()
+        ticket = scanner.tickets["TEST/1"]
+        ticket["jobs"].pop(incident, None)
+        ticket.get("closed_obligations", {}).pop(incident, None)
+        ticket["closed"] = True
+        holds_before = {key for key, alert in ticket["notices"].items()
+                        if alert["kind"] == "HOLD" and alert["target"] == incident}
+        present, missing = scanner.reconcile(self.fx.now())
+        self.assertNotIn(incident, [item["obligation"] for item in missing])
+        self.assertEqual({key for key, alert in ticket["notices"].items()
+                          if alert["kind"] == "HOLD" and alert["target"] == incident}, holds_before)
 
     @unittest.skipUnless(os.environ.get("DELIVERY_MAESTRO_CLI"), "set DELIVERY_MAESTRO_CLI for CLI integration")
     def test_grading_reuses_maestro_store_and_binds_the_submitted_commit(self):

@@ -323,6 +323,15 @@ class Scan:
             notice_id = f'{target}/SENSOR/{ticket["open"]["lead"]}'
             previous = ticket["notices"].pop(notice_id)
             ticket["notices"].setdefault(f'{notice_id}/{signal["source"]}', previous)
+        self.enqueue_notices(issues)
+        self.present_obligations, self.missing_reports = self.reconcile(
+            now, pre_notices, pre_outbox)
+        self.enqueue_notices(issues)
+        self.health_alerts(now)
+        self.reconcile_comments(reflected, now)
+        self.save()
+
+    def enqueue_notices(self, issues):
         for key, ticket in self.tickets.items():
             issue = ticket["issue"]
             if issues[issue]["state"] == "closed" and (not ticket["closed"] or ticket["jobs"]):
@@ -355,11 +364,6 @@ class Scan:
                                                   if alert.get("resolved_by") else {}))
                     elif alert.get("resolved_by") and wake["status"] != "observed":
                         wake.update(status="settled", resolved_by=alert["resolved_by"])
-        self.present_obligations, self.missing_reports = self.reconcile(
-            now, pre_notices, pre_outbox)
-        self.health_alerts(now)
-        self.reconcile_comments(reflected, now)
-        self.save()
 
     def report_handler(self, ticket, worker):
         holder = ticket["open"]["lead"]
@@ -420,6 +424,8 @@ class Scan:
                 if (saved["message"].get("type") not in REPORTS
                         and saved["message"].get("type") != "TIMEOUT"):
                     continue
+                if obligation.endswith("/pickup-timeout"):
+                    continue
                 record = closed.get(obligation)
                 job = jobs.get(obligation) or next(
                     (item for item in jobs.values() if item.get("original") == obligation), None)
@@ -430,12 +436,15 @@ class Scan:
                         continue
                     handler = self.report_handler(ticket, worker)
                     add(obligation, "evidence" if record else "job", handler, "report")
-                    if not record:
+                    if not ticket["closed"]:
                         notice(ticket, obligation, "HOLD", handler, now, iso(now),
-                               "expected record missing")
+                               "expected record missing" if not record else "closing evidence is stale")
                     continue
                 if record and record.get("epoch", 0) < epoch:
                     add(obligation, "evidence", job["holder"], "report")
+                    if not ticket["closed"]:
+                        notice(ticket, obligation, "HOLD", job["holder"], now, iso(now),
+                               "closing evidence is stale")
                     continue
                 if job["phase"] in {"decision", "deputy", "oncall"} and now >= when(job["due"]):
                     add(obligation, "decision", job["holder"], "report")
@@ -557,6 +566,11 @@ class Scan:
             return reply.get("received") is True
         return None
 
+    # Comments are exactly-one: the receipt marker read-back settles each
+    # comment effect once. Wakes are at-least-once: a crash after delivery
+    # but before the outcome save leaves tries received=false, the claim
+    # expires, and the retry sends the same wake_id again. Receivers must
+    # dedup by wake_id and act once (see README adapter contract).
     def deliver(self):
         self.phase = "effects"
         claims = []
@@ -729,6 +743,15 @@ class Scan:
             self.save()
 
 
+def result_exit(answer):
+    # Exit 3: scan completed but reconcile found missing obligations. Automation must alarm.
+    if answer["gate_error"]:
+        return 2
+    if answer["missing_reports"]:
+        return 3
+    return 0
+
+
 def command_run(args, config, state_file):
     boot = boot_id()
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
@@ -750,7 +773,7 @@ def command_run(args, config, state_file):
         answer = scanner.run(dispatch=key if args.command == "dispatch" else None, signal=signal)
         write_local(state_file, {"heartbeat": answer["heartbeat"]})
         print(dump(answer))
-        return 2 if answer["gate_error"] else 0
+        return result_exit(answer)
     except (Unavailable, Rejected, ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as failure:
         error = failure
     if isinstance(error, Rejected):
