@@ -298,7 +298,8 @@ def resolve_pickup(ticket, msg, now, maestro_done):
         notice(ticket, target, "CLEARED", worker, now, iso(now), "action and pickup recorded")
 
 
-def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maestro_done):
+def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maestro_done,
+           *, guard_approval):
     who = msg["from"]
     kind = msg["type"]
     key = ticket_key(msg)
@@ -429,8 +430,10 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                         "report deadline approval requires active work before its deadline")
                 require(not ticket.get("report_deadline_approval"),
                         "report deadline already changed this attempt")
-                require(when(msg["report_by"]) > observed and msg["report_by"] != work["report_by"],
+                proposed = when(msg["report_by"])
+                require(proposed > observed and msg["report_by"] != work["report_by"],
                         "report deadline approval requires a different future deadline")
+                guard_approval(min(when(work["report_by"]), proposed))
                 work["report_by"] = msg["report_by"]
                 ticket["report_deadline_approval"] = msg["event_id"]
             job.update(phase="pickup", holder=dest, due=msg["pickup_by"], decision=msg["event_id"])

@@ -79,11 +79,13 @@ class Fixture:
             key: copy.deepcopy(self.files[f"{ROOT}/{key}/state.json"]) for key in manifest["tickets"]
         }
 
-    def commit(self, head, tree, files):
+    def commit(self, head, tree, files, *, before=None):
         if head != self.ref or self.conflict:
             self.conflict = False
             raise Race("fixture lost a fast-forward race")
         verify(tree == head, "write uses the tree of its single parent")
+        if before is not None and self.now() >= before:
+            raise Race("report deadline elapsed before ledger write")
         self.files.update(copy.deepcopy(files))
         new = digest((head + dump(files)).encode())[:40]
         self.commits.append({"parent": head, "head": new, "paths": sorted(files), "at": iso(self.at)})

@@ -199,7 +199,7 @@ class GitHub:
                    for key in manifest["tickets"]}
         return commit["tree"]["sha"], manifest, tickets
 
-    def commit(self, head, tree, files):
+    def commit(self, head, tree, files, *, before=None):
         entries = [{"path": path, "mode": "100644", "type": "blob", "content": dump(value) + "\n"}
                    for path, value in sorted(files.items())]
         new_tree, _ = self.request(self.prefix + "/git/trees", "POST",
@@ -209,6 +209,8 @@ class GitHub:
                                       "tree": new_tree["sha"], "parents": [head],
                                       "author": self.author, "committer": self.author})
         sha = new_commit["sha"]
+        if before is not None and self.now() >= before:
+            raise Race("report deadline elapsed before ledger write")
         ref, _ = self.request(self.ref, "PATCH", {"sha": sha, "force": False})
         if ref["object"]["sha"] != sha or self.head() != sha:
             raise Race("data ref advanced before read-back")

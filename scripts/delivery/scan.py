@@ -142,6 +142,10 @@ class Scan:
             raise Unavailable("unsupported ledger index")
         self.previous_index = copy.deepcopy(self.index)
         self.previous_tickets = copy.deepcopy(self.tickets)
+        self.approval_deadline = None
+
+    def guard_approval(self, deadline):
+        self.approval_deadline = min(self.approval_deadline or deadline, deadline)
 
     def save(self):
         self.index["tickets"] = sorted(self.tickets)
@@ -159,7 +163,9 @@ class Scan:
             if ticket["maestro"] and ticket["maestro"] != old.get("maestro"):
                 files[f"{ROOT}/{key}/maestro.json"] = ticket["maestro"]
         if files:
-            self.remote.commit(self.head, self.tree, files)
+            if self.approval_deadline is not None and self.remote.now() >= self.approval_deadline:
+                raise Race("report deadline elapsed before ledger write")
+            self.remote.commit(self.head, self.tree, files, before=self.approval_deadline)
             self.load()
         elif self.remote.head() != self.head:
             raise Race("ledger changed during the scan")
@@ -218,6 +224,7 @@ class Scan:
             require(created <= now, "clock_unknown: event appears in the future")
             clock(self.tickets, created, observed=now)
             data, evidence_sha = self.validate_content(msg)
+            now = self.remote.now()
             saved = record(msg, data, source, now)
             if evidence_sha:
                 saved["evidence_sha256"] = evidence_sha
@@ -231,7 +238,8 @@ class Scan:
             actual = intake(self.tickets, msg, saved, issue, self.roles, created,
                             fleet_ready(self.index, self.tickets, now),
                             lambda event: self.maestro.open(event, created),
-                            lambda ticket: not ticket["maestro"] or ticket["maestro"]["state"] == "ship")
+                            lambda ticket: not ticket["maestro"] or ticket["maestro"]["state"] == "ship",
+                            guard_approval=self.guard_approval)
             ticket = self.tickets[key]
             if actual is saved:
                 try:

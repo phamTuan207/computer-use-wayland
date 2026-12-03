@@ -7,8 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/delivery"))
-from core import ROOT, Rejected, add, digest, dump, iso  # noqa: E402
-from github import GitHub, Unavailable  # noqa: E402
+from core import ROOT, Rejected, add, digest, dump, iso, when  # noqa: E402
+from github import GitHub, Race, Unavailable  # noqa: E402
 from rehearse import ACCOUNTS, CONFIG, SHA, START, Fixture, decision, message, opening, pickup  # noqa: E402
 from scan import Scan, path_for, scan_bytes  # noqa: E402
 
@@ -279,6 +279,75 @@ class DeliveryTest(unittest.TestCase):
                               self.reflected())
                 self.assertIsNone(self.state()["work"])
 
+    def test_report_deadline_approval_uses_input_read_completion_time(self):
+        for seconds_from_deadline in (-1, 0, 1):
+            with self.subTest(seconds_from_deadline=seconds_from_deadline):
+                self.setUp()
+                self.open()
+                for seq, minute, instance in [(1, 9, "laptop"), (2, 18, "vm"), (3, 27, "laptop")]:
+                    self.progress(seq, minute, instance)
+                question = self.question(4)
+                self.fx.open(2, opening("NEXT", "marin", iso(self.fx.at)))
+                self.scan()
+                self.assertIn("NEXT/1/muse/1", self.fx.read_ticket("NEXT")["events"])
+                self.fx.minute(30 - 2 / 60)
+                reply = self.reply(question, 2, action="answer", report_by=add(START, 40),
+                                   reason="The review also needs a third section.")
+                self.fx.publish(1, reply)
+                payload = self.fx.payload
+
+                def slow_payload(sha, path):
+                    data = payload(sha, path)
+                    self.fx.minute(30 + seconds_from_deadline / 60)
+                    return data
+
+                with patch.object(self.fx, "payload", side_effect=slow_payload) as read:
+                    self.scan()
+                read.assert_called_once_with(SHA, "replacement.txt")
+                state = self.state()
+                self.fx.minute(31)
+                result = self.scan(dispatch="NEXT/1")
+                if seconds_from_deadline < 0:
+                    event = state["events"][reply["event_id"]]
+                    self.assertEqual(event["recorded_at"], "2030-01-01T09:29:59Z")
+                    self.assertEqual(state["work"]["report_by"], add(START, 40))
+                    self.assertEqual(result["dispatch"]["task"], "NEXT")
+                    self.fx.publish(1, reply)
+                    self.scan()
+                    self.assertEqual(self.state()["events"][reply["event_id"]], event)
+                else:
+                    self.assertNotIn(reply["event_id"], state["events"])
+                    self.assertIn("report deadline approval requires active work before its deadline",
+                                  self.reflected())
+                    self.assertIn("TEST/1/muse/1/timeout/2030-01-01T09:30:00Z", state["events"])
+                    self.assertIsNone(result["dispatch"])
+                    self.assertEqual(result["gate_error"], "dispatch HOLD")
+
+    def test_report_deadline_approval_is_rechecked_before_ledger_write(self):
+        self.open()
+        for seq, minute, instance in [(1, 9, "laptop"), (2, 18, "vm"), (3, 27, "laptop")]:
+            self.progress(seq, minute, instance)
+        question = self.question(4)
+        self.fx.open(2, opening("NEXT", "marin", iso(self.fx.now())))
+        self.scan()
+        self.fx.minute(30 - 1 / 60)
+        reply = self.reply(question, 2, action="answer", report_by=add(START, 40),
+                           reason="The review also needs a third section.")
+        self.fx.publish(1, reply)
+        mention = self.fx.mention
+
+        def slow_mention(principal):
+            self.fx.minute(30)
+            return mention(principal)
+
+        with patch.object(self.fx, "mention", side_effect=slow_mention):
+            self.scan()
+        self.assertNotIn(reply["event_id"], self.state()["events"])
+        self.assertIn("report deadline approval requires active work before its deadline",
+                      self.reflected())
+        self.fx.minute(31)
+        self.assertEqual(self.scan(dispatch="NEXT/1")["gate_error"], "dispatch HOLD")
+
     def test_one_report_deadline_approval_per_attempt_survives_blocked(self):
         self.open()
         self.fx.minute(1)
@@ -368,13 +437,36 @@ class DeliveryTest(unittest.TestCase):
         remote.author = {"name": "fixture", "email": "fixture-noreply"}
         responses = [({"sha": "tree"}, {}), ({"sha": "commit"}, {}),
                      ({"object": {"sha": "commit"}}, {}), ({"object": {"sha": "commit"}}, {})]
-        with patch.object(remote, "request", side_effect=responses) as request:
-            self.assertEqual(remote.commit("head", "old-tree", {f"{ROOT}/index.json": {}}), "commit")
+        with (patch.object(remote, "now", self.fx.now),
+              patch.object(remote, "request", side_effect=responses) as request):
+            self.assertEqual(remote.commit("head", "old-tree", {f"{ROOT}/index.json": {}},
+                                           before=when(add(START, 1))), "commit")
         tree, commit, update, read_back = request.call_args_list
         self.assertEqual(tree.args[2]["base_tree"], "old-tree")
         self.assertEqual(commit.args[2]["parents"], ["head"])
         self.assertEqual(update.args[2], {"sha": "commit", "force": False})
         self.assertEqual(read_back.args, (remote.ref,))
+
+    def test_fast_forward_stops_if_commit_preparation_crosses_approval_deadline(self):
+        with patch.dict(os.environ, {"GH_TOKEN": "fixture-value"}):
+            remote = GitHub(CONFIG)
+        remote.author = {"name": "fixture", "email": "fixture-noreply"}
+        deadline = when(add(START, 30))
+        self.fx.minute(30 - 1 / 60)
+
+        def prepare(path, method, data):
+            if path.endswith("/git/trees") and method == "POST":
+                return {"sha": "tree"}, {}
+            if path.endswith("/git/commits") and method == "POST":
+                self.fx.minute(30)
+                return {"sha": "commit"}, {}
+            self.fail(f"unexpected {method} {path}")
+
+        with (patch.object(remote, "now", self.fx.now),
+              patch.object(remote, "request", side_effect=prepare)):
+            with self.assertRaisesRegex(Race, "report deadline elapsed before ledger write"):
+                remote.commit("head", "old-tree", {f"{ROOT}/index.json": {}}, before=deadline)
+        self.assertEqual(self.fx.now(), deadline)
 
     def test_public_repository_fails_before_actor_or_branch_requests(self):
         with patch.dict(os.environ, {"GH_TOKEN": "fixture-value"}):
