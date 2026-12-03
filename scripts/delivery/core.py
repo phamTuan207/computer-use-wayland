@@ -20,7 +20,7 @@ FIELDS = {
     "PROGRESS": ("milestone evidence_ref", "await_ui"),
     "PROXY": ("source needs reply_to", ""),
     "DECIDE": ("reply_to body_sha256 holder epoch action next_holder instruction pickup_by",
-               "input evidence_ref child observation approval_scope"),
+               "input evidence_ref child observation approval_scope report_by reason"),
     "PICKUP": ("reply_to decision_sha256 observed", "next_check_by report_by"),
     "OVERRIDE": ("scope reason expires owner", ""),
     "GRADE_ACK": ("commit", ""),
@@ -280,9 +280,13 @@ def resolve_pickup(ticket, msg, now, maestro_done):
         require(act != "complete" or maestro_done, "Maestro grade has not reached SHIP")
         ticket["closed"] = True
         ticket["work"] = None
-    elif msg["from"] == worker and act != "resolve_conflict":
-        work = ticket["work"]
-        if work is None or "next_check_by" in msg or "report_by" in msg:
+    elif msg["from"] == worker and act != "resolve_conflict" and ticket["work"] is None:
+        # A question can outlive the work window, even through a routed or late pickup.
+        cause = ticket["events"][instruction["reply_to"]]["message"]
+        while "reply_to" in cause or cause["event_id"].endswith("/pickup-timeout"):
+            prior = cause.get("reply_to") or cause["event_id"].removesuffix("/pickup-timeout")
+            cause = ticket["events"][prior]["message"]
+        if cause["type"] != "QUESTION":
             require("next_check_by" in msg and "report_by" in msg,
                     "resuming work needs both deadlines")
             work_window(msg["next_check_by"], msg["report_by"], now)
@@ -416,6 +420,19 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                 require(child and child is not ticket and not child["closed"]
                         and child["open"]["worker"] == dest,
                         "handoff requires an open follow-up ticket assigned to the recipient")
+            if "report_by" in msg or "reason" in msg:
+                require("report_by" in msg and phrase(msg.get("reason"))
+                        and msg["reason"].strip().lower() not in EMPTY_ACK,
+                        "report deadline approval requires a reason and new deadline")
+                work = ticket["work"]
+                require(work and observed < when(work["report_by"]),
+                        "report deadline approval requires active work before its deadline")
+                require(not ticket.get("report_deadline_approval"),
+                        "report deadline already changed this attempt")
+                require(when(msg["report_by"]) > observed and msg["report_by"] != work["report_by"],
+                        "report deadline approval requires a different future deadline")
+                work["report_by"] = msg["report_by"]
+                ticket["report_deadline_approval"] = msg["event_id"]
             job.update(phase="pickup", holder=dest, due=msg["pickup_by"], decision=msg["event_id"])
             settle_wake(ticket, target, msg["event_id"], "ACTION")
             notice(ticket, msg["event_id"], "ACTION", dest, observed, job["due"], action)

@@ -9,7 +9,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/delivery"))
 from core import ROOT, Rejected, add, digest, dump, iso  # noqa: E402
 from github import GitHub, Unavailable  # noqa: E402
-from rehearse import ACCOUNTS, CONFIG, SHA, START, Fixture, message, opening  # noqa: E402
+from rehearse import ACCOUNTS, CONFIG, SHA, START, Fixture, decision, message, opening, pickup  # noqa: E402
 from scan import Scan, path_for, scan_bytes  # noqa: E402
 
 
@@ -27,8 +27,8 @@ class DeliveryTest(unittest.TestCase):
         self.fx.open(number, opening(task, "marin", iso(self.fx.at)))
         self.assertIsNotNone(self.scan(dispatch=task + "/1")["dispatch"])
 
-    def blocker(self, task="TEST", number=1):
-        msg = message(task, "marin", 1, "BLOCKED", "muse", needs="file",
+    def blocker(self, task="TEST", number=1, seq=1):
+        msg = message(task, "marin", seq, "BLOCKED", "muse", needs="file",
                       payload="Could not read the attachment.")
         self.fx.publish(number, msg)
         self.scan()
@@ -50,6 +50,31 @@ class DeliveryTest(unittest.TestCase):
     def reflected(self):
         return "\n".join(c["body"] for c in self.fx.comments(1)
                          if c["user"]["id"] in CONFIG["scanners"].values())
+
+    def question(self, seq):
+        event = message("TEST", "marin", seq, "QUESTION", "muse",
+                        needs="answer", payload="Which section should I read?")
+        self.fx.publish(1, event)
+        self.scan()
+        return event
+
+    def confirmed(self, decision, seq, **fields):
+        event = pickup("TEST", "marin", seq, decision["from"], decision["event_id"],
+                       self.state()["events"][decision["event_id"]], "Opened section one.",
+                       **fields)
+        self.fx.publish(1, event)
+        self.scan()
+        self.assertIn(event["event_id"], self.state()["events"])
+
+    def progress(self, seq, minute, instance="vm"):
+        self.fx.minute(minute)
+        name = f"milestone-{minute}.txt"
+        self.fx.payloads[name] = f"New progress evidence {minute}".encode()
+        self.fx.publish(1, message("TEST", "marin", seq, "PROGRESS", "muse",
+                                   milestone=f"Milestone {minute}",
+                                   evidence_ref=CONFIG["repo"] + "@" + SHA + "/" + name,
+                                   payload=f"Completed section {minute}"))
+        self.scan(instance)
 
     def test_pinned_payload_uses_original_bytes_and_deduplicates(self):
         self.open()
@@ -173,7 +198,152 @@ class DeliveryTest(unittest.TestCase):
                                    payload="Waiting at the approval step."))
         self.scan()
         self.assertEqual(self.state()["work"]["check_by"], add(START, 6))
+        self.assertEqual(self.state()["work"]["report_by"], add(START, 30))
         self.assertIn("progress requires a new milestone and evidence", self.reflected())
+
+    def test_worker_cannot_extend_report_deadline_without_authorization(self):
+        self.open()
+        self.fx.minute(1)
+        question = self.question(1)
+        self.fx.minute(2)
+        reply = self.reply(question, 2, action="answer", instruction="Read section one.",
+                           payload="Read section one.")
+        self.fx.publish(1, reply)
+        self.scan()
+        self.fx.minute(3)
+        self.confirmed(reply, 2, next_check_by=add(START, 13), report_by=add(START, 10000))
+        work = self.state()["work"]
+        for seq, minute, instance in [(3, 12, "laptop"), (4, 21, "vm"), (5, 29, "laptop")]:
+            self.progress(seq, minute, instance)
+        self.fx.minute(31)
+        self.fx.open(2, opening("NEXT", "marin", iso(self.fx.at)))
+        result = self.scan(dispatch="NEXT/1")
+        with self.subTest("original deadline"):
+            self.assertEqual(work["report_by"], "2030-01-01T09:30:00Z")
+        with self.subTest("original checkpoint"):
+            self.assertEqual(work["check_by"], "2030-01-01T09:10:00Z")
+        with self.subTest("dispatch after deadline"):
+            self.assertIsNone(result["dispatch"])
+            self.assertTrue(any("DEFERRED: dispatch HOLD" in c["body"]
+                                for c in self.fx.comments(2)))
+
+    def test_delivery_gate_holds_on_final_deadline_with_fresh_progress(self):
+        self.open()
+        for seq, minute, instance in [(1, 9, "laptop"), (2, 18, "vm"), (3, 27, "laptop")]:
+            self.progress(seq, minute, instance)
+        self.assertEqual(self.state()["work"],
+                         {"check_by": add(START, 37), "report_by": add(START, 30)})
+        self.fx.open(2, opening("NEXT", "marin", iso(self.fx.at)))
+        self.scan()
+        self.assertIn("NEXT/1/muse/1", self.fx.read_ticket("NEXT")["events"])
+        self.fx.minute(31)
+        self.assertEqual(self.scan(dispatch="NEXT/1")["gate_error"], "dispatch HOLD")
+        self.assertIn("TEST/1/muse/1/timeout/2030-01-01T09:30:00Z", self.state()["events"])
+
+    def test_report_deadline_requires_holder_and_reason(self):
+        self.open()
+        question = self.question(1)
+        self.fx.minute(1)
+        forged = {**self.reply(question, 2, action="answer", holder="maki", report_by=add(START, 40),
+                               reason="The review also needs a third section."),
+                  "from": "maki", "event_id": "TEST/1/maki/1"}
+        self.fx.publish(1, forged)
+        self.scan()
+        self.assertNotIn(forged["event_id"], self.state()["events"])
+        self.assertIn("decision slot or holder epoch differs", self.reflected())
+        for seq, fields in [(2, {}), (3, {"reason": "ok"})]:
+            with self.subTest(fields=fields):
+                reply = self.reply(question, seq, action="answer", report_by=add(START, 40), **fields)
+                self.fx.publish(1, reply)
+                self.scan()
+                self.assertNotIn(reply["event_id"], self.state()["events"])
+                self.assertIn("report deadline approval requires a reason", self.reflected())
+        self.assertEqual(self.state()["work"]["report_by"], add(START, 30))
+
+    def test_report_deadline_approval_must_be_recorded_before_expiry(self):
+        for posted, scanned in [(31, 31), (30, 30), (29, 31)]:
+            with self.subTest(posted=posted, scanned=scanned):
+                self.setUp()
+                self.open()
+                for seq, minute, instance in [(1, 9, "laptop"), (2, 18, "vm"), (3, 27, "laptop")]:
+                    self.progress(seq, minute, instance)
+                question = self.question(4)
+                self.fx.minute(posted)
+                reply = self.reply(question, 2, action="answer", report_by=add(START, 40),
+                                   reason="The review also needs a third section.")
+                self.fx.publish(1, reply)
+                self.fx.minute(scanned)
+                self.scan()
+                self.assertNotIn(reply["event_id"], self.state()["events"])
+                self.assertIn("report deadline approval requires active work before its deadline",
+                              self.reflected())
+                self.assertIsNone(self.state()["work"])
+
+    def test_one_report_deadline_approval_per_attempt_survives_blocked(self):
+        self.open()
+        self.fx.minute(1)
+        question = self.question(1)
+        self.fx.minute(2)
+        reply = self.reply(question, 2, action="answer", report_by=add(START, 40),
+                           reason="The review also needs a third section.")
+        self.fx.publish(1, reply)
+        self.scan()
+        event = self.state()["events"][reply["event_id"]]
+        self.assertEqual(event["message"]["reason"], reply["reason"])
+        self.assertEqual(self.state()["work"], {"check_by": add(START, 10), "report_by": add(START, 40)})
+        self.fx.publish(1, reply)
+        self.scan()
+        self.assertEqual(self.state()["events"][reply["event_id"]], event)
+        self.fx.minute(3)
+        self.confirmed(reply, 2, next_check_by=add(START, 13), report_by=add(START, 10000))
+        self.assertEqual(self.state()["work"], {"check_by": add(START, 10), "report_by": add(START, 40)})
+        self.fx.minute(4)
+        blocker = self.blocker(seq=3)
+        self.assertIsNone(self.state()["work"])
+        reply = self.reply(blocker, 3)
+        self.fx.publish(1, reply)
+        self.scan()
+        self.fx.minute(5)
+        self.confirmed(reply, 4, next_check_by=add(START, 14), report_by=add(START, 35))
+        self.assertEqual(self.state()["work"], {"check_by": add(START, 14), "report_by": add(START, 35)})
+        self.fx.minute(6)
+        question = self.question(5)
+        reply = self.reply(question, 4, action="answer", report_by=add(START, 50),
+                           reason="A second request for review time.")
+        self.fx.publish(1, reply)
+        self.scan()
+        self.assertNotIn(reply["event_id"], self.state()["events"])
+        self.assertIn("report deadline already changed this attempt", self.reflected())
+        self.assertEqual(self.state()["work"]["report_by"], add(START, 35))
+
+    def test_question_pickup_does_not_restart_timed_out_work(self):
+        for overdue_pickup in (False, True):
+            with self.subTest(overdue_pickup=overdue_pickup):
+                self.setUp()
+                self.open()
+                self.fx.minute(6)
+                question = self.question(1)
+                self.fx.minute(8)
+                reply = self.reply(question, 2)
+                self.fx.publish(1, reply)
+                self.scan()
+                self.fx.minute(10)
+                if overdue_pickup:
+                    self.fx.minute(13)
+                    self.scan()
+                    target = reply["event_id"] + "/pickup-timeout"
+                    incident = self.state()["events"][target]
+                    self.fx.publish(1, pickup("TEST", "maki", 1, "muse", target,
+                                              incident, "Investigated the open question."))
+                    self.scan()
+                    reply = decision("TEST", 2, target, incident, "marin", "provide_input",
+                                     iso(self.fx.at), input=reply["input"])
+                    self.fx.publish(1, reply)
+                    self.scan()
+                self.confirmed(reply, 2, next_check_by=add(iso(self.fx.at), 10),
+                               report_by=add(START, 10000))
+                self.assertIsNone(self.state()["work"])
+                self.assertIn("TEST/1/muse/1/timeout/2030-01-01T09:10:00Z", self.state()["jobs"])
 
     def test_scoped_override_expires_with_original_hold_intact(self):
         self.open()

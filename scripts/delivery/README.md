@@ -24,7 +24,7 @@ the missing event arrives.
 | RESULT | `evidence_ref`. For a file payload, use `file` and an empty `payload`. Optional `body_sha256` is independently recomputed. Inline payloads can also provide `body_sha256`. |
 | PROGRESS | `milestone`, `evidence_ref` with fresh bytes. Set `await_ui: true` before a known approval step. |
 | PROXY | `source` as a stable `chat:` reference, `needs`, and `reply_to` containing the investigation event ID. The investigating deputy posts the screened transcription and directs it to the worker. |
-| DECIDE | `reply_to`, `body_sha256`, `holder`, `epoch`, `action`, `next_holder`, `instruction`, `pickup_by`. |
+| DECIDE | `reply_to`, `body_sha256`, `holder`, `epoch`, `action`, `next_holder`, `instruction`, `pickup_by`. The current holder may include `report_by` and `reason` together to approve a new report deadline for active work. |
 | PICKUP | `reply_to`, `decision_sha256`, `observed`. The next worker check and report use `next_check_by` and `report_by` when resuming paused work. A deputy can pick up a transfer by quoting the event ID and hash from the transfer wake, with `to` set to the lead. For a normal pickup, set `to` to the decision author. |
 | OVERRIDE | `scope` as `task/attempt` or `fleet`, `reason`, `expires`, `owner`. The actor must have override permission. |
 | GRADE_ACK | `commit` from the Maestro submission, sent by the configured grader to the worker. |
@@ -47,6 +47,11 @@ approver records the decision on the actual card and posts pickup with the
 result. The deputy then posts another decision to the worker. For a conflict,
 use the conflict reference from the HOLD notice and record an adjudication
 before asking the worker to pick it up.
+
+A deadline approval must be recorded in the ledger before the current report
+deadline and can change it once per attempt. Only fresh PROGRESS moves the
+check for active work. A question pickup keeps both deadlines. After a blocker
+is cleared, the worker records both new deadlines in PICKUP.
 
 ## Scanner deployment
 
