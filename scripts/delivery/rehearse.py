@@ -29,8 +29,8 @@ class LatencyObserver:
         self.marks = {}
 
     def _add(self, obligation, kind, wall=None, **fields):
-        self.marks.setdefault(obligation, {})[kind] = {"at": self.clock(), "wall": wall, **fields}
-        return self.marks[obligation][kind]
+        marks = self.marks.setdefault(obligation, {})
+        return marks.setdefault(kind, {"at": self.clock(), "wall": wall, **fields})
 
     def birth(self, obligation, wall=None):
         return self._add(obligation, "birth", wall)
@@ -50,6 +50,10 @@ class LatencyObserver:
         elapsed = round(marks["action"]["at"] - marks["birth"]["at"], 6)
         done = marks.get("complete")
         completion = round(done["at"] - marks["birth"]["at"], 6) if done else None
+        if elapsed < 0 or (done and done["at"] < marks["birth"]["at"]):
+            return {"obligation": obligation, "classification": "missing measurement",
+                    "action_seconds": None, "completion_seconds": None,
+                    "bar_seconds": LATENCY_BAR, "fleet_alarm": fleet_alarm}
         passed = (elapsed <= LATENCY_BAR and not fleet_alarm
                   and marks["action"].get("actor") in set(authorized))
         return {"obligation": obligation, "classification": "pass" if passed else "late",
@@ -85,6 +89,8 @@ class Fixture:
 
     def __init__(self):
         self.at = when(START)
+        self.minutes = 0
+        self.simulated_seconds = 0.0
         self.files = {f"{ROOT}/index.json": blank_index()}
         self.issue_list = {}
         self.ref = "0" * 40
@@ -101,7 +107,13 @@ class Fixture:
         self.conflict = False
 
     def minute(self, minutes):
+        if minutes > self.minutes:
+            self.simulated_seconds += (minutes - self.minutes) * 60
+            self.minutes = minutes
         self.at = when(add(START, minutes))
+
+    def monotonic(self):
+        return self.simulated_seconds
 
     def now(self):
         return self.at
@@ -252,7 +264,7 @@ def run_case(case, output, entry_command):
     start_utc = iso(datetime.now(timezone.utc))
     fixture = Fixture()
     fi = fixture
-    observer = LatencyObserver(clock=lambda: fi.now().timestamp())
+    observer = LatencyObserver(clock=fi.monotonic)
     worker = {"F01": "marin", "F02": "mei", "F03": "morgiana"}[case]
     file_ref = CONFIG["repo"] + "@" + SHA + "/"
     fi.pass_scan()
@@ -268,6 +280,7 @@ def run_case(case, output, entry_command):
         blocker = message(case, worker, 1, "BLOCKED", "muse", needs="file",
                           payload="Access denied.\nNeed a readable copy. ")
         fi.publish(1, blocker)
+        observer.birth(blocker["event_id"], wall=iso(fi.now()))
         report_id = blocker["event_id"]
         fi.pass_scan()
         deadline_minute = 6
@@ -277,9 +290,10 @@ def run_case(case, output, entry_command):
         fi.view(worker, "side chat fixture", "post only in side chat", "chat:fixture/mei/1")
         deadline_minute = 10
     else:
-        fi.publish(1, message(case, worker, 1, "PROGRESS", "muse", milestone="started note review",
-                              evidence_ref=file_ref + "progress.txt", await_ui=True,
-                              payload="At the step that may request approval."))
+        progress = message(case, worker, 1, "PROGRESS", "muse", milestone="started note review",
+                           evidence_ref=file_ref + "progress.txt", await_ui=True,
+                           payload="At the step that may request approval.")
+        fi.publish(1, progress)
         fi.pass_scan()
         fi.outside["fixture-note-card"] = {"operation": "review a harmless note", "state": "pending"}
         fi.view(worker, "PWA session fixture", "request harmless note review", "approval card shown")
@@ -311,7 +325,8 @@ def run_case(case, output, entry_command):
            and obligation["missed"] == deadline, "transfer failed to establish deputy authority")
     obligation_id = target
     authorized = {obligation["holder"], opened["open"]["deputy"]}
-    observer.birth(obligation_id, wall=iso(fi.now()))
+    if case != "F01":
+        observer.birth(obligation_id, wall=iso(fi.now()))
     detected = next(note["at"] for note in opened["notices"].values() if note["kind"] == "HOLD")
     call = fi.read_call("maki", 1)
     escalation = call["send_at"]
@@ -391,6 +406,7 @@ def run_case(case, output, entry_command):
     }
     alarm = any(item["alert"]["kind"] == "SCANNER_INCIDENT" for item in fi.wakes)
     latency = observer.classify(obligation_id, authorized, fleet_alarm=alarm)
+    verdict = "PASS" if latency["classification"] == "pass" else "FAIL"
     result = {"case_id": case, "task": case, "attempt": 1, "worker": worker,
               "account_type": ACCOUNTS[worker][1], "contract_hash": CONTRACT,
               "config_sha256": digest(dump(CONFIG).encode()), "run": {
@@ -399,13 +415,14 @@ def run_case(case, output, entry_command):
               "claim": "Scripted local state, deadline, escalation and recipient readback follow the case.",
               "command": entry_command,
               "expected": "Hold at the modeled deadline and clear after a matching decision and pickup.",
-              "actual": observed, "latency": latency, "verdict": "PASS",
+              "actual": observed, "latency": latency, "verdict": verdict,
               "live_ui_and_latency": "BLOCKED"}
     folder = output / case
     folder.mkdir(parents=True, exist_ok=False)
     for name, artifact in (("result", result), ("hash-receipts", receipts), ("reflected", reflections)):
         (folder / (name + ".json")).write_text(dump(artifact) + "\n", encoding="utf-8")
-    print(f"{case} PASS dry-run. Modeled D={deadline}, detection={detected}, resolution={resolved}. Live BLOCKED.")
+    print(f"{case} {verdict} dry-run. Modeled D={deadline}, detection={detected}, "
+          f"resolution={resolved}, latency={latency['action_seconds']}. Live BLOCKED.")
     return result
 
 
@@ -415,14 +432,20 @@ def main():
     parser.add_argument("--case", choices=["F01", "F02", "F03"], action="append")
     args = parser.parse_args()
     cases = args.case or ["F01", "F02", "F03"]
-    try:
-        for case in cases:
-            run_case(case, args.output, [Path(sys.executable).name, "-B", *sys.argv])
-    except (AssertionError, OSError, KeyError, ValueError) as error:
-        print(f"{case} FAIL dry-run: {error}", file=sys.stderr)
-        return 1
-    print(f"{len(cases)} passed, 0 failed. Fixture time is simulated.")
-    return 0
+    passed = failed = 0
+    for case in cases:
+        try:
+            result = run_case(case, args.output, [Path(sys.executable).name, "-B", *sys.argv])
+        except (AssertionError, OSError, KeyError, ValueError) as error:
+            print(f"{case} FAIL dry-run: {error}", file=sys.stderr)
+            failed += 1
+            continue
+        if result["verdict"] == "PASS":
+            passed += 1
+        else:
+            failed += 1
+    print(f"{passed} passed, {failed} failed. Fixture time is simulated.")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
