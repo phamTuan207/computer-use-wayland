@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from core import (Gap, IDENT, MARKER, ROOT, Rejected, active_override, add, clock,
+from core import (Gap, IDENT, MARKER, REPORTS, ROOT, Rejected, active_override, add, clock,
                   digest, dump, held, intake, iso, matches, notice, parse, record,
                   reference, require, ticket_key, when)
 from github import GitHub, Race, Unavailable, boot_id
@@ -20,6 +20,7 @@ from maestro import Maestro
 
 SCANNERS = ("vm", "laptop")
 RETRY_AFTER = (0, 2, 7, 17)
+WAKE_KINDS = {"ACTION", "TRANSFER", "INCIDENT", "SENSOR"}
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -134,6 +135,8 @@ class Scan:
         self.head = None
         self.finished = None
         self.phase = "verify"
+        self.present_obligations = []
+        self.missing_reports = []
 
     def load(self):
         self.head = self.remote.head()
@@ -303,6 +306,9 @@ class Scan:
     def prepare(self, signal):
         self.phase = "read"
         issues, sources, reflected = self.read_sources()
+        pre_notices = {key: set(ticket.get("notices", {}))
+                       for key, ticket in self.tickets.items()}
+        pre_outbox = set(self.index["outbox"])
         self.phase = "intake"
         for number, source in sources:
             self.process_source(number, source)
@@ -326,28 +332,189 @@ class Scan:
                 effect = f"{key}/{event_id}"
                 kind = alert["kind"]
                 target = alert["recipient"]
-                if effect + "/comment" in self.index["outbox"]:
+                if effect + "/comment" not in self.index["outbox"]:
+                    mention = (self.remote.mention(self.roles[target]["id"])
+                               if target in self.roles else "")
+                    text = (f'{mention} {kind} `{key}`, event `{alert["target"]}`, '
+                            f'{alert["detail"]}. Due `{alert["due"]}`.').strip()
+                    self.enqueue(effect + "/comment", kind="comment", ticket=key, issue=issue,
+                                 text=text, obligation=alert["target"], handler=target)
+                if kind in WAKE_KINDS:
                     wake = self.index["outbox"].get(effect + "/wake")
-                    if wake and alert.get("resolved_by") and wake["status"] != "observed":
+                    if wake is None:
+                        wake_alert = {"wake_id": effect, "ticket": key, "issue": issue, **alert}
+                        saved = ticket["events"][wake_alert["target"]]
+                        wake_alert["body_sha256"] = saved["body_sha256"]
+                        wake_alert["source_id"] = saved["source_id"]
+                        wake_alert["contract"] = ticket["open"]["contract"]
+                        wake_alert["trace"] = ticket["open"]["trace"]
+                        self.enqueue(effect + "/wake", kind="wake", ticket=key, wake=wake_alert,
+                                     obligation=alert["target"], handler=target,
+                                     route="oncall" if kind in {"TRANSFER", "INCIDENT"} else "wake",
+                                     tries=[], **({"status": "settled"}
+                                                  if alert.get("resolved_by") else {}))
+                    elif alert.get("resolved_by") and wake["status"] != "observed":
                         wake.update(status="settled", resolved_by=alert["resolved_by"])
-                    continue
-                mention = self.remote.mention(self.roles[target]["id"]) if target in self.roles else ""
-                text = (f'{mention} {kind} `{key}`, event `{alert["target"]}`, '
-                        f'{alert["detail"]}. Due `{alert["due"]}`.').strip()
-                self.enqueue(effect + "/comment", kind="comment", ticket=key, issue=issue, text=text)
-                if kind in {"ACTION", "TRANSFER", "INCIDENT", "SENSOR"}:
-                    alert = {"wake_id": effect, "ticket": key, "issue": issue, **alert}
-                    saved = ticket["events"][alert["target"]]
-                    alert["body_sha256"] = saved["body_sha256"]
-                    alert["source_id"] = saved["source_id"]
-                    alert["contract"] = ticket["open"]["contract"]
-                    alert["trace"] = ticket["open"]["trace"]
-                    self.enqueue(effect + "/wake", kind="wake", ticket=key, wake=alert,
-                                 route="oncall" if kind in {"TRANSFER", "INCIDENT"} else "wake",
-                                 tries=[], **({"status": "settled"} if alert.get("resolved_by") else {}))
+        self.present_obligations, self.missing_reports = self.reconcile(
+            now, pre_notices, pre_outbox)
         self.health_alerts(now)
         self.reconcile_comments(reflected, now)
         self.save()
+
+    def report_handler(self, ticket, worker):
+        holder = ticket["open"]["lead"]
+        if any(job.get("late_holder") == worker and job["missed"]
+               for job in ticket["jobs"].values()):
+            holder = ticket["open"]["deputy"]
+        return holder
+
+    def notice_handler(self, ticket, obligation):
+        for alert in ticket.get("notices", {}).values():
+            if alert["target"] == obligation:
+                return alert["recipient"]
+        return self.report_handler(ticket, ticket["open"]["worker"])
+
+    def notice_gap(self, ticket, key, obligation, pre_notices, pre_outbox):
+        known = pre_notices.get(key, set())
+        for notice_key, alert in ticket.get("notices", {}).items():
+            if alert["target"] != obligation or notice_key not in known:
+                continue
+            suffixes = ["comment"] + (["wake"] if alert["kind"] in WAKE_KINDS else [])
+            if any(f"{key}/{notice_key}/{suffix}" not in pre_outbox for suffix in suffixes):
+                return "notice"
+        return None
+
+    def reconcile(self, now, pre_notices=None, pre_outbox=None):
+        if pre_notices is None:
+            pre_notices = {key: set(ticket.get("notices", {}))
+                           for key, ticket in self.tickets.items()}
+        if pre_outbox is None:
+            pre_outbox = set(self.index["outbox"])
+        entries = {}
+
+        def add(obligation, missing=None, handler=None, kind="open"):
+            entry = entries.setdefault(obligation, {"present": None, "missing": None})
+            if missing:
+                if entry["missing"] is None:
+                    entry["missing"] = {"obligation": obligation, "missing": missing,
+                                        "handler": handler, "kind": kind}
+            elif entry["present"] is None:
+                entry["present"] = {"obligation": obligation, "kind": kind,
+                                    "holder": handler}
+
+        for key, ticket in sorted(self.tickets.items()):
+            opened = ticket["open"]
+            worker = opened["worker"]
+            events = ticket["events"]
+            jobs = ticket["jobs"]
+            closed = ticket.get("closed_obligations", {})
+            reported = any(
+                saved["message"].get("type") in REPORTS
+                or saved["message"].get("type") == "TIMEOUT"
+                for saved in events.values())
+            if not ticket["closed"] and ticket["work"] is not None:
+                add(opened["event_id"], None, worker, "work")
+            elif not ticket["closed"] and not jobs and not reported:
+                add(opened["event_id"], "work", worker, "work")
+            for obligation, saved in sorted(events.items()):
+                if (saved["message"].get("type") not in REPORTS
+                        and saved["message"].get("type") != "TIMEOUT"):
+                    continue
+                record = closed.get(obligation)
+                job = jobs.get(obligation) or next(
+                    (item for item in jobs.values() if item.get("original") == obligation), None)
+                epoch = max(saved.get("obligation_epoch", 1), job["epoch"] if job else 1)
+                if job is None:
+                    if record and record.get("epoch", 0) >= epoch:
+                        add(obligation, None, None, "closed")
+                        continue
+                    handler = self.report_handler(ticket, worker)
+                    add(obligation, "evidence" if record else "job", handler, "report")
+                    if not record:
+                        notice(ticket, obligation, "HOLD", handler, now, iso(now),
+                               "expected record missing")
+                    continue
+                if record and record.get("epoch", 0) < epoch:
+                    add(obligation, "evidence", job["holder"], "report")
+                    continue
+                if job["phase"] in {"decision", "deputy", "oncall"} and now >= when(job["due"]):
+                    add(obligation, "decision", job["holder"], "report")
+                    continue
+                gap = self.notice_gap(ticket, key, obligation, pre_notices, pre_outbox)
+                if gap:
+                    add(obligation, gap, self.notice_handler(ticket, obligation), "report")
+                    continue
+                add(obligation, None, job["holder"], "report")
+            for obligation, saved in sorted(events.items()):
+                if saved["message"].get("type") != "DECIDE":
+                    continue
+                record = closed.get(obligation)
+                job = next((item for item in jobs.values()
+                            if item.get("decision") == obligation), None)
+                epoch = max(saved.get("obligation_epoch", 1), job["epoch"] if job else 1)
+                if job is not None:
+                    add(obligation, None, job["holder"], "pickup")
+                elif record and record.get("epoch", 0) >= epoch:
+                    add(obligation, None, None, "closed")
+                else:
+                    add(obligation, "evidence" if record else "pickup",
+                        saved["message"].get("next_holder"), "pickup")
+        present = [entry["present"] for entry in entries.values()
+                   if entry["present"] and not entry["missing"]]
+        missing = [entry["missing"] for entry in entries.values() if entry["missing"]]
+        return present, missing
+
+    def effect_obligation(self, effect_id, item):
+        if item.get("obligation"):
+            return item["obligation"]
+        ticket = self.tickets.get(item.get("ticket"))
+        base = effect_id.rsplit("/", 1)[0]
+        if ticket:
+            for notice_key, alert in ticket.get("notices", {}).items():
+                if f'{item["ticket"]}/{notice_key}' == base:
+                    return alert["target"]
+        wake = item.get("wake") or {}
+        return wake.get("wake_id")
+
+    def effect_handler(self, effect_id, item, obligation):
+        if item.get("handler"):
+            return item["handler"]
+        ticket = self.tickets.get(item.get("ticket"))
+        if ticket:
+            base = effect_id.rsplit("/", 1)[0]
+            for notice_key, alert in ticket.get("notices", {}).items():
+                if alert["target"] == obligation and f'{item["ticket"]}/{notice_key}' == base:
+                    return alert["recipient"]
+            jobs = ticket["jobs"]
+            job = jobs.get(obligation) or next(
+                (entry for entry in jobs.values() if entry.get("original") == obligation), None)
+            if job:
+                return job["holder"]
+            return self.report_handler(ticket, ticket["open"]["worker"])
+        wake = item.get("wake") or {}
+        return wake.get("recipient") or "oncall"
+
+    def reconcile_delivery(self, now):
+        missing = []
+        seen = set()
+        for effect_id, item in self.index["outbox"].items():
+            if item["kind"] not in {"comment", "wake"}:
+                continue
+            if item["status"] == "ambiguous":
+                kind = "delivery"
+            elif (item["kind"] == "wake" and len(item.get("tries", ())) >= len(RETRY_AFTER)
+                  and item["status"] not in {"observed", "settled"}):
+                kind = "wake"
+            else:
+                continue
+            obligation = self.effect_obligation(effect_id, item)
+            if not obligation or obligation in seen:
+                continue
+            seen.add(obligation)
+            missing.append({"obligation": obligation, "missing": kind,
+                            "handler": self.effect_handler(effect_id, item, obligation),
+                            "kind": item["kind"]})
+        return missing
 
     def health_alerts(self, now):
         for item in self.index["outbox"].values():
@@ -367,13 +534,13 @@ class Scan:
 
     def reconcile_comments(self, reflected, now):
         for effect_id, item in self.index["outbox"].items():
-            if (item["kind"] != "comment" or item["status"] == "pending"
-                    or item["issue"] not in reflected):
+            if item["kind"] != "comment" or item["issue"] not in reflected:
                 continue
             if item["text"] + "\n\n" + receipt_marker(effect_id) in reflected.get(item["issue"], ()):
                 if item["status"] != "observed":
                     item.update(status="observed", observed_at=iso(now))
-            elif item["status"] == "observed" or now >= when(add(item["claimed_at"], 5)):
+            elif (item["status"] in {"claimed", "observed"} and item.get("claimed_at")
+                  and now >= when(add(item["claimed_at"], 5))):
                 item["status"] = "ambiguous"
 
     def call_wake(self, route, alert):
@@ -395,6 +562,11 @@ class Scan:
         claims = []
         now = self.remote.now()
         for key, item in self.index["outbox"].items():
+            if item["kind"] == "wake" and any(
+                    attempt.get("received") for attempt in item.get("tries", ())):
+                if item["status"] not in {"observed", "settled"}:
+                    item.update(status="observed", observed_at=iso(now))
+                continue
             if (item["kind"] != "comment" and item["status"] == "claimed"
                     and now >= when(add(item["claimed_at"], 5))):
                 item["status"] = "pending"
@@ -539,10 +711,13 @@ class Scan:
                 self.heartbeat()
                 self.save()
                 self.remote.budget()
+                missing = {}
+                for entry in self.missing_reports + self.reconcile_delivery(self.remote.now()):
+                    missing.setdefault(entry["obligation"], entry)
                 return {"heartbeat": self.finished, "dispatch": gate_result, "gate_error": gate_error,
                         "fleet_hold": not fleet_ready(self.index, self.tickets, self.remote.now()),
                         "stale_scanners": stale_scanners(self.index, self.remote.now()),
-                        "ledger_head": self.head}
+                        "missing_reports": list(missing.values()), "ledger_head": self.head}
             except Race:
                 continue
         raise Unavailable("concurrent ledger updates exhausted retries")

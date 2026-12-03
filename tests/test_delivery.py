@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/delivery")
 from core import ROOT, Rejected, add, digest, dump, iso, when  # noqa: E402
 from github import GitHub, Race, Unavailable  # noqa: E402
 from rehearse import ACCOUNTS, CONFIG, SHA, START, Fixture, decision, message, opening, pickup  # noqa: E402
-from scan import Scan, path_for, scan_bytes  # noqa: E402
+from scan import Scan, path_for, receipt_marker, scan_bytes  # noqa: E402
 
 
 class DeliveryTest(unittest.TestCase):
@@ -482,6 +482,164 @@ class DeliveryTest(unittest.TestCase):
         address = ("rehearsal" + chr(64) + "example.invalid").encode()
         with self.assertRaisesRegex(Rejected, "^payload rejected by the privacy or secret check$"):
             scan_bytes(address, lambda: 5)
+
+    def notice_effect(self, obligation, kind="ACTION"):
+        notice_key = next(key for key, alert in self.state()["notices"].items()
+                          if alert["target"] == obligation and alert["kind"] == kind)
+        return f"TEST/1/{notice_key}"
+
+    def outbox(self):
+        return self.fx.files[f"{ROOT}/index.json"]["outbox"]
+
+    def test_reconcile_flags_and_restores_missing_outbox_effect(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        effect = self.notice_effect(target) + "/comment"
+        removed = self.outbox().pop(effect, None)
+        self.assertIsNotNone(removed)
+        result = self.scan()
+        missing = [item for item in result["missing_reports"] if item["obligation"] == target]
+        self.assertEqual([item["missing"] for item in missing], ["notice"])
+        self.assertEqual(missing[0]["handler"], "muse")
+        self.assertIn(effect, self.outbox())
+
+    def test_reconcile_flags_dropped_delivery_evidence(self):
+        self.open()
+        self.fx.minute(1)
+        report = message("TEST", "marin", 1, "QUESTION", "muse",
+                         needs="answer", payload="Which section should I read?")
+        self.fx.publish(1, report)
+        with patch.object(self.fx, "comment", return_value=None):
+            self.scan()
+        effect = self.notice_effect(report["event_id"]) + "/comment"
+        self.assertEqual(self.outbox()[effect]["status"], "ambiguous")
+        result = self.scan()
+        missing = [item for item in result["missing_reports"]
+                   if item["obligation"] == report["event_id"]]
+        self.assertEqual([item["missing"] for item in missing], ["delivery"])
+        self.assertEqual(missing[0]["handler"], "muse")
+
+    def test_reconcile_ack_without_follow_up_decision_stays_open(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        self.fx.minute(6)
+        self.scan()
+        self.assertEqual(self.state()["jobs"][target]["phase"], "oncall")
+        self.fx.minute(7)
+        ack = pickup("TEST", "maki", 1, "muse", target, self.state()["events"][target],
+                     "Read the handoff and started the investigation.")
+        self.fx.publish(1, ack)
+        self.scan()
+        self.assertEqual(self.state()["jobs"][target]["phase"], "deputy")
+        self.fx.minute(13)
+        result = self.scan()
+        self.assertIn(target, self.state()["jobs"])
+        self.assertFalse(self.state()["closed"])
+        missing = [item for item in result["missing_reports"] if item["obligation"] == target]
+        self.assertEqual([item["missing"] for item in missing], ["decision"])
+        self.assertEqual(missing[0]["handler"], "maki")
+
+    def test_reconcile_stale_closing_evidence_does_not_close(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        self.fx.minute(6)
+        self.scan()
+        self.assertEqual(self.state()["jobs"][target]["epoch"], 2)
+        self.assertEqual(self.state()["events"][target]["obligation_epoch"], 2)
+        self.state()["closed_obligations"] = {
+            target: {"epoch": 1, "event_id": "TEST/1/muse/99", "at": iso(self.fx.at)}
+        }
+        result = self.scan()
+        missing = [item for item in result["missing_reports"] if item["obligation"] == target]
+        self.assertEqual([item["missing"] for item in missing], ["evidence"])
+        self.assertIn(target, self.state()["jobs"])
+        self.assertFalse(self.state()["closed"])
+        self.fx.minute(7)
+        self.fx.publish(1, pickup("TEST", "maki", 1, "muse", target,
+                                  self.state()["events"][target],
+                                  "Read the handoff and started the investigation."))
+        self.scan()
+        self.fx.minute(8)
+        next_step = decision("TEST", 2, target, self.state()["events"][target], "marin",
+                             "provide_input", iso(self.fx.at),
+                             input=CONFIG["repo"] + "@" + SHA + "/replacement.txt")
+        self.fx.publish(1, next_step)
+        self.scan()
+        self.fx.minute(9)
+        self.fx.publish(1, pickup("TEST", "marin", 2, "maki", next_step["event_id"],
+                                  self.state()["events"][next_step["event_id"]],
+                                  "Opened the replacement and read its first sentence.",
+                                  next_check_by=add(iso(self.fx.at), 10),
+                                  report_by=add(iso(self.fx.at), 30)))
+        result = self.scan()
+        self.assertNotIn(target, self.state()["jobs"])
+        evidence = self.state()["closed_obligations"][target]
+        self.assertEqual(evidence["epoch"], 2)
+        self.assertFalse([item for item in result["missing_reports"]
+                          if item["obligation"] == target])
+
+    def test_safe_redelivery_emits_one_comment_and_one_wake(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        effect = self.notice_effect(target)
+        marker = receipt_marker(effect + "/comment")
+        self.scan()
+        self.scan()
+        bodies = [comment["body"] for comment in self.fx.comments(1) if marker in comment["body"]]
+        self.assertEqual(len(bodies), 1)
+        wakes = [item for item in self.fx.wakes if item["alert"].get("wake_id") == effect]
+        self.assertEqual(len(wakes), 1)
+
+    def test_safe_redelivery_restart_reads_back_prior_outcome(self):
+        self.open()
+        blocker = self.blocker()
+        target = blocker["event_id"]
+        effect = self.notice_effect(target)
+        comment_effect = effect + "/comment"
+        marker = receipt_marker(comment_effect)
+        before = [comment["body"] for comment in self.fx.comments(1) if marker in comment["body"]]
+        self.assertEqual(len(before), 1)
+        item = self.outbox()[comment_effect]
+        item["status"] = "pending"
+        for field in ("observed_at", "claimed_at", "claimed_by"):
+            item.pop(field, None)
+        self.scan()
+        self.assertEqual(self.outbox()[comment_effect]["status"], "observed")
+        after = [comment["body"] for comment in self.fx.comments(1) if marker in comment["body"]]
+        self.assertEqual(len(after), 1)
+        wake_effect = effect + "/wake"
+        wake = self.outbox()[wake_effect]
+        wake["status"] = "pending"
+        wake["tries"] = [{"at": iso(self.fx.at), "accepted": True, "received": True}]
+        before_wakes = len(self.fx.wakes)
+        self.scan()
+        self.assertEqual(self.outbox()[wake_effect]["status"], "observed")
+        self.assertEqual(len(self.fx.wakes), before_wakes)
+
+    def test_reconcile_lists_every_expected_obligation_exactly_once(self):
+        self.open()
+        blocker = self.blocker()
+        self.fx.minute(1)
+        reply = self.reply(blocker, 2)
+        self.fx.publish(1, reply)
+        self.scan()
+        self.confirmed(reply, 2, next_check_by=add(iso(self.fx.at), 10),
+                       report_by=add(iso(self.fx.at), 30))
+        scanner = Scan(CONFIG, self.fx, "vm", "vm-coverage", check=lambda *_: None,
+                       wake=self.fx.wake)
+        scanner.load()
+        present, missing = scanner.reconcile(self.fx.now())
+        expected = {blocker["event_id"], reply["event_id"],
+                    self.state()["open"]["event_id"]}
+        present_ids = [item["obligation"] for item in present]
+        missing_ids = [item["obligation"] for item in missing]
+        self.assertEqual(sorted(present_ids + missing_ids), sorted(expected))
+        self.assertEqual(len(present_ids + missing_ids), len(set(present_ids + missing_ids)))
+        self.assertFalse(set(present_ids) & set(missing_ids))
 
     @unittest.skipUnless(os.environ.get("DELIVERY_MAESTRO_CLI"), "set DELIVERY_MAESTRO_CLI for CLI integration")
     def test_grading_reuses_maestro_store_and_binds_the_submitted_commit(self):

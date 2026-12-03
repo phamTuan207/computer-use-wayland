@@ -214,6 +214,7 @@ def clock(tickets, now, observed=None):
                 job = job_record(deputy, add(due, 5), epoch=2, missed=due)
                 job.update(phase="oncall", late_holder=opened["worker"])
                 ticket["jobs"][event] = job
+                ticket["events"][event]["obligation_epoch"] = job["epoch"]
                 ticket["work"] = None
                 notice(ticket, event, "HOLD", opened["worker"], observed, due, "blocked_unknown")
                 notice(ticket, event, "LATE", opened["lead"], observed, due, "worker signal missing")
@@ -228,6 +229,8 @@ def clock(tickets, now, observed=None):
                 if job["phase"] == "pickup":
                     incident = f'{job["decision"]}/pickup-timeout'
                     system_record(ticket, incident, "TIMEOUT", "pickup deadline missed", observed)
+                    ticket.setdefault("closed_obligations", {})[job["decision"]] = {
+                        "epoch": job["epoch"], "event_id": incident, "at": iso(observed)}
                     job["original"] = target
                     job["late_pickup"] = job["decision"]
                     del ticket["jobs"][target]
@@ -242,6 +245,8 @@ def clock(tickets, now, observed=None):
             if job["phase"] == "oncall" and now >= when(job["due"]):
                 notice(ticket, target, "PICKUP_OVERDUE", deputy, observed, job["due"],
                        "no deputy pickup recorded")
+            if target in ticket["events"]:
+                ticket["events"][target]["obligation_epoch"] = job["epoch"]
 
 
 def resolve_pickup(ticket, msg, now, maestro_done):
@@ -270,8 +275,11 @@ def resolve_pickup(ticket, msg, now, maestro_done):
         del ticket["jobs"][target]
         job.update(phase="deputy", holder=instruction["from"], decision=None,
                    due=add(iso(now), 5))
+        job["original"] = job.get("original") or target
         job.pop("late_pickup", None)
         ticket["jobs"][msg["event_id"]] = job
+        ticket.setdefault("closed_obligations", {})[msg["reply_to"]] = {
+            "epoch": job["epoch"], "event_id": msg["event_id"], "at": iso(now)}
         settle_wake(ticket, msg["reply_to"], msg["event_id"], "ACTION")
         return
     if act in {"complete", "stop", "handoff"}:
@@ -292,6 +300,10 @@ def resolve_pickup(ticket, msg, now, maestro_done):
             work_window(msg["next_check_by"], msg["report_by"], now)
             ticket["work"] = {"check_by": msg["next_check_by"], "report_by": msg["report_by"]}
     del ticket["jobs"][target]
+    evidence = {"epoch": job["epoch"], "event_id": msg["event_id"], "at": iso(now)}
+    for name in {target, job.get("original"), msg["reply_to"]}:
+        if name:
+            ticket.setdefault("closed_obligations", {})[name] = evidence
     settle_wake(ticket, target, msg["event_id"], "TRANSFER")
     settle_wake(ticket, msg["reply_to"], msg["event_id"], "ACTION")
     if job["missed"]:
@@ -319,8 +331,9 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                 saved["conflicts_with"] = old["source_id"]
                 ticket["events"][conflict] = saved
                 due = iso(observed)
-                ticket["jobs"][conflict] = job_record(ticket["open"]["deputy"],
-                                                       add(due, 5), epoch=2, missed=due)
+                job = job_record(ticket["open"]["deputy"], add(due, 5), epoch=2, missed=due)
+                saved["obligation_epoch"] = job["epoch"]
+                ticket["jobs"][conflict] = job
                 notice(ticket, conflict, "HOLD", ticket["open"]["deputy"], observed, due,
                        "same event ID has different content")
             return ticket["events"][conflict]
@@ -365,7 +378,9 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                    for job in ticket["jobs"].values()):
                 holder = opened["deputy"]
             due = add(saved["created_at"], REPORTS[kind])
-            ticket["jobs"][msg["event_id"]] = job_record(holder, due)
+            job = job_record(holder, due)
+            saved["obligation_epoch"] = job["epoch"]
+            ticket["jobs"][msg["event_id"]] = job
             notice(ticket, msg["event_id"], "ACTION", holder, observed, due, kind)
             if kind in {"BLOCKED", "ERROR", "RESULT"}:
                 ticket["work"] = None
@@ -375,7 +390,9 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                     and job["missed"] and job["phase"] in {"deputy", "oncall"}
                     and matches(r"chat:[A-Za-z0-9_/-]{1,180}", msg["source"]),
                     "PROXY needs a sourced active deputy investigation")
-            ticket["jobs"][msg["event_id"]] = ticket["jobs"].pop(msg["reply_to"])
+            job = ticket["jobs"].pop(msg["reply_to"])
+            job["original"] = job.get("original") or msg["reply_to"]
+            ticket["jobs"][msg["event_id"]] = job
         elif kind == "PROGRESS":
             work = ticket["work"]
             seen = ticket["progress"]
@@ -437,6 +454,7 @@ def intake(tickets, msg, saved, issue, roles, now, fleet_ok, maestro_open, maest
                 work["report_by"] = msg["report_by"]
                 ticket["report_deadline_approval"] = msg["event_id"]
             job.update(phase="pickup", holder=dest, due=msg["pickup_by"], decision=msg["event_id"])
+            saved["obligation_epoch"] = job["epoch"]
             settle_wake(ticket, target, msg["event_id"], "ACTION")
             notice(ticket, msg["event_id"], "ACTION", dest, observed, job["due"], action)
         elif kind == "PICKUP":
