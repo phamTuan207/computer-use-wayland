@@ -32,6 +32,11 @@ codemode:
 cu: action_result, cancel_hotkey, code_exec, cursor_session, dom_act, element_ref, fastpath, first_action, indicator, jsonlutil, overlay, session_driver, session_policy, warm_browser, zen_backend, zen_pointer
 cursor_session: cancel_hotkey, cursor_theme, indicator
 cursor_theme: 
+delivery/core:
+delivery/github: delivery/core
+delivery/maestro: delivery/core, delivery/github
+delivery/rehearse: delivery/core, delivery/github, delivery/scan
+delivery/scan: delivery/core, delivery/github, delivery/maestro
 det_finish: 
 dom-rect-debug: 
 dom_act: action_result, dom_asserts, element_ref, fastpath, zen_dom

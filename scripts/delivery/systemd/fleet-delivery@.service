@@ -1,0 +1,9 @@
+[Unit]
+Description=Fleet delivery GitHub scan (%i)
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/fleet-delivery/service.env
+ExecStart=/usr/bin/python3 -B ${DELIVERY_SCRIPT} --config ${DELIVERY_CONFIG} --instance %i scan
+TimeoutStartSec=300
+UMask=0077

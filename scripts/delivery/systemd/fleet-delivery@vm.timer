@@ -1,0 +1,10 @@
+[Unit]
+Description=Read the GitHub handoff inbox every two minutes
+
+[Timer]
+OnBootSec=1s
+OnUnitActiveSec=2min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

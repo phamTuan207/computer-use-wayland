@@ -1,0 +1,10 @@
+[Unit]
+Description=Sweep GitHub handoff deadlines every five minutes
+
+[Timer]
+OnBootSec=1s
+OnUnitActiveSec=5min
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target
