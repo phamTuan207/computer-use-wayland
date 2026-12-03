@@ -14,6 +14,49 @@ from scan import Scan, blank_index
 
 START = "2030-01-01T09:00:00Z"
 SHA = "a" * 40
+LATENCY_BAR = 60.0
+
+
+class LatencyObserver:
+    """Record monotonic marks per obligation and classify the delivery bar.
+
+    Only the birth and first action marks decide the 60 second bar. Wall
+    timestamps are kept for display and take no part in the measurement.
+    """
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.marks = {}
+
+    def _add(self, obligation, kind, wall=None, **fields):
+        self.marks.setdefault(obligation, {})[kind] = {"at": self.clock(), "wall": wall, **fields}
+        return self.marks[obligation][kind]
+
+    def birth(self, obligation, wall=None):
+        return self._add(obligation, "birth", wall)
+
+    def action(self, obligation, actor, wall=None):
+        return self._add(obligation, "action", wall, actor=actor)
+
+    def complete(self, obligation, wall=None):
+        return self._add(obligation, "complete", wall)
+
+    def classify(self, obligation, authorized=(), fleet_alarm=False):
+        marks = self.marks.get(obligation)
+        if not marks or "birth" not in marks or "action" not in marks:
+            return {"obligation": obligation, "classification": "missing measurement",
+                    "action_seconds": None, "completion_seconds": None,
+                    "bar_seconds": LATENCY_BAR, "fleet_alarm": fleet_alarm}
+        elapsed = round(marks["action"]["at"] - marks["birth"]["at"], 6)
+        done = marks.get("complete")
+        completion = round(done["at"] - marks["birth"]["at"], 6) if done else None
+        passed = (elapsed <= LATENCY_BAR and not fleet_alarm
+                  and marks["action"].get("actor") in set(authorized))
+        return {"obligation": obligation, "classification": "pass" if passed else "late",
+                "action_seconds": elapsed, "completion_seconds": completion,
+                "bar_seconds": LATENCY_BAR, "fleet_alarm": fleet_alarm}
+
+
 CONTRACT = digest(b"Delivery slice 1 harmless rehearsal v1")
 ACCOUNTS = {
     "marin": (101, "PWA and GitHub, no SSH", []),
@@ -209,6 +252,7 @@ def run_case(case, output, entry_command):
     start_utc = iso(datetime.now(timezone.utc))
     fixture = Fixture()
     fi = fixture
+    observer = LatencyObserver(clock=lambda: fi.now().timestamp())
     worker = {"F01": "marin", "F02": "mei", "F03": "morgiana"}[case]
     file_ref = CONFIG["repo"] + "@" + SHA + "/"
     fi.pass_scan()
@@ -265,6 +309,9 @@ def run_case(case, output, entry_command):
                "silence alone must not identify a card")
     verify(obligation["epoch"] == 2 and obligation["holder"] == "maki"
            and obligation["missed"] == deadline, "transfer failed to establish deputy authority")
+    obligation_id = target
+    authorized = {obligation["holder"], opened["open"]["deputy"]}
+    observer.birth(obligation_id, wall=iso(fi.now()))
     detected = next(note["at"] for note in opened["notices"].values() if note["kind"] == "HOLD")
     call = fi.read_call("maki", 1)
     escalation = call["send_at"]
@@ -273,6 +320,7 @@ def run_case(case, output, entry_command):
     fi.publish(1, pickup(case, "maki", 1, "muse", target, opened["events"][target],
                          "Read the handoff and started the investigation."))
     fi.pass_scan()
+    observer.action(obligation_id, "maki", wall=iso(fi.now()))
     deputy_seq = 2
 
     if case == "F02":
@@ -317,6 +365,7 @@ def run_case(case, output, entry_command):
                     next_check_by=add(iso(fi.at), 10), report_by=add(iso(fi.at), 30))
     fi.publish(1, resume)
     recovered = fi.pass_scan("laptop", dispatch=f"{other}/1")
+    observer.complete(obligation_id, wall=iso(fi.now()))
     verify(recovered["dispatch"], "HOLD did not clear after receiver verified the replacement")
     resolved = iso(fi.at)
     verify(not fi.read_ticket(case)["jobs"] and not fi.read_ticket(case)["closed"],
@@ -340,6 +389,8 @@ def run_case(case, output, entry_command):
         "approval_fixture_effects": sum(action.get("effect_count", 0) for action in fi.actions),
         "worker_receipt": resume["event_id"],
     }
+    alarm = any(item["alert"]["kind"] == "SCANNER_INCIDENT" for item in fi.wakes)
+    latency = observer.classify(obligation_id, authorized, fleet_alarm=alarm)
     result = {"case_id": case, "task": case, "attempt": 1, "worker": worker,
               "account_type": ACCOUNTS[worker][1], "contract_hash": CONTRACT,
               "config_sha256": digest(dump(CONFIG).encode()), "run": {
@@ -348,7 +399,8 @@ def run_case(case, output, entry_command):
               "claim": "Scripted local state, deadline, escalation and recipient readback follow the case.",
               "command": entry_command,
               "expected": "Hold at the modeled deadline and clear after a matching decision and pickup.",
-              "actual": observed, "verdict": "PASS", "live_ui_and_latency": "BLOCKED"}
+              "actual": observed, "latency": latency, "verdict": "PASS",
+              "live_ui_and_latency": "BLOCKED"}
     folder = output / case
     folder.mkdir(parents=True, exist_ok=False)
     for name, artifact in (("result", result), ("hash-receipts", receipts), ("reflected", reflections)):
