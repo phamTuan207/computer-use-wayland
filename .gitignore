@@ -58,3 +58,6 @@ id_rsa*
 credentials.json
 secrets.json
 sensitive-values.txt
+
+# Generated test reports
+junit.xml

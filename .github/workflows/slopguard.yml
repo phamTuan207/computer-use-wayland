@@ -1,0 +1,20 @@
+# SlopGuard gates. Pinned to a full commit SHA: a moved ref is a weakened
+# gate. Gate upgrades arrive as bump PRs that change this one line.
+
+name: slopguard
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  gates:
+    uses: phamTuan207/slopguard/.github/workflows/gates.yml@19bd993e69c3ec6e3aeec3ffbbaebee368b0e843
+    with:
+      test-command: "python3 scripts/run_tests_junit.py"
+      junit-glob: "junit.xml"
+      run-demo: false
+      run-dependency-review: false
