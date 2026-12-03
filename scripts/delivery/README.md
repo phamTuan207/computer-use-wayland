@@ -78,12 +78,14 @@ with deployment values substituted for the examples.
 ```
 
 The scanner verifies the repository ID, private visibility, enabled Issues, its
-own GitHub user ID, and a protected data branch. Use two authenticated scanner
-accounts and dedicated, distinct IDs for roles. Use the host account's
-`gh auth login` or its `GH_TOKEN` environment. Grant scanners Issue read/write
-and Contents read/write on the private repo. Restrict the data branch to
-scanner writers, with force updates and deletion disabled. Initialize it with
-an empty index.
+own GitHub App identity, and a protected data branch. Use two authenticated scanner
+Apps and dedicated, distinct IDs for roles. Run the scan with a `GH_TOKEN` that is
+an installation access token minted from the scanner App private key; the scanner
+proves the token belongs to the configured scanner bot through the GraphQL viewer,
+not through the REST user endpoint (which installation tokens cannot call). Grant
+scanners Issue read/write and Contents read/write on the private repo. Restrict the
+data branch to scanner writers, with force updates and deletion disabled. Initialize
+it with an empty index.
 
 ```json
 {"schema":1,"tickets":[],"sources":{},"outbox":{},"health":{},"observations":{},"started_at":null}

@@ -91,11 +91,24 @@ class GitHub:
         self.started = monotonic()
         if abs((self.server_date - datetime.now(timezone.utc)).total_seconds()) > 30:
             raise Unavailable("clock_unknown: local and GitHub clocks differ by over 30 seconds")
-        actor, _ = self.request("/user")
-        if actor["id"] != bot:
+        result, _ = self.request("/graphql", "POST",
+                                 {"query": "query { viewer { login databaseId } }"})
+        data = result.get("data") if isinstance(result, dict) else None
+        viewer = data.get("viewer") if isinstance(data, dict) else None
+        if (not isinstance(result, dict) or result.get("errors")
+                or not isinstance(viewer, dict)
+                or not isinstance(viewer.get("login"), str)
+                or not viewer["login"].endswith("[bot]")
+                or type(viewer.get("databaseId")) is not int
+                or viewer["databaseId"] != bot):
             raise Unavailable("GitHub account differs from the configured scanner")
-        self.author = {"name": actor["login"],
-                       "email": f'{bot}+{actor["login"]}@users.noreply.github.com'}
+        login = viewer["login"]
+        user, _ = self.request("/users/%s" % quote(login, safe=""))
+        if (not isinstance(user, dict) or user.get("id") != bot
+                or user.get("type") != "Bot" or user.get("login") != login):
+            raise Unavailable("GitHub account differs from the configured scanner")
+        self.author = {"name": login,
+                       "email": f'{bot}+{login}@users.noreply.github.com'}
         branch, _ = self.request(f"{self.prefix}/branches/{quote(self.branch, safe='')}")
         if not branch["protected"]:
             raise Unavailable("delivery data branch is unprotected")
