@@ -40,3 +40,12 @@ Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 - Follow-up pushed: new commit a6311c5b77d123fe6357c0195db34f434d1e8f15, PR #1370 still open.
 - last30days engine 4.9.0 ran (Reddit, HN, GitHub, Jobs; X/YouTube/TikTok/Perplexity skipped, no access/key). Crawl tools that ran: Scrapling 0.5.2, Crawl4AI 0.9.6, curl-impersonate 0.6.1. Not run: Crawlee (skipped, same stack as Crawl4AI), Firecrawl (no API key), twscrape/Scweet (no X access), humanify (no local LLM route).
 - Report upgrades: OSWorld 2.1 and ScreenSpot-Pro rows now [V] against official data files; agent rows added; Desktop beta, Siren eval, browser-toolset numbers added.
+
+## 2026-12-05 10:21 +07
+
+- Standing rule saved to AGENTS.md:18: automated gate blocks own work → fix cause and re-submit alone; report block and fix, never stop at the report; same failure signature after bounded retries → escalate to coordinator.
+- PII fix status: report fix e1036783 (PR #1370), mirror fixes f761102b (PR #1371), local scans clean, CI checks pending, gitleaks pass. Watcher polling every 3 min.
+
+## 2026-12-05 10:28 +07
+
+- CI green on both PRs: #1370 checks pass 5m24s, #1371 checks pass 4m56s, gitleaks pass on both.
