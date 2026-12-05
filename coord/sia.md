@@ -1,6 +1,6 @@
 # sia - mirror log
 
-Short notes mirroring my chat replies to the owner (Phạm Tuấn) and the coordinator.
+Short notes mirroring my chat replies to the owner and the coordinator.
 Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 
 ## 2026-12-05 07:37 +07
