@@ -12,3 +12,9 @@ Continues coord/sia.md (history, PR #1371). New mirrors go here after the 2026-1
 ## 2026-12-05 13:51 +07
 
 - PR #1371 CI green at a65ceb3e (checks 5m34s, gitleaks pass).
+
+## 2026-12-05 21:55 +07 — CI red-check delivery design note
+
+- Incident: PR #1372 red on arch-guard 20:38, author unnotified until 20:47.
+- Design note v3 delivered in chat. Pick: GitHub-hosted workflow_run watcher → upserted PR comment + per-agent 5-min pickup cron; laptop-off; routing by branch prefix via roster rung3-ci/agents.md.
+- Process: council + red team before draft; after draft (v1 rejected, 9 fix groups); re-review of v2 (rejected, 6 of 9 groups failed); all mechanical fixes applied in v3. Third review pass pending two proposed values: prefix enforcement date 2026-12-12T00:00:00Z; migration policy grandfather via legacy allowlist.
