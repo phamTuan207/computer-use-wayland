@@ -60,3 +60,7 @@ Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 ## 2026-12-05 11:39 +07
 
 - Correction: the ASCII name form also fails arch-guard in this repo (denylist matches the name in any form, rung3-ci/arch-guard.py:69-72; my earlier /tmp test never scanned the file). Card rule 7 cannot be satisfied in computer-use-wayland; repo text stays role-only. MEMORY.md claim corrected; repo exception added to SOUL.md and AGENTS.md.
+
+## 2026-12-05 11:42 +07
+
+- Final setup verification answered 1-10 from saved files: six Muses; SSH yes Morgiana/Maki/momo/Sia, no Marin/Mei; App maestro-sia 6066722, key only on laptop; no designated fallback for my App writes; canonical ~/Projects paths; coord/sia.md, exception R3 scorer verdicts; gate self-fix; council + independent test before commit; branch + PR, no self-merge; missing result = failure, redo and re-read.
