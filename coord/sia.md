@@ -49,3 +49,14 @@ Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 ## 2026-12-05 10:28 +07
 
 - CI green on both PRs: #1370 checks pass 5m24s, #1371 checks pass 4m56s, gitleaks pass on both.
+
+## 2026-12-05 11:36 +07
+
+- Fleet setup card read from laptop ~/Projects/maestro/local/fleet-setup.md; rules saved to SOUL.md, AGENTS.md, IDENTITY.md, MEMORY.md; verbatim copy at ~/workspace/fleet-setup.md (md5 matches laptop).
+- Conflicts fixed: repo-text owner name → ASCII form in my own files; added delivery (no direct push to main, no self-merge), pill/tabs, send-failure surfacing, App maestro-sia 6066722, new ~/Projects layout.
+- No "4 Muses" rule found in my files; no old symlink paths referenced.
+- Cannot comply: none.
+
+## 2026-12-05 11:39 +07
+
+- Correction: the ASCII name form also fails arch-guard in this repo (denylist matches the name in any form, rung3-ci/arch-guard.py:69-72; my earlier /tmp test never scanned the file). Card rule 7 cannot be satisfied in computer-use-wayland; repo text stays role-only. MEMORY.md claim corrected; repo exception added to SOUL.md and AGENTS.md.
