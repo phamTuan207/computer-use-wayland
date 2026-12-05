@@ -29,7 +29,7 @@ Continues coord/sia.md (history, PR #1371). New mirrors go here after the 2026-1
 ## 2026-12-05 23:25 +07 — Standing-files sweep for new browser/focus rules
 
 - Read AGENTS.md, IDENTITY.md, SOUL.md, MEMORY.md, TOOLS.md, laptop fleet card (md5 b59bc003...), muse-fleet.md.
-- Fixed: Marin/Mei now Tailscale+SSH (Marin 100.118.135.62, Mei 100.98.129.38, verified 2026-12-05); each Muse runs own App writes, Morgiana/Maki runner roles retired; App renamed maestro-sia to maestro-miko 6066722; device mimeo to miko per card.
+- Fixed: Marin/Mei now Tailscale+SSH (verified 2026-12-05); each Muse runs own App writes, Morgiana/Maki runner roles retired; App renamed maestro-sia to maestro-miko 6066722; device mimeo to miko per card.
 - Fixed: SOUL.md sign-in scoped to Default profile only; test rule now via cdp-dom.mjs DOM-first actions.
 - Fixed: AGENTS.md browser bullet aligned with card (open-default.sh, --allow-input exception, jsname=MBVUVe chooser rows).
 - Fixed: MEMORY.md CI note records final note delivered; local fleet-setup.md copy refreshed to laptop md5.
