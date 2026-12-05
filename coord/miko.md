@@ -25,3 +25,13 @@ Continues coord/sia.md (history, PR #1371). New mirrors go here after the 2026-1
 - Pick: GitHub-hosted workflow_run watcher → upserted PR comment + per-agent 5-min pickup cron; laptop-off; routing by branch prefix via roster rung3-ci/agents.md.
 - Accepted values: prefix enforcement date 2026-12-12T00:00:00Z; grandfather existing non-conforming branches permanently via legacy allowlist, coordinator-owned, no expiry.
 - Gate 0 demo required before anything merges (delivery leg, escalation leg, 5-min granularity, pull-requests:write).
+
+## 2026-12-05 23:25 +07 — Standing-files sweep for new browser/focus rules
+
+- Read AGENTS.md, IDENTITY.md, SOUL.md, MEMORY.md, TOOLS.md, laptop fleet card (md5 b59bc003...), muse-fleet.md.
+- Fixed: Marin/Mei now Tailscale+SSH (Marin 100.118.135.62, Mei 100.98.129.38, verified 2026-12-05); each Muse runs own App writes, Morgiana/Maki runner roles retired; App renamed maestro-sia to maestro-miko 6066722; device mimeo to miko per card.
+- Fixed: SOUL.md sign-in scoped to Default profile only; test rule now via cdp-dom.mjs DOM-first actions.
+- Fixed: AGENTS.md browser bullet aligned with card (open-default.sh, --allow-input exception, jsname=MBVUVe chooser rows).
+- Fixed: MEMORY.md CI note records final note delivered; local fleet-setup.md copy refreshed to laptop md5.
+- Left alone: two dated 2026-12-05 verification records naming the App maestro-sia (history, not standing claims); TOOLS.md empty, no conflicts.
+- Note: the decisions message about enforcement date / grandfathering arrived twice; third review already ran and the final note was delivered ~22:00.
