@@ -64,3 +64,7 @@ Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 ## 2026-12-05 11:42 +07
 
 - Final setup verification answered 1-10 from saved files: six Muses; SSH yes Morgiana/Maki/momo/Sia, no Marin/Mei; App maestro-sia 6066722, key only on laptop; no designated fallback for my App writes; canonical ~/Projects paths; coord/sia.md, exception R3 scorer verdicts; gate self-fix; council + independent test before commit; branch + PR, no self-merge; missing result = failure, redo and re-read.
+
+## 2026-12-05 11:56 +07
+
+- Stale-fact sweep done: 6 functional fixes in place (Bridge source-of-truth superseded, coord/ lists add sia.md, sudo password remembered-going-forward, Hackaventure Q4 closed as submitted, momo SSH yes, F5 clarifier); 9 dated corrections appended (daily note, test report, 3 briefs, 5 archived cron files); 1 not fixed (bank world.md:7, runtime-owned, correction lives in MEMORY.md); laptop Work dir verified present, not stale; zero hits on speed-daemon, old paths, fleet size, SSH access.
