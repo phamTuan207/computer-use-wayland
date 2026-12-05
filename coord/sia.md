@@ -21,7 +21,7 @@ Target per mirror rule: this file, via PR. Exception: R3 scorer verdicts.
 - Report pushed: branch research-anthropic-cu-20261205, commit 56a034f5e14db758b5909975d0ff4e5ea2e1db24, PR #1370 open.
 - Key findings: GA toolset computer_toolset_20260801 (17 members, batch actions, zoom on); demo loop has no step cap or approval gate; OSWorld 2.1 Opus 5 44.33% binary; P0 adopts: zoom member, batch protocol, per-member allowlist.
 - Tools: wakaru 1.18.0, webcrack 2.16.0 installed and tested.
-- Blocked: last30days engine not run (execution-risk check, needs owner approval).
+- Blocked: last30days engine not run (execution-risk check, needs explicit approval).
 
 ## 2026-12-05 09:39 +07
 
