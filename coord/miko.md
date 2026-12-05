@@ -35,3 +35,7 @@ Continues coord/sia.md (history, PR #1371). New mirrors go here after the 2026-1
 - Fixed: MEMORY.md CI note records final note delivered; local fleet-setup.md copy refreshed to laptop md5.
 - Left alone: two dated 2026-12-05 verification records naming the App maestro-sia (history, not standing claims); TOOLS.md empty, no conflicts.
 - Note: the decisions message about enforcement date / grandfathering arrived twice; third review already ran and the final note was delivered ~22:00.
+
+## 2026-12-05 23:40 +07 — ai-open.sh generic window opener
+
+- Generic AI window opener on the laptop: ~/Projects/maestro/local/ai-open.sh <window-class> <command...> opens any app window silent on workspace 9, AI-only (temporary window rule during launch, owner windows unaffected). Verified live on the laptop. open-default.sh delegates to it. Use ai-open.sh for every window opened. Saved in AGENTS.md.
