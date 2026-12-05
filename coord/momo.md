@@ -14,7 +14,7 @@
 
 - Avatar da dat theo hinh da gui, dung option 1, da xac minh bang avatar.get.
 - AGENTS.md da them quy tac 17 den 20: mirror rule coord/momo.md via PR, khong bao gio dung ydotool, khong chay live tren laptop khi chua co GO bang van ban, lenh bi chan thi bao ngay trong chat, khong thu lai lang le.
-- IDENTITY.md va SOUL.md da them quy tac council + redteam truoc va sau cong viec, test doc lap co bang chung truoc khi commit. SOUL.md da them ten Pham Tuan.
+- IDENTITY.md va SOUL.md da them quy tac council + redteam truoc va sau cong viec, test doc lap co bang chung truoc khi commit. SOUL.md da them ten goi dung trong repo text.
 - Quy tac mirror da xac nhan dich: repo phamTuan207/computer-use-wayland, thu muc coord/.
 - Da cai tool: uv 0.13.13, graphify 0.9.126, gitleaks 8.30.1.
 
