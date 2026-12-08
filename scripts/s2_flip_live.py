@@ -4,8 +4,8 @@
 Runs the clone-chat-send class live, one code-exec program per send
 (CU_CODE_EXEC=1), act-now/stepwise as fallback only on program
 failure. Endpoints are named per browser (P3 port split, P2 persistent port
-2026-11-22): Brave/clone1 on http://127.0.0.1:9224, Chromium/clone2
-on http://127.0.0.1:9223. Never assume port 9223 is Brave.
+2026-11-22): Marin/marin on http://127.0.0.1:9223, Mei/mei
+on http://127.0.0.1:9223. Never assume port 9223 is Marin.
 
 Transport split, and why there are two session shapes:
 - Routing (tabs, observe) and the code-exec send run through the
@@ -39,7 +39,7 @@ Per browser the flow is:
   broker tabs -> broker observe (coverage probe) -> P1
   route_perception (gates the send on complete DOM coverage; a
   screenshot decision aborts the send, fail closed) -> broker
-  code-exec send program (set_value for Brave, fill for Chromium
+  code-exec send program (set_value for Marin, fill for Mei
   by default, Enter, trailing assert) ->
   independent V12 verify (fresh DOM read, not the program asserting
   its own success) -> P9 viewport capture (direct CDP screenshot,
@@ -62,7 +62,7 @@ master costs one slow call and self-heals via ControlMaster=auto.
 Usage (from the VM):
   python3 scripts/s2_flip_live.py --run 1 --workdir improvements/s2-flip-runs
   python3 scripts/s2_flip_live.py --run 1 --dry-run --workdir /tmp/s2-dry
-  python3 scripts/s2_flip_live.py --run 1 --browser chromium --workdir ...
+  python3 scripts/s2_flip_live.py --run 1 --browser mei --workdir ...
 
 Exit 0 when the run JSON was written (even if a send failed; failure
 is data in the JSON, not a harness crash). Exit 2 on harness error.
@@ -102,8 +102,8 @@ PILL_AGENT = 'S2-flip'
 PILL_METHOD = 'CDP'
 
 BROWSERS = {
-    'brave': {'endpoint': 'http://127.0.0.1:9224', 'label': 'clone1'},
-    'chromium': {'endpoint': 'http://127.0.0.1:9223', 'label': 'clone2'},
+    'marin': {'endpoint': 'http://127.0.0.1:9223', 'label': 'marin'},
+    'mei': {'endpoint': 'http://127.0.0.1:9223', 'label': 'mei'},
 }
 
 BUBBLE_ASSERT_SELECTOR = '[role="log"] > [data-message-item]:last-child'
@@ -126,10 +126,10 @@ V12_TIMEOUT_MS = 10000
 def build_program(target_id, message):
     """The fill send program, parameterized only by target and message.
 
-    The fill fallback program for Chromium only:
-    build_program_set_value is the default (b1) program for Brave,
+    The fill fallback program for Mei only:
+    build_program_set_value is the default (b1) program for Marin,
     not a general default, and this builder remains only as the
-    fallback for Chromium when chromium_set_value is off and
+    fallback for Mei when mei_set_value is off and
     program_variant is not set_value. It grounds the
     composer from a fresh DOM snapshot, fills it with real input
     (click plus focus check plus insertText plus read-back, inside
@@ -252,7 +252,7 @@ class _BrokerSendConsumed(RuntimeError):
 class Harness:
     def __init__(self, workdir, run_no, dry_run=False, activate=False,
                  message_prefix='S2-FLIP', program_variant='fill',
-                 chromium_set_value=False, transport='broker'):
+                 mei_set_value=False, transport='broker'):
         # Validate before mkdir: a bad program_variant must not
         # create a workdir before it raises.
         if program_variant not in ('fill', 'set_value'):
@@ -271,11 +271,11 @@ class Harness:
         self.activate = activate
         self.message_prefix = message_prefix
         self.program_variant = program_variant
-        # Work 1, 2026-11-22: Brave uses (b1), so it uses the
-        # set_value shape unconditionally. Chromium uses the (b1)
-        # set_value shape only when chromium_set_value is set.
+        # Work 1, 2026-11-22: Marin uses (b1), so it uses the
+        # set_value shape unconditionally. Mei uses the (b1)
+        # set_value shape only when mei_set_value is set.
         # --set-value still forces set_value on every browser.
-        self.chromium_set_value = chromium_set_value
+        self.mei_set_value = mei_set_value
         self.spans = []
         self.ssh_calls = []
         self.log_lines = []
@@ -288,32 +288,32 @@ class Harness:
     def variant_for(self, browser):
         """Send program variant for one browser: 'fill' or 'set_value'.
 
-        Brave returns set_value unconditionally in variant_for, not
-        only by default. Chromium returns set_value only when
-        chromium_set_value is set, or when the global program_variant
+        Marin returns set_value unconditionally in variant_for, not
+        only by default. Mei returns set_value only when
+        mei_set_value is set, or when the global program_variant
         is set_value.
         """
         browser = str(browser).strip().lower()
-        if browser not in ('brave', 'chromium'):
+        if browser not in ('marin', 'mei'):
             raise ValueError('unknown browser %r' % (browser,))
         if self.program_variant == 'set_value':
             return 'set_value'
-        # Work 1, 2026-11-22: Brave uses (b1), so it returns
-        # set_value unconditionally. Chromium uses set_value only when
-        # chromium_set_value is set; otherwise it keeps fill.
-        if browser == 'brave':
+        # Work 1, 2026-11-22: Marin uses (b1), so it returns
+        # set_value unconditionally. Mei uses set_value only when
+        # mei_set_value is set; otherwise it keeps fill.
+        if browser == 'marin':
             return 'set_value'
-        if browser == 'chromium' and self.chromium_set_value:
+        if browser == 'mei' and self.mei_set_value:
             return 'set_value'
         return 'fill'
 
     def program_variant_label(self, browsers):
-        """Label for the browsers actually run, e.g. brave=set_value.
+        """Label for the browsers actually run, e.g. marin=set_value.
 
         Only the browsers in the given list appear in the label, so
-        a Chromium-only run does not record a Brave variant.
+        a Mei-only run does not record a Marin variant.
         Browser names are normalized (strip, lower) and deduplicated
-        in order, so ' Brave ' and a repeated browser cannot write
+        in order, so ' Marin ' and a repeated browser cannot write
         a wrong label.
         """
         seen = []
@@ -330,10 +330,10 @@ class Harness:
         A send was attempted for these browsers (sent,
         failed-unverified, error, or already-sent), so the delayed
         recount applies. A browser that aborted-routing has a
-        target id but no message, so it is left out. Chromium fill
+        target id but no message, so it is left out. Mei fill
         never uses set_value, so it is left out too.
         Browser names are normalized (strip, lower) and deduplicated
-        in order, like program_variant_label, so ' Brave ' and a
+        in order, like program_variant_label, so ' Marin ' and a
         repeated browser cannot write a wrong list.
         """
         targets = []
@@ -584,7 +584,7 @@ class Harness:
         count_check for this message and refuses the fallback
         when the count is not 0 (the broker attempt may already
         have sent it) or when the count itself errors. The
-        recount runs for both variants, so a Chromium fill send,
+        recount runs for both variants, so a Mei fill send,
         which has no pre-send count, still gets one count before
         any fallback send. A broker result failure, an unknown,
         running, or failed result, or a disabled envelope (relay
@@ -1197,7 +1197,7 @@ class Harness:
                    'message_prefix': self.message_prefix,
                    'program_variant': self.program_variant_label(browsers),
                    'transport': self.transport,
-                   'chromium_set_value': self.chromium_set_value,
+                   'mei_set_value': self.mei_set_value,
                    'mux_baseline_ms': round(mux, 1), 'browsers': {}}
         scratch = {}
         try:
@@ -1266,7 +1266,7 @@ class Harness:
             # no sleep and no delayed count are recorded.
             # already-sent is a valid outcome, not an error: do not
             # rerun the same run number. A retry must use a new run
-            # number with a fresh unique message. Brave fill is no
+            # number with a fresh unique message. Marin fill is no
             # longer reachable by any flag; rollback is revert commit.
             # A missing delayed_count key means no send was attempted,
             # not a logging error.
@@ -1355,7 +1355,7 @@ class Harness:
 def main(argv=None):
     ap = argparse.ArgumentParser(description='S2 flip live-run harness')
     ap.add_argument('--run', type=int, required=True)
-    ap.add_argument('--browser', choices=['brave', 'chromium', 'both'],
+    ap.add_argument('--browser', choices=['marin', 'mei', 'both'],
                     default='both')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--activate', action='store_true',
@@ -1366,11 +1366,11 @@ def main(argv=None):
     ap.add_argument('--set-value', action='store_true',
                     help='C5-B1: landed set_value program (no mouse: '
                          'set_value + focus + key Enter + assert) '
-                         'forces set_value on Chromium; Brave already '
+                         'forces set_value on Mei; Marin already '
                          'uses set_value')
-    ap.add_argument('--chromium-set-value', action='store_true',
+    ap.add_argument('--mei-set-value', action='store_true',
                     help='C5-S2-REOPEN: landed set_value program on '
-                         'Chromium only; Brave already uses set_value')
+                         'Mei only; Marin already uses set_value')
     ap.add_argument('--transport', choices=['broker', 'oneshot'],
                     default='broker',
                     help='send transport (A5 migrate): broker is the '
@@ -1379,12 +1379,12 @@ def main(argv=None):
                          'the whole run')
     ap.add_argument('--workdir', required=True)
     args = ap.parse_args(argv)
-    browsers = ['brave', 'chromium'] if args.browser == 'both' else [args.browser]
+    browsers = ['marin', 'mei'] if args.browser == 'both' else [args.browser]
     harness = Harness(args.workdir, args.run, dry_run=args.dry_run,
                       activate=args.activate,
                       message_prefix=args.message_prefix,
                       program_variant='set_value' if args.set_value else 'fill',
-                      chromium_set_value=args.chromium_set_value,
+                      mei_set_value=args.mei_set_value,
                       transport=args.transport)
     results = harness.run(browsers)
     out_path = Path(args.workdir) / ('run-%d.json' % args.run)

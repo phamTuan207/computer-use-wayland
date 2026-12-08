@@ -138,7 +138,7 @@ class PillHoldTests(unittest.TestCase):
         self.harness.oneshot_code_exec = fake_oneshot
         self.harness.v12_check = fake_v12
         self.harness.ssh = ssh_holder_gone
-        out = self.harness.send_browser('chromium', 'test-tab',
+        out = self.harness.send_browser('mei', 'test-tab',
                                         'S2-FLIP-R1-CHROMIUM-IGNORE-TEST')
         self.assertEqual(out['outcome'], 'aborted-pill-lost')
         self.assertEqual(visible, [],
@@ -173,7 +173,7 @@ class PillHoldTests(unittest.TestCase):
 
         self.harness.oneshot_code_exec = fake_oneshot
         self.harness.v12_check = fake_v12
-        out = self.harness.send_browser('chromium', 'test-tab',
+        out = self.harness.send_browser('mei', 'test-tab',
                                         'S2-FLIP-R1-CHROMIUM-IGNORE-TEST')
         self.assertEqual(out['outcome'], 'sent')
         self.assertEqual(calls, ['send', 'v12'])
