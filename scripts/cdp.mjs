@@ -228,10 +228,9 @@ async function harvest(request) {
   // querySelector, so their box_model is null and the JS rect stands.
   // No screenshot is taken and no observation is needed: the executor
   // clicks from these rects. Open item: the remote-debugging-port
-  // needs a custom profile/relaunch vs the already-logged-in Brave
-  // (Brave holds no debugging port on its default profile), so this
-  // operation runs against the agent-managed Chromium, not Brave,
-  // until that is resolved.
+  // needs a custom profile/relaunch vs an already-logged-in
+  // profile without a debugging port, so this operation runs
+  // against the agent-managed Chromium until that is resolved.
   if (request.selectors !== undefined) {
     if (!Array.isArray(request.selectors) || request.selectors.some(s => typeof s !== 'string' || !s.trim() || s.length > 1024))
       throw new Error('selectors must be an array of non-empty CSS selectors');
