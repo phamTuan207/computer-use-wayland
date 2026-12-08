@@ -1,50 +1,43 @@
 """Endpoint naming rule, batch 12 task 3 (P3 port split follow-up).
 
-An endpoint reference names a browser. A bare port never does: port
-9223 is two different browsers on the laptop, Chromium on
-127.0.0.1 and Brave on [::1], and a run that assumes "port 9223 is
-Brave" silently drives the wrong browser. The hostname "localhost"
-names no browser either: it maps to both loopback families, and
-which one a client reaches first depends on the resolver. On this
-VM socket.getaddrinfo('localhost', 9223) returns ::1 first, then
-127.0.0.1, so a client connecting to localhost:9223 reaches Brave,
-not the 127.0.0.1 default. Any resolver that accepts localhost or a
-bare port is guessing, and the guess is wrong half the time.
+An endpoint reference names a fleet member and profile. A bare port
+never does: since 2026-12-08 all fleet windows are Chromium profiles
+sharing CDP 127.0.0.1:9223 (Mei Default, Marin Profile 4, Morgiana
+Profile 5), so host plus port alone cannot say which profile a run
+drives. The hostname "localhost" names nothing either: it maps to
+both loopback families, and which one a client reaches first depends
+on the resolver.
 
 Every endpoint reference carries four fields, all required:
-  browser: a registry key, e.g. 'brave' or 'chromium'
-  host: an IP literal, '127.0.0.1' or '::1', never 'localhost'
+  browser: a registry key, e.g. 'marin' or 'mei'
+  host: an IP literal, '127.0.0.1', never 'localhost'
   port: an integer 1..65535, always written out, never defaulted
-  owner: the chat or purpose the browser serves, e.g. 'clone1'
+  owner: the chat or purpose the browser serves, e.g. 'marin'
 
 resolve_endpoint() returns the canonical CDP URL string, e.g.
-'http://[::1]:9223'. It raises EndpointAmbiguityError (a ValueError)
-on any ambiguous, incomplete, or registry-mismatched spec instead
-of guessing. parse_endpoint_ref() does the same for a free-form
-reference string: a string that does not carry a browser name can
-never resolve, because host plus port alone do not name a browser.
+'http://127.0.0.1:9223'. It raises EndpointAmbiguityError (a
+ValueError) on any ambiguous, incomplete, or registry-mismatched
+spec instead of guessing. parse_endpoint_ref() does the same for a
+free-form reference string.
 
-The registry is the single source of truth for which browser lives
-where. Adding a browser means registering it here first, with ss
+The registry is the single source of truth for which profile lives
+where. Adding a member means registering it here first, with ss
 plus /json/version evidence, never by editing a call site to use a
 bare port. This module is pure stdlib and has no dependency on cu.py
 or cdp.mjs, so the guard test can run anywhere without a browser.
-
-Evidence for the registry (see docs/clone2-endpoint-naming-rule-20261122.md):
-  Brave [::1]:9223, clone1: P3 probe log improvements/worker-click4-p3-probe-log.md
-    section 2.5, ss output and /json/version Chrome/157.0.8103.79.
-  Chromium 127.0.0.1:9223, clone2: same log, /json/version
-    Chrome/157.0.8103.38, Chromium PID 8059 since Nov 21.
+Generic Brave use is unaffected; only fleet profiles moved.
 """
 
 # Registry: browser key -> the only host, port and owner that may be
 # used for it. A spec that disagrees with its row is rejected, not
 # repaired: the disagreement is the P3 trap in spec form.
 KNOWN_ENDPOINTS = {
-    'brave': {'host': '::1', 'port': 9223, 'owner': 'clone1',
-              'kind': 'Brave'},
-    'chromium': {'host': '127.0.0.1', 'port': 9223, 'owner': 'clone2',
-                 'kind': 'Chromium'},
+    'mei': {'host': '127.0.0.1', 'port': 9223, 'owner': 'mei',
+            'kind': 'Chromium', 'profile': 'Default'},
+    'marin': {'host': '127.0.0.1', 'port': 9223, 'owner': 'marin',
+              'kind': 'Chromium', 'profile': 'Profile 4'},
+    'morgiana': {'host': '127.0.0.1', 'port': 9223, 'owner': 'morgiana',
+                 'kind': 'Chromium', 'profile': 'Profile 5'},
 }
 
 
@@ -192,21 +185,21 @@ def naive_resolve(text, browser=None):
 
     This mimics the pre-fix defaults: a bare port or a missing host
     defaults to 127.0.0.1:9223, a missing port defaults to 9223, and
-    the browser name is ignored. DO NOT USE: for a Brave intent it
-    returns the Chromium endpoint.
+    the browser name is ignored. DO NOT USE: for any fleet intent it
+    returns the shared Chromium endpoint, profile unknown.
 
     One leg is NOT the old behavior and is labelled as such: the
     localhost leg. The real pre-fix stack passed a localhost
     endpoint unchanged to cdp.mjs, whose fetch resolves it through
-    the OS (::1 first on this VM, i.e. Brave), so the old stack's
-    real localhost answer was Brave, not Chromium. This function
+    the OS resolver, so the old stack's
+    real localhost answer depended on resolver order. This function
     instead rewrites bare 'localhost:9223' to 127.0.0.1:9223, which
     models a hypothetical hardcoding resolver, not the old stack.
     The rule (localhost is ambiguous) does not depend on which
     answer is right: the OS resolver and a hardcoded default can
     disagree, and both real clients fall back to the other family
     when the first refuses, so localhost means "whichever browser
-    is up", not one browser. See docs/clone2-endpoint-naming-rule-20261122.md
+    is up", not one browser. See docs/mei-endpoint-naming-rule-20261122.md
     section 3 for the live experiment.
     """
     import urllib.parse

@@ -1,3 +1,5 @@
+> Superseded 2026-12-08: Marin and Morgiana fleet windows moved from Brave to Chromium (Marin Profile 4, Morgiana Profile 5, Mei Default, CDP 127.0.0.1:9223). Brave instructions below are dated history, not current routing. Generic Brave use is unaffected.
+
 > Renamed 2026-11-30: this file was coord/mei.md. The agent formerly named Mei is now Morgiana. Entries below use the old name. New briefs for Morgiana go here.
 
 # mei - san sang
