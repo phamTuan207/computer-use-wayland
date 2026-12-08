@@ -81,7 +81,7 @@ from datetime import datetime, timezone
 # no default is baked in so the repo carries no personal host info.
 HOST = os.environ.get("CU_LAPTOP_SSH", "")
 PROXY = f"python3 {Path.home()}/workspace/tailscale-proxy.py %h %p"
-KEY = str(Path.home() / ".ssh" / "id_ed25519")
+KEY = str(Path.home() / ".ssh" / "miko-laptop-key")
 CONTROL_PATH = "/tmp/cm-s0-%r@%h:%p"
 CONTROL_PERSIST = "600"
 SERVER_ALIVE_INTERVAL = "15"
