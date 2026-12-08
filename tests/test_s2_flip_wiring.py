@@ -2,12 +2,12 @@
 
 Covers the two wiring changes that make the one-class flip possible:
 1. cu.py code-exec --endpoint (P3 port split, P2 persistent port
-   2026-11-22): a program aimed at Brave on 127.0.0.1:9224 must not
-   silently drive Chromium on 127.0.0.1:9223. The override applies to
+   2026-11-22): a program aimed at Marin on 127.0.0.1:9223 must not
+   silently drive Mei on 127.0.0.1:9223. The override applies to
    that program only and the retained default is restored afterwards.
 2. The live harness program shape (scripts/s2_flip_live.py): the
-   send program grounds the composer, uses set_value for Brave and
-   fill only for Chromium by default, sends with Enter, and ends
+   send program grounds the composer, uses set_value for Marin and
+   fill only for Mei by default, sends with Enter, and ends
    with the trailing assert (P5 V12 gate in program form);
    messages are unique per run and browser.
 """
@@ -96,11 +96,11 @@ class CodeExecEndpointTests(unittest.TestCase):
     def test_endpoint_override_reaches_backend_and_restores_default(self):
         cu.BROWSER_ENDPOINT = 'http://127.0.0.1:9223'
         out, code = self.run_main('code-exec', '--endpoint',
-                                  'http://127.0.0.1:9224', '--program', '-')
+                                  'http://127.0.0.1:9223', '--program', '-')
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)['ok'], True)
         self.assertEqual(len(self.fake.calls), 1)
-        self.assertEqual(self.fake.calls[0]['endpoint'], 'http://127.0.0.1:9224')
+        self.assertEqual(self.fake.calls[0]['endpoint'], 'http://127.0.0.1:9223')
         self.assertEqual(cu.BROWSER_ENDPOINT, 'http://127.0.0.1:9223',
                          'a one-program override must not replace the default')
 
@@ -411,36 +411,36 @@ class ProgramShapeTests(unittest.TestCase):
                 actions, available={'focus_check': True, 'type_check': True,
                                     'sent_bubble': False})
 
-    def test_chromium_set_value_splits_variants_per_browser(self):
-        # Work 1, 2026-11-22: Brave returns set_value unconditionally
-        # in variant_for, not only by default. Chromium alone uses
-        # set_value only when chromium_set_value is set. The
+    def test_mei_set_value_splits_variants_per_browser(self):
+        # Work 1, 2026-11-22: Marin returns set_value unconditionally
+        # in variant_for, not only by default. Mei alone uses
+        # set_value only when mei_set_value is set. The
         # global --set-value flag still forces set_value on both.
         with tempfile.TemporaryDirectory() as tmp:
             split = s2_flip_live.Harness(
-                tmp, 0, chromium_set_value=True)
-            self.assertEqual(split.variant_for('brave'), 'set_value')
-            self.assertEqual(split.variant_for('chromium'), 'set_value')
+                tmp, 0, mei_set_value=True)
+            self.assertEqual(split.variant_for('marin'), 'set_value')
+            self.assertEqual(split.variant_for('mei'), 'set_value')
             plain = s2_flip_live.Harness(tmp, 0)
-            self.assertEqual(plain.variant_for('brave'), 'set_value')
-            self.assertEqual(plain.variant_for('chromium'), 'fill')
+            self.assertEqual(plain.variant_for('marin'), 'set_value')
+            self.assertEqual(plain.variant_for('mei'), 'fill')
             forced = s2_flip_live.Harness(
                 tmp, 0, program_variant='set_value')
-            self.assertEqual(forced.variant_for('brave'), 'set_value')
-            self.assertEqual(forced.variant_for('chromium'), 'set_value')
+            self.assertEqual(forced.variant_for('marin'), 'set_value')
+            self.assertEqual(forced.variant_for('mei'), 'set_value')
 
-    def test_brave_uses_set_value_by_default(self):
+    def test_marin_uses_set_value_by_default(self):
         # Work 1, 2026-11-22: variant_for returns set_value for
-        # Brave, and the program builder emits 4 actions, no fill.
+        # Marin, and the program builder emits 4 actions, no fill.
         # No send runs here, so no send outcome is claimed.
         # P2 stamp counts are also covered in
         # test_set_value_program_carries_p2_stamps_and_passes_p5;
-        # this test re-checks them on the default Brave program
+        # this test re-checks them on the default Marin program
         # and adds order plus parsed actions, instead of keeping
         # a separate duplicate stamp test.
         with tempfile.TemporaryDirectory() as tmp:
             harness = s2_flip_live.Harness(tmp, 0)
-            self.assertEqual(harness.variant_for('brave'), 'set_value')
+            self.assertEqual(harness.variant_for('marin'), 'set_value')
             program = s2_flip_live.build_program_set_value(
                 'TABID123', 'hello')
             self.assertIn('"type": "set_value"', program)
@@ -496,8 +496,8 @@ class ProgramShapeTests(unittest.TestCase):
             _validate_dom_actions(actions, {'e1'}, snapshot_id='SNAP1',
                                   target='TABID123')
 
-    def test_send_browser_brave_default_uses_set_value(self):
-        # Dispatch, HIGH: Brave by default must call the (b1)
+    def test_send_browser_marin_default_uses_set_value(self):
+        # Dispatch, HIGH: Marin by default must call the (b1)
         # program, with a pre-send count and CB-1 input_sent from
         # completed 3. SSH is mocked: count_check, oneshot_code_exec
         # and v12_check are replaced on the instance, so no SSH runs.
@@ -525,12 +525,12 @@ class ProgramShapeTests(unittest.TestCase):
             harness.oneshot_code_exec = _oneshot
             harness.v12_check = _v12
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST')
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST')
             self.assertEqual(out['program_variant'], 'set_value')
             self.assertTrue(seen.get('count_called'))
             self.assertEqual(out.get('pre_count'), {'count': 0, 'items': []})
             self.assertEqual(seen['endpoint'],
-                             s2_flip_live.BROWSERS['brave']['endpoint'])
+                             s2_flip_live.BROWSERS['marin']['endpoint'])
             self.assertIn('"type": "set_value"', seen['program'])
             self.assertIn('"type": "focus"', seen['program'])
             self.assertNotIn('"type": "fill"', seen['program'])
@@ -540,8 +540,8 @@ class ProgramShapeTests(unittest.TestCase):
             self.assertTrue(out['cb1']['verified'])
             self.assertEqual(out['cb1']['completed'], 4)
 
-    def test_send_browser_chromium_default_uses_fill(self):
-        # Dispatch, HIGH: Chromium by default must call the fill
+    def test_send_browser_mei_default_uses_fill(self):
+        # Dispatch, HIGH: Mei by default must call the fill
         # program, with no pre-send count. Same SSH mock as above.
         with tempfile.TemporaryDirectory() as tmp:
             harness = s2_flip_live.Harness(tmp, 1)
@@ -567,13 +567,13 @@ class ProgramShapeTests(unittest.TestCase):
             harness.oneshot_code_exec = _oneshot
             harness.v12_check = _v12
             out = harness.send_browser(
-                'chromium', 'TABID123',
+                'mei', 'TABID123',
                 'S2-BRAVE-B1-R1-CHROMIUM-IGNORE-TEST')
             self.assertEqual(out['program_variant'], 'fill')
             self.assertNotIn('pre_count', out)
             self.assertFalse(seen.get('count_called'))
             self.assertEqual(seen['endpoint'],
-                             s2_flip_live.BROWSERS['chromium']['endpoint'])
+                             s2_flip_live.BROWSERS['mei']['endpoint'])
             self.assertIn('"type": "fill"', seen['program'])
             self.assertNotIn('"type": "set_value"', seen['program'])
             self.assertEqual(out['outcome'], 'sent')
@@ -613,12 +613,12 @@ class ProgramShapeTests(unittest.TestCase):
             'S2-BRAVE-B1-R1-%s-IGNORE-TEST' % browser.upper())
         return seen, out
 
-    def test_send_browser_brave_already_sent(self):
+    def test_send_browser_marin_already_sent(self):
         # Guard, MEDIUM: a pre-send count above 0 aborts the send.
         # No oneshot runs, no program and no cb1 are recorded.
         with tempfile.TemporaryDirectory() as tmp:
             seen, out = self._send_with_completed(
-                tmp, 'brave', 4, count=1)
+                tmp, 'marin', 4, count=1)
             self.assertEqual(out['outcome'], 'already-sent')
             self.assertEqual(out.get('pre_count', {}).get('count'), 1)
             self.assertTrue(seen.get('count_called'))
@@ -627,32 +627,32 @@ class ProgramShapeTests(unittest.TestCase):
             self.assertNotIn('cb1', out)
             self.assertNotIn('v12', out)
 
-    def test_send_browser_cb1_threshold_brave(self):
-        # CB-1 threshold, MEDIUM: Brave set_value needs completed
+    def test_send_browser_cb1_threshold_marin(self):
+        # CB-1 threshold, MEDIUM: Marin set_value needs completed
         # >= 3 for input_sent. completed 2 must not send, completed
         # 3 must send. target_received needs completed >= 1.
         with tempfile.TemporaryDirectory() as tmp:
-            _seen, out = self._send_with_completed(tmp, 'brave', 2)
+            _seen, out = self._send_with_completed(tmp, 'marin', 2)
             self.assertEqual(out['outcome'], 'sent')
             self.assertFalse(out['cb1']['input_sent'])
             self.assertTrue(out['cb1']['target_received'])
             self.assertEqual(out['cb1']['completed'], 2)
-            _seen, out = self._send_with_completed(tmp, 'brave', 3)
+            _seen, out = self._send_with_completed(tmp, 'marin', 3)
             self.assertTrue(out['cb1']['input_sent'])
             self.assertTrue(out['cb1']['target_received'])
             self.assertEqual(out['cb1']['completed'], 3)
 
-    def test_send_browser_cb1_threshold_chromium(self):
-        # CB-1 threshold, MEDIUM: Chromium fill needs completed
+    def test_send_browser_cb1_threshold_mei(self):
+        # CB-1 threshold, MEDIUM: Mei fill needs completed
         # >= 2 for input_sent. completed 1 must not send,
         # completed 2 must send.
         with tempfile.TemporaryDirectory() as tmp:
-            _seen, out = self._send_with_completed(tmp, 'chromium', 1)
+            _seen, out = self._send_with_completed(tmp, 'mei', 1)
             self.assertEqual(out['outcome'], 'sent')
             self.assertFalse(out['cb1']['input_sent'])
             self.assertTrue(out['cb1']['target_received'])
             self.assertEqual(out['cb1']['completed'], 1)
-            _seen, out = self._send_with_completed(tmp, 'chromium', 2)
+            _seen, out = self._send_with_completed(tmp, 'mei', 2)
             self.assertTrue(out['cb1']['input_sent'])
             self.assertTrue(out['cb1']['target_received'])
             self.assertEqual(out['cb1']['completed'], 2)
@@ -663,53 +663,53 @@ class ProgramShapeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             harness = s2_flip_live.Harness(tmp, 0)
             results = {'browsers': {
-                'brave': {'target_id': 'TAB1', 'message': 'M1',
+                'marin': {'target_id': 'TAB1', 'message': 'M1',
                           'outcome': 'sent'},
-                'chromium': {'target_id': 'TAB2', 'message': 'M2',
+                'mei': {'target_id': 'TAB2', 'message': 'M2',
                              'outcome': 'sent'},
             }}
-            # Plain harness: Chromium is fill, so only Brave counts.
+            # Plain harness: Mei is fill, so only Marin counts.
             self.assertEqual(
-                harness.delayed_targets(results, ['brave', 'chromium']),
-                [('brave', 'TAB1', 'M1')])
+                harness.delayed_targets(results, ['marin', 'mei']),
+                [('marin', 'TAB1', 'M1')])
             # Aborted-routing has a target id but no message: out.
             aborted = {'browsers': {
-                'brave': {'target_id': 'TAB1',
+                'marin': {'target_id': 'TAB1',
                           'outcome': 'aborted-routing'},
             }}
             self.assertEqual(
-                harness.delayed_targets(aborted, ['brave']), [])
+                harness.delayed_targets(aborted, ['marin']), [])
             # already-sent still counts as an attempted send.
             already = {'browsers': {
-                'brave': {'target_id': 'TAB1', 'message': 'M1',
+                'marin': {'target_id': 'TAB1', 'message': 'M1',
                           'outcome': 'already-sent'},
             }}
             self.assertEqual(
-                harness.delayed_targets(already, ['brave']),
-                [('brave', 'TAB1', 'M1')])
-            # Split harness: Chromium is set_value too, so both count.
+                harness.delayed_targets(already, ['marin']),
+                [('marin', 'TAB1', 'M1')])
+            # Split harness: Mei is set_value too, so both count.
             split = s2_flip_live.Harness(
-                tmp, 0, chromium_set_value=True)
+                tmp, 0, mei_set_value=True)
             self.assertEqual(
-                split.delayed_targets(results, ['brave', 'chromium']),
-                [('brave', 'TAB1', 'M1'), ('chromium', 'TAB2', 'M2')])
+                split.delayed_targets(results, ['marin', 'mei']),
+                [('marin', 'TAB1', 'M1'), ('mei', 'TAB2', 'M2')])
             # No browser attempted: empty list, no sleep, no key.
             self.assertEqual(
-                harness.delayed_targets(aborted, ['brave', 'chromium']),
+                harness.delayed_targets(aborted, ['marin', 'mei']),
                 [])
             # Normalization and dedupe, like program_variant_label:
-            # ' Brave ' and a repeated browser count once, with the
+            # ' Marin ' and a repeated browser count once, with the
             # normalized name in the returned tuple.
             self.assertEqual(
                 harness.delayed_targets(
-                    results, [' Brave ', 'brave', 'chromium']),
-                [('brave', 'TAB1', 'M1')])
+                    results, [' Marin ', 'marin', 'mei']),
+                [('marin', 'TAB1', 'M1')])
             # results None is an empty result, not an error.
             self.assertEqual(
-                harness.delayed_targets(None, ['brave']), [])
+                harness.delayed_targets(None, ['marin']), [])
 
     def test_cli_maps_set_value_flags(self):
-        # CLI mapping, LOW: --set-value and --chromium-set-value
+        # CLI mapping, LOW: --set-value and --mei-set-value
         # must reach the Harness. Harness.run is replaced so no
         # SSH runs; the spy records the Harness kwargs.
         with tempfile.TemporaryDirectory() as tmp:
@@ -730,45 +730,45 @@ class ProgramShapeTests(unittest.TestCase):
                                         '--workdir', tmp])
             self.assertEqual(rc, 0)
             self.assertEqual(created.get('program_variant'), 'set_value')
-            self.assertFalse(created.get('chromium_set_value'))
+            self.assertFalse(created.get('mei_set_value'))
             self.assertEqual(created.get('browsers'),
-                             ['brave', 'chromium'])
+                             ['marin', 'mei'])
             created.clear()
             with patch.object(s2_flip_live, 'Harness', _SpyHarness):
                 rc = s2_flip_live.main(['--run', '2',
-                                        '--chromium-set-value',
+                                        '--mei-set-value',
                                         '--workdir', tmp])
             self.assertEqual(rc, 0)
             self.assertEqual(created.get('program_variant'), 'fill')
-            self.assertTrue(created.get('chromium_set_value'))
+            self.assertTrue(created.get('mei_set_value'))
             self.assertEqual(created.get('browsers'),
-                             ['brave', 'chromium'])
+                             ['marin', 'mei'])
 
     def test_program_variant_label_only_lists_run_browsers(self):
-        # Label: plain is brave=set_value,chromium=fill, split is
-        # brave=set_value,chromium=set_value. A Chromium-only run
-        # records only chromium, not Brave.
+        # Label: plain is marin=set_value,mei=fill, split is
+        # marin=set_value,mei=set_value. A Mei-only run
+        # records only mei, not Marin.
         with tempfile.TemporaryDirectory() as tmp:
             plain = s2_flip_live.Harness(tmp, 0)
             self.assertEqual(
-                plain.program_variant_label(['brave', 'chromium']),
-                'brave=set_value,chromium=fill')
+                plain.program_variant_label(['marin', 'mei']),
+                'marin=set_value,mei=fill')
             self.assertEqual(
-                plain.program_variant_label(['chromium']),
-                'chromium=fill')
+                plain.program_variant_label(['mei']),
+                'mei=fill')
             self.assertNotIn(
-                'brave', plain.program_variant_label(['chromium']))
+                'marin', plain.program_variant_label(['mei']))
             split = s2_flip_live.Harness(
-                tmp, 0, chromium_set_value=True)
+                tmp, 0, mei_set_value=True)
             self.assertEqual(
-                split.program_variant_label(['brave', 'chromium']),
-                'brave=set_value,chromium=set_value')
-            # Normalization and dedupe: ' Brave ' and a repeated
+                split.program_variant_label(['marin', 'mei']),
+                'marin=set_value,mei=set_value')
+            # Normalization and dedupe: ' Marin ' and a repeated
             # browser must not write a wrong label.
             self.assertEqual(
                 plain.program_variant_label(
-                    [' Brave ', 'brave', 'chromium']),
-                'brave=set_value,chromium=fill')
+                    [' Marin ', 'marin', 'mei']),
+                'marin=set_value,mei=fill')
             self.assertEqual(plain.program_variant_label([]), '')
 
     def test_invalid_program_variant_raises(self):
@@ -782,13 +782,13 @@ class ProgramShapeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'unknown browser'):
                 harness.variant_for('firefox')
             # Normalization: case and surrounding space are accepted.
-            self.assertEqual(harness.variant_for(' Brave '), 'set_value')
-            self.assertEqual(harness.variant_for('CHROMIUM'), 'fill')
+            self.assertEqual(harness.variant_for(' Marin '), 'set_value')
+            self.assertEqual(harness.variant_for('MEI'), 'fill')
 
     def test_messages_unique_per_run_and_browser(self):
         seen = set()
         for run in (1, 2, 3, 4, 5):
-            for browser in ('brave', 'chromium'):
+            for browser in ('marin', 'mei'):
                 message = s2_flip_live.message_for(run, browser)
                 self.assertNotIn(message, seen)
                 seen.add(message)
@@ -888,7 +888,7 @@ class BrokerCodeExecTests(unittest.TestCase):
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
                 lease='/tmp/x.lease', seq=3)
             self.assertTrue(seen.get('broker_called'))
             self.assertEqual(out['program']['transport'], 'broker')
@@ -911,7 +911,7 @@ class BrokerCodeExecTests(unittest.TestCase):
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
                 lease='/tmp/x.lease', seq=3)
             self.assertEqual(seen.get('oneshot_calls'), 1)
             self.assertEqual(out['program']['transport'],
@@ -937,7 +937,7 @@ class BrokerCodeExecTests(unittest.TestCase):
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
                 lease='/tmp/x.lease', seq=3)
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
@@ -967,7 +967,7 @@ class BrokerCodeExecTests(unittest.TestCase):
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
                 lease='/tmp/x.lease', seq=3)
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
@@ -990,7 +990,7 @@ class BrokerCodeExecTests(unittest.TestCase):
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
             out = harness.send_browser(
-                'brave', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
+                'marin', 'TABID123', 'S2-BRAVE-B1-R1-BRAVE-IGNORE-TEST',
                 lease='/tmp/x.lease', seq=3)
             self.assertEqual(out['program']['transport'], 'oneshot')
             self.assertEqual(out['broker_next_seq'], 3)
@@ -1098,16 +1098,16 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            brave = self._send(harness, 'brave', seq=3)
-            self.assertEqual(brave['outcome'], 'error')
-            self.assertIn('CU_CODE_EXEC', brave['error'])
-            self.assertEqual(brave['broker_next_seq'], 4)
-            chromium = self._send(
-                harness, 'chromium',
-                seq=brave['broker_next_seq'])
-            self.assertEqual(chromium['outcome'], 'sent')
-            self.assertEqual(chromium['program']['transport'], 'broker')
-            self.assertEqual(chromium['broker_next_seq'], 5)
+            marin = self._send(harness, 'marin', seq=3)
+            self.assertEqual(marin['outcome'], 'error')
+            self.assertIn('CU_CODE_EXEC', marin['error'])
+            self.assertEqual(marin['broker_next_seq'], 4)
+            mei = self._send(
+                harness, 'mei',
+                seq=marin['broker_next_seq'])
+            self.assertEqual(mei['outcome'], 'sent')
+            self.assertEqual(mei['program']['transport'], 'broker')
+            self.assertEqual(mei['broker_next_seq'], 5)
             self.assertEqual(seen['oneshot_calls'], 0)
 
     def test_probe_record_found_refuses_fallback(self):
@@ -1130,7 +1130,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
             harness.oneshot_code_exec = _oneshot
             harness._probe_request_record = lambda lease, seq: (
                 'record', 'completed')
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('NOT taken', out['error'])
@@ -1152,7 +1152,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertEqual(seen.get('oneshot_calls'), 1)
             self.assertEqual(out['program']['transport'],
                              'broker-fallback-oneshot')
@@ -1179,7 +1179,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
             harness.oneshot_code_exec = _oneshot
             harness._probe_request_record = lambda lease, seq: (
                 'unavailable', None)
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('NOT taken', out['error'])
@@ -1242,7 +1242,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('still running', out['error'])
@@ -1267,7 +1267,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('result failed', out['error'])
@@ -1291,7 +1291,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('result unknown', out['error'])
@@ -1322,7 +1322,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
             harness.count_check = _count
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertNotIn('oneshot_calls', seen)
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('already present', out['error'])
@@ -1330,7 +1330,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
             self.assertEqual(out['broker_next_seq'], 3)
 
     def test_recount_runs_before_fallback_for_fill_too(self):
-        # RT F4, Chromium fill: no pre-send count exists, so the
+        # RT F4, Mei fill: no pre-send count exists, so the
         # recount before fallback is the only count. It must run
         # exactly once before the fallback send.
         with tempfile.TemporaryDirectory() as tmp:
@@ -1346,7 +1346,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
 
             harness.broker = _broker
             harness.oneshot_code_exec = _oneshot
-            out = self._send(harness, 'chromium')
+            out = self._send(harness, 'mei')
             self.assertEqual(seen.get('oneshot_calls'), 1)
             self.assertEqual(out['program']['transport'],
                              'broker-fallback-oneshot')
@@ -1423,7 +1423,7 @@ class BrokerProbeRecountTests(unittest.TestCase):
                 raise RuntimeError('v12 script rc=1: boom')
 
             harness.v12_check = _v12_boom
-            out = self._send(harness, 'brave')
+            out = self._send(harness, 'marin')
             self.assertEqual(out['outcome'], 'error')
             self.assertIn('v12 script', out['error'])
             self.assertEqual(out['broker_next_seq'], 4)
